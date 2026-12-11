@@ -1,0 +1,44 @@
+name: App
+
+# Run when something in app/ (or this file) changes
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - ".github/workflows/app.yml"
+  pull_request:
+    paths:
+      - "app/**"
+      - ".github/workflows/app.yml"
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Install Flutter (exact version from app/pubspec.yaml)
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: app/pubspec.yaml
+          cache: true
+
+      - name: Get packages (must match pubspec.lock exactly)
+        run: flutter pub get --enforce-lockfile
+
+      # Turn this on once you add Riverpod / freezed / Drift code generation
+      # - name: Generate code
+      #   run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Check code (analyze)
+        run: flutter analyze
+
+      - name: Run tests
+        run: flutter test
