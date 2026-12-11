@@ -29,10 +29,10 @@ jobs:
           global-json-file: api/global.json
 
       - name: Restore packages
-        run: dotnet restore Kito.sln
+        run: dotnet restore Kito.slnx
 
       - name: Build
-        run: dotnet build Kito.sln --no-restore --configuration Release
+        run: dotnet build Kito.slnx --no-restore --configuration Release
 
       - name: Run tests
-        run: dotnet test Kito.sln --no-build --configuration Release --verbosity normal
+        run: dotnet test Kito.slnx --no-build --configuration Release --verbosity normal
