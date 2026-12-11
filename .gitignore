@@ -1,0 +1,85 @@
+# ==========================================
+# Kito monorepo: api/ (C#), app/ (Flutter), docs/
+# ==========================================
+
+# ---------- SECRETS: never upload these ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+key.properties
+appsettings.*.local.json
+secrets.json
+# Firebase config files: keep them out, put them in GitHub Secrets for CI
+google-services.json
+GoogleService-Info.plist
+firebase_options.dart
+
+# ---------- C# / .NET (api/) ----------
+bin/
+obj/
+*.user
+*.suo
+*.userprefs
+TestResults/
+coverage/
+*.coverage
+*.trx
+.vs/
+publish/
+# NOTE: do NOT ignore packages.lock.json (lockfiles must be committed)
+
+# ---------- Flutter / Dart (app/) ----------
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+*.g.dart.tmp
+# NOTE: do NOT ignore pubspec.lock (lockfiles must be committed)
+
+# Android
+**/android/.gradle/
+**/android/local.properties
+**/android/captures/
+**/android/app/debug/
+**/android/app/profile/
+**/android/app/release/
+*.apk
+*.aab
+
+# iOS
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/Flutter.framework
+**/ios/Flutter/Flutter.podspec
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/Runner/GeneratedPluginRegistrant.*
+xcuserdata/
+
+# ---------- Next.js ----------
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+# NOTE: do NOT ignore package-lock.json
+
+# ---------- Editors and OS ----------
+.idea/
+*.iml
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+.DS_Store
+Thumbs.db
+*.log
+*.swp
