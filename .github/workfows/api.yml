@@ -1,0 +1,38 @@
+name: API
+
+# Run when something in api/ (or this file) changes
+on:
+  push:
+    branches: [main]
+    paths:
+      - "api/**"
+      - ".github/workflows/api.yml"
+  pull_request:
+    paths:
+      - "api/**"
+      - ".github/workflows/api.yml"
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Install .NET (exact version from api/global.json)
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: api/global.json
+
+      - name: Restore packages
+        run: dotnet restore Kito.sln
+
+      - name: Build
+        run: dotnet build Kito.sln --no-restore --configuration Release
+
+      - name: Run tests
+        run: dotnet test Kito.sln --no-build --configuration Release --verbosity normal
