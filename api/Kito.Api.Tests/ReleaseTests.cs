@@ -1,4 +1,6 @@
 using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Kito.Api.Contracts;
 using Kito.Api.Data;
 using Kito.Api.Domain;
@@ -7,6 +9,10 @@ using Microsoft.Extensions.DependencyInjection;
 
 public class ReleaseTests(KitoApiFactory factory) : IClassFixture<KitoApiFactory>
 {
+    // The API sends enums as words ("Saved"), so read them the same way
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+        { Converters = { new JsonStringEnumConverter() } };
+
     private HttpClient As(string uid)
     {
         var c = factory.CreateClient();
@@ -52,7 +58,7 @@ public class ReleaseTests(KitoApiFactory factory) : IClassFixture<KitoApiFactory
 
         var outcomes = new List<ReleaseResult>();
         foreach (var r in responses)
-            outcomes.AddRange((await r.Content.ReadFromJsonAsync<List<ReleaseResult>>())!);
+            outcomes.AddRange((await r.Content.ReadFromJsonAsync<List<ReleaseResult>>(Json))!);
 
         Assert.Single(outcomes, o => o.Outcome == ReleaseOutcome.Saved);
         Assert.Single(outcomes, o => o.Outcome == ReleaseOutcome.CodeAlreadyUsed);
@@ -69,7 +75,7 @@ public class ReleaseTests(KitoApiFactory factory) : IClassFixture<KitoApiFactory
 
         var response = await As(s.Teacher.FirebaseUid)
             .PostAsJsonAsync("/api/v1/releases", Release(code.Id, "phone-A"));
-        var result = (await response.Content.ReadFromJsonAsync<List<ReleaseResult>>())!.Single();
+        var result = (await response.Content.ReadFromJsonAsync<List<ReleaseResult>>(Json))!.Single();
 
         Assert.Equal(ReleaseOutcome.Saved, result.Outcome);   // the child really left: keep the record
         Assert.True(result.CodeWasCancelled);                 // ...but flag it for the alert
