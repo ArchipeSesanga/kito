@@ -208,22 +208,34 @@ namespace Kito.Api.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<Guid>("CentreId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("ChildId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("CollectorId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("CollectorName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTimeOffset>("ExpiresAt")
+                    b.Property<DateTimeOffset>("ValidFrom")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("ValidUntil")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
                     b.HasIndex("BackupCode")
                         .IsUnique();
+
+                    b.HasIndex("CentreId");
 
                     b.HasIndex("ChildId");
 
@@ -404,6 +416,12 @@ namespace Kito.Api.Migrations
 
             modelBuilder.Entity("Kito.Api.Domain.PickupCode", b =>
                 {
+                    b.HasOne("Kito.Api.Domain.Centre", "Centre")
+                        .WithMany()
+                        .HasForeignKey("CentreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("Kito.Api.Domain.Child", "Child")
                         .WithMany()
                         .HasForeignKey("ChildId")
@@ -415,6 +433,8 @@ namespace Kito.Api.Migrations
                         .HasForeignKey("CollectorId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Centre");
 
                     b.Navigation("Child");
 
