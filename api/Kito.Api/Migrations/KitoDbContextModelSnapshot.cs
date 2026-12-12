@@ -258,6 +258,9 @@ namespace Kito.Api.Migrations
                     b.Property<Guid>("ChildId")
                         .HasColumnType("uuid");
 
+                    b.Property<bool>("CodeWasCancelled")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("DeviceId")
                         .IsRequired()
                         .HasColumnType("text");

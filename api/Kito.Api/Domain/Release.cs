@@ -12,4 +12,5 @@ public class Release
     public bool VerifiedOffline { get; set; }
     public bool IdChecked { get; set; }                 // for emailed codes
     public required string DeviceId { get; set; }
+    public bool CodeWasCancelled { get; set; }   // used even though the parent had cancelled it
 }
