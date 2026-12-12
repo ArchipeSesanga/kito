@@ -1,12 +1,25 @@
+using Kito.Api.Middleware;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+// --- Services ---
+builder.Services.AddControllers();   // turn on controllers
+builder.Services.AddOpenApi();       // creates the API description (used by Scalar later)
+
+// Standard error format (problem+json) with a tracking number on every error
+builder.Services.AddProblemDetails(options =>
+{
+    options.CustomizeProblemDetails = ctx =>
+        ctx.ProblemDetails.Extensions["correlationId"] = ctx.HttpContext.TraceIdentifier;
+});
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// --- Request pipeline (order matters) ---
+app.UseMiddleware<CorrelationIdMiddleware>(); // 1. give every request a tracking number
+app.UseExceptionHandler();                    // 2. crashes become problem+json
+app.UseStatusCodePages();                     // 3. 404 etc. become problem+json
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -14,28 +27,9 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
-
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
+app.MapControllers();                         // use the routes from the controller files
 
 app.Run();
 
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
+// Lets the test project start the API
+public partial class Program { }
