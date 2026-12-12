@@ -62,6 +62,84 @@
           }
         }
       }
+    },
+    "/api/v1/pickup-codes": {
+      "post": {
+        "tags": [
+          "PickupCodes"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePickupCodeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePickupCodeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePickupCodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/pickup-codes/{id}/cancel": {
+      "post": {
+        "tags": [
+          "PickupCodes"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/centres/{centreId}/cancelled-pickup-codes": {
+      "get": {
+        "tags": [
+          "PickupCodes"
+        ],
+        "parameters": [
+          {
+            "name": "centreId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -98,6 +176,41 @@
       },
       "AttendanceType": {
         "type": "integer"
+      },
+      "CreatePickupCodeRequest": {
+        "required": [
+          "childId",
+          "collectorId",
+          "date",
+          "from",
+          "until"
+        ],
+        "type": "object",
+        "properties": {
+          "childId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "collectorId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "from": {
+            "type": "string",
+            "format": "time"
+          },
+          "until": {
+            "type": "string",
+            "format": "time"
+          }
+        }
       }
     }
   },
@@ -107,6 +220,9 @@
     },
     {
       "name": "Health"
+    },
+    {
+      "name": "PickupCodes"
     }
   ]
 }
