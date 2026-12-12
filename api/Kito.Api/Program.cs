@@ -58,6 +58,7 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();               // the description: /openapi/v1.json
     app.MapScalarApiReference();    // the docs page: /scalar
+    await Kito.Api.Data.DevSeeder.SeedAsync(app.Services);   // fake data, Development only
 }
 
 app.UseHttpsRedirection();
