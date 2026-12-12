@@ -76,6 +76,36 @@ public class SyncEndpointTests(KitoApiFactory factory) : IClassFixture<KitoApiFa
     }
 
     [Fact]
+    public async Task A_release_today_with_no_check_out_shows_GoneHome()
+    {
+        var s = await Seed();
+        var midnight = SaTime.ToUtc(SaTime.Today(TimeProvider.System), TimeOnly.MinValue);
+        var code = new PickupCode
+        {
+            Id = Guid.NewGuid(), ChildId = s.Child.Id, CentreId = s.Centre.Id, CollectorName = "Test Collector",
+            BackupCode = "KT-" + Guid.NewGuid().ToString("N")[..6].ToUpper(),
+            ValidFrom = midnight, ValidUntil = midnight.AddDays(1),
+            CreatedByUserId = s.Parent.Id, CreatedAt = midnight,
+        };
+        var releasedAt = midnight.AddMinutes(2);
+        await Save(code,
+            Event(s, s.Child.Id, AttendanceType.CheckIn, midnight.AddMinutes(1)),
+            new Release
+            {
+                Id = Guid.NewGuid(), PickupCodeId = code.Id, ChildId = s.Child.Id,
+                PractitionerUserId = s.Teacher.Id, ReleasedAt = releasedAt, ReceivedAt = releasedAt,
+                DeviceId = "test-phone",
+            });
+
+        var sync = await As(s.Teacher.FirebaseUid).GetFromJsonAsync<CentreSyncResponse>(Url(s.Centre.Id), Json);
+
+        var child = Assert.Single(sync!.Children);
+        Assert.Equal(TodayStatus.GoneHome, child.TodayStatus);
+        // Postgres keeps microseconds, so allow a tiny difference
+        Assert.Equal(releasedAt, child.LastEventAt!.Value, TimeSpan.FromMilliseconds(1));
+    }
+
+    [Fact]
     public async Task Only_cancelled_codes_that_are_still_valid_are_listed()
     {
         var s = await Seed();

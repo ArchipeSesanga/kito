@@ -21,6 +21,7 @@ public class SyncController(KitoDbContext db, TimeProvider clock) : ControllerBa
     /// Returns every child at the centre with their status today, and the cancelled pickup codes.
     ///
     /// "Today" is the South African day, midnight to midnight.
+    /// A child is GoneHome after a check-out or a release.
     /// </remarks>
     /// <param name="centreId">The centre you teach at.</param>
     /// <response code="200">The data to store on the phone.</response>
@@ -60,17 +61,28 @@ public class SyncController(KitoDbContext db, TimeProvider clock) : ControllerBa
             .Select(e => new { e.ChildId, e.Type, e.OccurredAt })
             .ToListAsync(ct);
 
-        // Keep only the newest event for each child
-        var latest = events.GroupBy(e => e.ChildId).ToDictionary(g => g.Key, g => g.Last());
+        // A release also means the child went home, even if no check-out arrived
+        var releases = await db.Releases
+            .Where(r => r.PickupCode.CentreId == centreId && r.ReleasedAt >= dayStart && r.ReleasedAt < dayEnd)
+            .Select(r => new { r.ChildId, r.ReleasedAt })
+            .ToListAsync(ct);
+
+        // Put arrivals and departures together, then keep only the newest one for each child.
+        // So a child who was collected and then checked in again shows as In.
+        var latest = events
+            .Select(e => (e.ChildId, At: e.OccurredAt, Arrived: e.Type == AttendanceType.CheckIn))
+            .Concat(releases.Select(r => (r.ChildId, At: r.ReleasedAt, Arrived: false)))
+            .GroupBy(m => m.ChildId)
+            .ToDictionary(g => g.Key, g => g.OrderBy(m => m.At).Last());
 
         var result = children.Select(c =>
         {
-            var last = latest.GetValueOrDefault(c.Id);
-            var status = last is null ? TodayStatus.NotHere
-                       : last.Type == AttendanceType.CheckIn ? TodayStatus.In
+            var seen = latest.TryGetValue(c.Id, out var last);
+            var status = !seen ? TodayStatus.NotHere
+                       : last.Arrived ? TodayStatus.In
                        : TodayStatus.GoneHome;
             return new SyncChild(c.Id, c.FirstName, c.LastName, c.ClassGroupId, c.ClassName,
-                                 status, last?.OccurredAt);
+                                 status, seen ? last.At : null);
         }).ToList();
 
         var cancelled = await db.CancelledCodeIds(centreId, now).ToListAsync(ct);

@@ -18,6 +18,6 @@ public enum TodayStatus { NotHere, In, GoneHome }
 /// <param name="ClassGroupId">The child's class.</param>
 /// <param name="ClassName">The class name.</param>
 /// <param name="TodayStatus">NotHere, In or GoneHome.</param>
-/// <param name="LastEventAt">Today's latest check-in or check-out. Empty if there is none today.</param>
+/// <param name="LastEventAt">Today's latest check-in, check-out or release. Empty if there is none today.</param>
 public record SyncChild(Guid Id, string FirstName, string LastName, Guid ClassGroupId, string ClassName,
                         TodayStatus TodayStatus, DateTimeOffset? LastEventAt);

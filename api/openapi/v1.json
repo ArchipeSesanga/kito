@@ -816,7 +816,7 @@
           "Sync"
         ],
         "summary": "Download the centre for offline use (teacher)",
-        "description": "Returns every child at the centre with their status today, and the cancelled pickup codes.\n\n\"Today\" is the South African day, midnight to midnight.",
+        "description": "Returns every child at the centre with their status today, and the cancelled pickup codes.\n\n\"Today\" is the South African day, midnight to midnight.\nA child is GoneHome after a check-out or a release.",
         "parameters": [
           {
             "name": "centreId",
@@ -1401,7 +1401,7 @@
               "null",
               "string"
             ],
-            "description": "Today's latest check-in or check-out. Empty if there is none today.",
+            "description": "Today's latest check-in, check-out or release. Empty if there is none today.",
             "format": "date-time"
           }
         },
