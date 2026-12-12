@@ -17,6 +17,11 @@ public class TestAuth(IOptionsMonitor<AuthenticationSchemeOptions> options, ILog
 
         // Firebase puts the user's id in a claim called "user_id", so we copy that
         var identity = new ClaimsIdentity([new Claim("user_id", uid.ToString())], SchemeName);
+
+        // Optional email, under the same claim name ASP.NET gives a real Firebase token
+        if (Request.Headers.TryGetValue("X-Test-Email", out var email))
+            identity.AddClaim(new Claim(ClaimTypes.Email, email.ToString()));
+
         return Task.FromResult(AuthenticateResult.Success(
             new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName)));
     }
