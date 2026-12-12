@@ -59,6 +59,20 @@ public class CollectorEndpointTests(KitoApiFactory factory) : IClassFixture<Kito
     }
 
     [Fact]
+    public async Task The_eleventh_lookup_in_a_minute_gets_429_but_others_are_not_blocked()
+    {
+        var s = await Seed();
+        var other = await Seed();
+        for (var i = 0; i < 10; i++) await Lookup(s, "nobody@kito.test"); // these must all succeed
+
+        var blocked = await As(s.Parent).PostAsJsonAsync("/api/v1/collectors/lookup", new { query = "nobody@kito.test" });
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, blocked.StatusCode);
+        Assert.Equal("application/problem+json", blocked.Content.Headers.ContentType?.MediaType);
+        await Lookup(other, "nobody@kito.test"); // another parent has their own count
+    }
+
+    [Fact]
     public async Task An_unverified_user_cannot_be_found_or_invited()
     {
         var s = await Seed(strangerVerified: false);

@@ -1,10 +1,12 @@
 using System.ComponentModel;
 using System.Net.Mail;
+using Kito.Api.Common;
 using Kito.Api.Contracts;
 using Kito.Api.Data;
 using Kito.Api.Domain;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 namespace Kito.Api.Controllers;
@@ -38,11 +40,14 @@ public class CollectorsController(KitoDbContext db, TimeProvider clock) : Contro
     }
 
     /// <summary>Look up a Kito user (parent)</summary>
-    /// <remarks>Exact match on a whole email or App ID. Only people with a verified email can be found.</remarks>
+    /// <remarks>Exact match on a whole email or App ID. Only people with a verified email can be found. Limited to 10 calls a minute per user.</remarks>
     /// <response code="200">"found" says whether there was a match.</response>
     /// <response code="401">No token, or the token is invalid or expired.</response>
     /// <response code="404">You are not a parent.</response>
+    /// <response code="429">Too many lookups. Wait a minute.</response>
     [HttpPost("api/v1/collectors/lookup")]
+    [EnableRateLimiting(RateLimits.CollectorLookup)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     [ProducesResponseType<CollectorLookupResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

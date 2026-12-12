@@ -116,7 +116,7 @@ All paths start with `/api/v1`. Scalar has the full details.
 | `POST /me` | logged in | Create my account (first login) |
 | `GET /me` | logged in | My profile |
 | `GET /collectors` | parent | List my collectors |
-| `POST /collectors/lookup` | parent | Find a Kito user by exact email or App ID |
+| `POST /collectors/lookup` | parent | Find a Kito user by exact email or App ID (10 a minute) |
 | `POST /collectors` | parent | Add a collector |
 | `DELETE /collectors/{id}` | parent | Remove one, and cancel their unused codes |
 | `GET /collector-requests` | logged in | Requests sent to me |
@@ -195,6 +195,7 @@ Search the API's console output for it to find that request.
 | `PickupCodes:PrivateKeyPem is not set` | The key in step 2 is missing. |
 | `401` | No token, an expired token, or a token from another Firebase project. |
 | `404` on your own data | No Kito account yet (`POST /me`), or this user isn't the child's parent or the centre's teacher. |
+| `429` | More than 10 collector lookups in a minute. Wait, then try again. |
 | `/scalar` gives 404 | The API isn't running in Development. |
 | No sample data | Set the `DevSeed` secrets, then reset the database. |
 | `Failed to determine the https port` | Harmless when running on http. |

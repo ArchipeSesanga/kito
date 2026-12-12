@@ -341,7 +341,7 @@
           "Collectors"
         ],
         "summary": "Look up a Kito user (parent)",
-        "description": "Exact match on a whole email or App ID. Only people with a verified email can be found.",
+        "description": "Exact match on a whole email or App ID. Only people with a verified email can be found. Limited to 10 calls a minute per user.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -363,6 +363,26 @@
           "required": true
         },
         "responses": {
+          "429": {
+            "description": "Too many lookups. Wait a minute.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "200": {
             "description": "\"found\" says whether there was a match.",
             "content": {

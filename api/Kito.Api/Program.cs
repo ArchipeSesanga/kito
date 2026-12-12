@@ -1,4 +1,5 @@
 using Kito.Api.ApiDocs;
+using Kito.Api.Common;
 using Kito.Api.Middleware;
 using Scalar.AspNetCore;
 using Kito.Api.Data;
@@ -49,6 +50,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<Kito.Api.PickupCodes.PickupCodeSigner>();
 
 builder.Services.AddAuthorization();
+builder.Services.AddRateLimiter(RateLimits.Configure);
 
 var app = builder.Build();
 
@@ -68,6 +70,7 @@ app.UseHttpsRedirection();
 
 app.UseAuthentication();   // who are you? (checks the Firebase token)
 app.UseAuthorization();    // are you allowed?
+app.UseRateLimiter();      // too many calls? (after login, so we know who is calling)
 
 app.MapControllers();                         // use the routes from the controller files
 
