@@ -43,6 +43,7 @@ builder.Services.AddControllers()
         new System.Text.Json.Serialization.JsonStringEnumConverter()));
 builder.Services.AddSingleton(TimeProvider.System);
 
+builder.Services.AddSingleton<Kito.Api.PickupCodes.PickupCodeSigner>();
 
 builder.Services.AddAuthorization();
 
