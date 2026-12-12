@@ -73,6 +73,36 @@
             "description": "OK"
           }
         }
+      },
+      "post": {
+        "tags": [
+          "Me"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
       }
     },
     "/api/v1/pickup-codes": {
@@ -229,6 +259,21 @@
       },
       "AttendanceType": {
         "type": "integer"
+      },
+      "CreateMeRequest": {
+        "required": [
+          "displayName",
+          "appId"
+        ],
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string"
+          },
+          "appId": {
+            "type": "string"
+          }
+        }
       },
       "CreatePickupCodeRequest": {
         "required": [
