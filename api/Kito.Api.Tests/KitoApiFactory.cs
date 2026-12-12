@@ -25,6 +25,10 @@ public class KitoApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        builder.UseSetting("PickupCodes:PrivateKeyPem",
+        System.Security.Cryptography.ECDsa.Create(System.Security.Cryptography.ECCurve.NamedCurves.nistP256)
+        .ExportECPrivateKeyPem());
+
         builder.ConfigureTestServices(services =>
         {
             // Use the test database instead of your laptop's database
