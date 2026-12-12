@@ -1,10 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Testing;
 
-public class ErrorFormatTests(WebApplicationFactory<Program> factory)
-    : IClassFixture<WebApplicationFactory<Program>>
+public class ErrorFormatTests(KitoApiFactory factory)
+    : IClassFixture<KitoApiFactory>
 {
     [Fact]
     public async Task Unknown_route_returns_problem_json_with_correlation_id()

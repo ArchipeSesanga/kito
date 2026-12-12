@@ -3,7 +3,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Kito.Api.Data;
 
-// Runs ONLY in Development. Fills an empty database with fake test data.
+// Runs ONLY in Development. Applies migrations, then fills an empty database with fake test data.
+// Nothing is added if a centre already exists, so after changing DevSeed settings
+// you must reset the database: docker compose down -v
 public static class DevSeeder
 {
     public static async Task SeedAsync(IServiceProvider services)
@@ -17,7 +19,7 @@ public static class DevSeeder
 
         var parentUid = config["DevSeed:ParentUid"];
         var teacherUid = config["DevSeed:TeacherUid"];
-        if (parentUid is null || teacherUid is null) return;
+        if (parentUid is null || teacherUid is null) return;   // no Firebase test users set up: tables only
 
         var centre = new Centre { Id = Guid.NewGuid(), Name = "Sunshine Crèche" };
         var cls = new ClassGroup { Id = Guid.NewGuid(), CentreId = centre.Id, Name = "Sunflowers" };

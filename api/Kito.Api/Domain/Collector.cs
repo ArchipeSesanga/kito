@@ -1,5 +1,6 @@
 namespace Kito.Api.Domain;
 
+/// <summary>Someone a parent trusts to collect their children. May or may not have a Kito account.</summary>
 public class Collector
 {
     public Guid Id { get; set; }

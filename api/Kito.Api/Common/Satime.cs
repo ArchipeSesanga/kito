@@ -1,5 +1,8 @@
 namespace Kito.Api.Common;
 
+/// <summary>
+/// South African time. The database and API use UTC; use this when a day or a clock time matters.
+/// </summary>
 public static class SaTime
 {
     public static readonly TimeZoneInfo Zone = TimeZoneInfo.FindSystemTimeZoneById("Africa/Johannesburg");

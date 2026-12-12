@@ -1,7 +1,8 @@
 {
   "openapi": "3.1.1",
   "info": {
-    "title": "Kito.Api | v1",
+    "title": "Kito API",
+    "description": "The backend for Kito, the app crèches use for attendance and safe child pickup.\n\n**Login.** Every endpoint except Health needs a Firebase ID token: `Authorization: Bearer <token>`.\nThe first time, call `POST /api/v1/me` to create your Kito account.\n\n**Errors** are problem+json. Each one has a `correlationId` you can search for in the server logs.\n\n**404 instead of 403.** Asking for something that isn't yours gives 404, so nobody can find out what exists.\n\n**Times** are sent and stored in UTC. Pickup windows are typed in South African time.",
     "version": "1.0.0"
   },
   "servers": [
@@ -15,7 +16,10 @@
         "tags": [
           "AttendanceEvents"
         ],
+        "summary": "Upload check-ins and check-outs (teacher)",
+        "description": "The phone sends the events waiting in its outbox. Sending the same one again is safe:\nthe event id is made on the phone, and copies are ignored.\n\nAll children are checked first. If any child is not at a centre where you teach,\nnothing is saved and you get 404.",
         "requestBody": {
+          "description": "The events waiting on the phone.",
           "content": {
             "application/json": {
               "schema": {
@@ -46,9 +50,91 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "The ids the server now has. The phone can remove them from its outbox.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttendanceUploadResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttendanceUploadResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttendanceUploadResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not in the expected shape.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or the token is invalid or expired.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "You have no account, or one of the children is not yours to record.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
       }
     },
     "/api/v1/health": {
@@ -56,9 +142,28 @@
         "tags": [
           "Health"
         ],
+        "summary": "Check that the API is running",
+        "description": "Needs no login. It does not check the database.",
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "The API is up.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -68,17 +173,84 @@
         "tags": [
           "Me"
         ],
+        "summary": "Get my profile",
+        "description": "Returns who you are, plus your centres, children and collectors.",
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Your profile.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or the token is invalid or expired.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "You are logged in but have no Kito account yet. Call POST /api/v1/me.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
       },
       "post": {
         "tags": [
           "Me"
         ],
+        "summary": "Create my account (first login)",
+        "description": "Safe to call again: if you already have an account you get your profile back and nothing changes.\n\nYour email is read from the Firebase token, not from the body.\nThe App ID is saved in small letters and must be 3 to 30 letters or numbers.",
         "requestBody": {
+          "description": "The name and App ID you want.",
           "content": {
             "application/json": {
               "schema": {
@@ -100,9 +272,91 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Your profile (new or existing).",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad name or App ID, or your login has no email.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or the token is invalid or expired.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The App ID or email belongs to another account. The \"title\" field says which.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
       }
     },
     "/api/v1/pickup-codes": {
@@ -110,7 +364,10 @@
         "tags": [
           "PickupCodes"
         ],
+        "summary": "Create a pickup code (parent)",
+        "description": "Makes a code for one child, on one day, between two South African times.\nThe answer holds the QR text and a backup code the teacher can type in.\n\nEach call makes a new code, so don't retry blindly.",
         "requestBody": {
+          "description": "Which child, who collects, and when.",
           "content": {
             "application/json": {
               "schema": {
@@ -132,9 +389,111 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "The new code.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/PickupCodeResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PickupCodeResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PickupCodeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The window ends before it starts, or the date is in the past.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or the token is invalid or expired.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "You are not this child's parent, or the collector is not yours.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The collector has not accepted your request yet.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
       }
     },
     "/api/v1/pickup-codes/{id}/cancel": {
@@ -142,10 +501,13 @@
         "tags": [
           "PickupCodes"
         ],
+        "summary": "Cancel a pickup code (parent)",
+        "description": "Cancelling twice is fine: the answer is the same.\n\nA teacher's phone only learns about this at its next sync (see docs/decisions/0004).",
         "parameters": [
           {
             "name": "id",
             "in": "path",
+            "description": "The code's id, from when it was created.",
             "required": true,
             "schema": {
               "type": "string",
@@ -154,10 +516,75 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "OK"
+          "204": {
+            "description": "Cancelled."
+          },
+          "401": {
+            "description": "No token, or the token is invalid or expired.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such code for a child of yours.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Too late: the child was already collected with this code.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
       }
     },
     "/api/v1/centres/{centreId}/cancelled-pickup-codes": {
@@ -165,10 +592,13 @@
         "tags": [
           "PickupCodes"
         ],
+        "summary": "List cancelled pickup codes (teacher)",
+        "description": "Only codes that are cancelled and not yet expired. The teacher's phone must refuse these.\n\nThe full sync download includes this same list.",
         "parameters": [
           {
             "name": "centreId",
             "in": "path",
+            "description": "The centre you teach at.",
             "required": true,
             "schema": {
               "type": "string",
@@ -178,9 +608,71 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "The cancelled code ids, and the server time of this answer.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelledCodesResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelledCodesResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelledCodesResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or the token is invalid or expired.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "You are not a teacher at this centre.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
       }
     },
     "/api/v1/releases": {
@@ -188,7 +680,10 @@
         "tags": [
           "Releases"
         ],
+        "summary": "Upload releases (teacher)",
+        "description": "The teacher's phone sends the hand-overs waiting in its outbox. Sending the same list again is safe.\n\nThe answer has one result per release:\n- `Saved`: stored now.\n- `AlreadySaved`: you sent this one before.\n- `CodeAlreadyUsed`: another release used this code first. This one is **not** stored.\n\nA cancelled code is still stored (the child has already left) and flagged with `codeWasCancelled`.\n\nReleases are handled one by one. If one has an unknown code the call stops with 404:\nthe ones before it stay saved, the ones after it are not looked at.",
         "requestBody": {
+          "description": "The releases waiting on the phone.",
           "content": {
             "application/json": {
               "schema": {
@@ -219,9 +714,100 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "One result per release, in the order sent.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReleaseResult"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReleaseResult"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReleaseResult"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not in the expected shape.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or the token is invalid or expired.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "You have no account, or a code is not from a centre where you teach.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
       }
     },
     "/api/v1/centres/{centreId}/sync": {
@@ -229,10 +815,13 @@
         "tags": [
           "Sync"
         ],
+        "summary": "Download the centre for offline use (teacher)",
+        "description": "Returns every child at the centre with their status today, and the cancelled pickup codes.\n\n\"Today\" is the South African day, midnight to midnight.",
         "parameters": [
           {
             "name": "centreId",
             "in": "path",
+            "description": "The centre you teach at.",
             "required": true,
             "schema": {
               "type": "string",
@@ -242,9 +831,71 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "The data to store on the phone.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/CentreSyncResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CentreSyncResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CentreSyncResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or the token is invalid or expired.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "You are not a teacher at this centre.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
       }
     }
   },
@@ -262,26 +913,104 @@
         "properties": {
           "id": {
             "type": "string",
+            "description": "Made on the phone. Reuse it when retrying, so it is saved only once.",
             "format": "uuid"
           },
           "childId": {
             "type": "string",
+            "description": "The child who arrived or left.",
             "format": "uuid"
           },
           "type": {
+            "description": "CheckIn or CheckOut.",
             "$ref": "#/components/schemas/AttendanceType"
           },
           "occurredAt": {
             "type": "string",
+            "description": "When it happened, by the phone's clock.",
             "format": "date-time"
           },
           "deviceId": {
-            "type": "string"
+            "type": "string",
+            "description": "Which phone recorded it."
           }
-        }
+        },
+        "description": "One check-in or check-out, as the phone sends it."
       },
       "AttendanceType": {
-        "type": "integer"
+        "type": "integer",
+        "description": "Arriving (CheckIn) or leaving (CheckOut)."
+      },
+      "AttendanceUploadResponse": {
+        "required": [
+          "accepted"
+        ],
+        "type": "object",
+        "properties": {
+          "accepted": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The event ids the server now has, including ones it had already."
+          }
+        },
+        "description": "The answer to an attendance upload."
+      },
+      "CancelledCodesResponse": {
+        "required": [
+          "cancelledCodeIds",
+          "asOf"
+        ],
+        "type": "object",
+        "properties": {
+          "cancelledCodeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Ids of codes that are cancelled and not yet expired."
+          },
+          "asOf": {
+            "type": "string",
+            "description": "Server time of this list, in UTC.",
+            "format": "date-time"
+          }
+        },
+        "description": "The cancelled codes a teacher's phone must refuse."
+      },
+      "CentreSyncResponse": {
+        "required": [
+          "serverTime",
+          "children",
+          "cancelledPickupCodeIds"
+        ],
+        "type": "object",
+        "properties": {
+          "serverTime": {
+            "type": "string",
+            "description": "When this was made, in UTC.",
+            "format": "date-time"
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SyncChild"
+            },
+            "description": "All children at the centre, sorted by name."
+          },
+          "cancelledPickupCodeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Pickup codes the phone must refuse."
+          }
+        },
+        "description": "Everything a teacher's phone needs to keep working without signal."
       },
       "CreateMeRequest": {
         "required": [
@@ -291,12 +1020,15 @@
         "type": "object",
         "properties": {
           "displayName": {
-            "type": "string"
+            "type": "string",
+            "description": "Your name, 1 to 100 characters."
           },
           "appId": {
-            "type": "string"
+            "type": "string",
+            "description": "Your unique handle, like \"myrsa101\": 3 to 30 letters or numbers."
           }
-        }
+        },
+        "description": "Sent the first time someone logs in."
       },
       "CreatePickupCodeRequest": {
         "required": [
@@ -310,6 +1042,7 @@
         "properties": {
           "childId": {
             "type": "string",
+            "description": "The child to be collected.",
             "format": "uuid"
           },
           "collectorId": {
@@ -317,19 +1050,242 @@
               "null",
               "string"
             ],
+            "description": "Who collects. Leave empty (null) if the parent collects.",
             "format": "uuid"
           },
           "date": {
             "type": "string",
+            "description": "The pickup day, like 2026-12-12.",
             "format": "date"
           },
           "from": {
             "type": "string",
+            "description": "Start of the window, South African time, like 15:00.",
             "format": "time"
           },
           "until": {
             "type": "string",
+            "description": "End of the window, South African time, like 18:00.",
             "format": "time"
+          }
+        },
+        "description": "What a parent sends to create a pickup code."
+      },
+      "HealthResponse": {
+        "required": [
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "\"ok\" when the API is running."
+          }
+        },
+        "description": "The answer from the health check."
+      },
+      "MeResponse": {
+        "required": [
+          "id",
+          "displayName",
+          "appId",
+          "memberships",
+          "children",
+          "collectors"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Your Kito user id.",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string",
+            "description": "Your name."
+          },
+          "appId": {
+            "type": "string",
+            "description": "Your unique handle."
+          },
+          "memberships": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyMembership"
+            },
+            "description": "The centres you belong to, and your role at each."
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyChild"
+            },
+            "description": "The children you are a parent of."
+          },
+          "collectors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyCollector"
+            },
+            "description": "The people you asked to collect your children."
+          }
+        },
+        "description": "My profile."
+      },
+      "MyChild": {
+        "required": [
+          "id",
+          "firstName",
+          "centreId"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The child's id.",
+            "format": "uuid"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "The child's first name."
+          },
+          "centreId": {
+            "type": "string",
+            "description": "The centre the child attends.",
+            "format": "uuid"
+          }
+        },
+        "description": "One of my children."
+      },
+      "MyCollector": {
+        "required": [
+          "id",
+          "firstName",
+          "lastName",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The collector's id. Use it when creating a pickup code.",
+            "format": "uuid"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "First name."
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Last name."
+          },
+          "status": {
+            "type": "string",
+            "description": "Pending, Accepted, Declined or EmailOnly (no Kito account)."
+          }
+        },
+        "description": "One of my collectors."
+      },
+      "MyMembership": {
+        "required": [
+          "centreId",
+          "centreName",
+          "role"
+        ],
+        "type": "object",
+        "properties": {
+          "centreId": {
+            "type": "string",
+            "description": "The centre.",
+            "format": "uuid"
+          },
+          "centreName": {
+            "type": "string",
+            "description": "The centre's name."
+          },
+          "role": {
+            "type": "string",
+            "description": "Parent, Practitioner (teacher) or Admin."
+          }
+        },
+        "description": "One role at one centre."
+      },
+      "PickupCodeResponse": {
+        "required": [
+          "id",
+          "qrToken",
+          "backupCode",
+          "collectorName",
+          "validFrom",
+          "validUntil"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The code's id. Use it to cancel.",
+            "format": "uuid"
+          },
+          "qrToken": {
+            "type": "string",
+            "description": "Signed text to show as a QR code. The teacher's phone can check it offline."
+          },
+          "backupCode": {
+            "type": "string",
+            "description": "Short code to type in if the QR can't be scanned, like KT-4F7Q9X."
+          },
+          "collectorName": {
+            "type": "string",
+            "description": "The name the teacher must check."
+          },
+          "validFrom": {
+            "type": "string",
+            "description": "Start of the window, in UTC.",
+            "format": "date-time"
+          },
+          "validUntil": {
+            "type": "string",
+            "description": "End of the window, in UTC.",
+            "format": "date-time"
+          }
+        },
+        "description": "A new pickup code."
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -346,47 +1302,196 @@
         "properties": {
           "id": {
             "type": "string",
+            "description": "Made on the phone. Reuse it when retrying, so it is saved only once.",
             "format": "uuid"
           },
           "pickupCodeId": {
             "type": "string",
+            "description": "The code that was used.",
             "format": "uuid"
           },
           "releasedAt": {
             "type": "string",
+            "description": "When the child left, by the phone's clock.",
             "format": "date-time"
           },
           "verifiedOffline": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "True if the phone checked the code without signal."
           },
           "idChecked": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "True if the teacher checked the collector's ID document."
           },
           "deviceId": {
-            "type": "string"
+            "type": "string",
+            "description": "Which phone recorded it."
+          }
+        },
+        "description": "One hand-over of a child, as the teacher's phone sends it."
+      },
+      "ReleaseOutcome": {
+        "type": "integer",
+        "description": "What happened to a release: Saved, AlreadySaved or CodeAlreadyUsed."
+      },
+      "ReleaseResult": {
+        "required": [
+          "id",
+          "outcome",
+          "codeWasCancelled"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The release id you sent.",
+            "format": "uuid"
+          },
+          "outcome": {
+            "description": "Saved, AlreadySaved or CodeAlreadyUsed.",
+            "$ref": "#/components/schemas/ReleaseOutcome"
+          },
+          "codeWasCancelled": {
+            "type": "boolean",
+            "description": "True if the parent had cancelled this code."
+          }
+        },
+        "description": "The result for one release."
+      },
+      "SyncChild": {
+        "required": [
+          "id",
+          "firstName",
+          "lastName",
+          "classGroupId",
+          "className",
+          "todayStatus",
+          "lastEventAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The child's id.",
+            "format": "uuid"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "First name."
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Last name."
+          },
+          "classGroupId": {
+            "type": "string",
+            "description": "The child's class.",
+            "format": "uuid"
+          },
+          "className": {
+            "type": "string",
+            "description": "The class name."
+          },
+          "todayStatus": {
+            "description": "NotHere, In or GoneHome.",
+            "$ref": "#/components/schemas/TodayStatus"
+          },
+          "lastEventAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Today's latest check-in or check-out. Empty if there is none today.",
+            "format": "date-time"
+          }
+        },
+        "description": "One child and where they are today."
+      },
+      "TodayStatus": {
+        "type": "integer",
+        "description": "Where a child is today: NotHere, In or GoneHome."
+      },
+      "ValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           }
         }
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "type": "http",
+        "description": "A Firebase ID token.",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
       }
     }
   },
   "tags": [
     {
-      "name": "AttendanceEvents"
+      "name": "AttendanceEvents",
+      "description": "Teachers upload check-ins and check-outs, including ones recorded while offline."
     },
     {
-      "name": "Health"
+      "name": "Health",
+      "description": "A quick check that the API is running. No login needed."
     },
     {
-      "name": "Me"
+      "name": "Me",
+      "description": "Your own account: create it on first login, then read your profile."
     },
     {
-      "name": "PickupCodes"
+      "name": "PickupCodes",
+      "description": "Parents create and cancel the codes used to collect a child. Teachers download the cancelled ones."
     },
     {
-      "name": "Releases"
+      "name": "Releases",
+      "description": "Teachers upload who was collected. A pickup code can only ever be used once."
     },
     {
-      "name": "Sync"
+      "name": "Sync",
+      "description": "One download with everything a teacher's phone needs to work without signal."
     }
   ]
 }

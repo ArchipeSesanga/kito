@@ -1,5 +1,6 @@
 namespace Kito.Api.Domain;
 
+/// <summary>The record that a child was handed over using a pickup code.</summary>
 public class Release
 {
     public Guid Id { get; set; }                        // made on the phone

@@ -5,6 +5,10 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>7c91e234-a94c-4ffd-8558-7e96e4cf6a46</UserSecretsId>
+    <!-- Turns /// comments into the text shown in Scalar (/scalar) -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Don't warn about missing /// comments (1591) or an undocumented "ct" parameter (1573) -->
+    <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

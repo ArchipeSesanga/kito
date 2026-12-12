@@ -6,7 +6,11 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Kito.Api.PickupCodes;
 
-// Makes the signed text that goes inside the QR code
+/// <summary>
+/// Makes the signed text (a JWT, ES256) that goes inside the QR code.
+/// The teacher's app holds the matching public key, so it can check a code with no signal.
+/// Changing the private key or a claim name means the app must change too (docs/decisions/0003).
+/// </summary>
 public class PickupCodeSigner
 {
     private readonly SigningCredentials _credentials;

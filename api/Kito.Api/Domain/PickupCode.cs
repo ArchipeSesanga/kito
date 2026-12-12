@@ -1,5 +1,6 @@
 namespace Kito.Api.Domain;
 
+/// <summary>Permission to collect one child within a time window. Good for one release only.</summary>
 public class PickupCode
 {
     public Guid Id { get; set; }

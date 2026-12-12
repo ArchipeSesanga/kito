@@ -1,5 +1,6 @@
 namespace Kito.Api.Domain;
 
+/// <summary>A person with a Kito account.</summary>
 public class User
 {
     public Guid Id { get; set; }

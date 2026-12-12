@@ -1,4 +1,4 @@
-using System.Reflection.Metadata.Ecma335;
+using Kito.Api.ApiDocs;
 using Kito.Api.Middleware;
 using Scalar.AspNetCore;
 using Kito.Api.Data;
@@ -8,8 +8,13 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 var builder = WebApplication.CreateBuilder(args);
 
 // --- Services ---
-builder.Services.AddControllers();   // turn on controllers
-builder.Services.AddOpenApi();       // creates the API description (used by Scalar later)
+// Turn on controllers, and send enums as words ("CheckIn") instead of numbers
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(
+        new System.Text.Json.Serialization.JsonStringEnumConverter()));
+
+// The API description used by Scalar. Its text comes from the /// comments and from ApiDocs/.
+builder.Services.AddOpenApi(options => options.AddKitoDocs());
 
 // Standard error format (problem+json) with a tracking number on every error
 builder.Services.AddProblemDetails(options =>
@@ -38,9 +43,7 @@ builder.Services
         };
     });
 
-builder.Services.AddControllers()
-    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(
-        new System.Text.Json.Serialization.JsonStringEnumConverter()));
+// The clock is injected so tests can control time
 builder.Services.AddSingleton(TimeProvider.System);
 
 builder.Services.AddSingleton<Kito.Api.PickupCodes.PickupCodeSigner>();

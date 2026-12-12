@@ -1,5 +1,6 @@
 namespace Kito.Api.Domain;
 
+/// <summary>A user's role at a centre. A Practitioner membership is what gives a teacher access.</summary>
 public class Membership
 {
     public Guid Id { get; set; }

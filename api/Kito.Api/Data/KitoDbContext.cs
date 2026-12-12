@@ -3,6 +3,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Kito.Api.Data;
 
+/// <summary>
+/// The database. One DbSet per table, and the rules the database itself enforces.
+/// The unique indexes below are what make retries and double use safe, so think before removing one.
+/// After changing a model, add a migration (see api/README.md).
+/// </summary>
 public class KitoDbContext(DbContextOptions<KitoDbContext> options) : DbContext(options)
 {
     public DbSet<Centre> Centres => Set<Centre>();

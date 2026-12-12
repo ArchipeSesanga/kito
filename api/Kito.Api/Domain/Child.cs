@@ -1,5 +1,6 @@
 namespace Kito.Api.Domain;
 
+/// <summary>A child at a centre, in one class.</summary>
 public class Child
 {
     public Guid Id { get; set; }

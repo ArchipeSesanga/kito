@@ -1,5 +1,6 @@
 namespace Kito.Api.Domain;
 
+/// <summary>A class at a centre, like "Sunflowers".</summary>
 public class ClassGroup
 {
     public Guid Id { get; set; }

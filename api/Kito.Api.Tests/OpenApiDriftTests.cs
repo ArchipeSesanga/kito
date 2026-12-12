@@ -1,7 +1,6 @@
-using Microsoft.AspNetCore.Mvc.Testing;
 
-public class OpenApiDriftTests(WebApplicationFactory<Program> factory)
-    : IClassFixture<WebApplicationFactory<Program>>
+public class OpenApiDriftTests(KitoApiFactory factory)
+    : IClassFixture<KitoApiFactory>
 {
     // api/openapi/v1.json, found from the test's run folder
     private static readonly string SavedFile = Path.GetFullPath(

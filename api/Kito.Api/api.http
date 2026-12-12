@@ -1,6 +1,56 @@
-@api_HostAddress = http://localhost:5017
+# Try the API from your editor (VS Code: "REST Client" extension).
+# Start the API first: dotnet run --project Kito.Api
+# Everything except health needs a Firebase ID token. api/README.md shows how to get one.
 
-GET {{api_HostAddress}}/weatherforecast/
-Accept: application/json
+@host = http://localhost:5017
+@token = paste-a-firebase-id-token-here
+# Fill these from the answers of "my profile"
+@centreId = 00000000-0000-0000-0000-000000000000
+@childId = 00000000-0000-0000-0000-000000000000
 
-###
+### Is the API running? (no login)
+GET {{host}}/api/v1/health
+
+### Create my account (first login)
+POST {{host}}/api/v1/me
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "displayName": "Test Parent", "appId": "testparent" }
+
+### My profile
+GET {{host}}/api/v1/me
+Authorization: Bearer {{token}}
+
+### Parent: create a pickup code (use today's date or later)
+POST {{host}}/api/v1/pickup-codes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "childId": "{{childId}}", "collectorId": null, "date": "2030-01-15", "from": "15:00", "until": "18:00" }
+
+### Parent: cancel a pickup code
+POST {{host}}/api/v1/pickup-codes/00000000-0000-0000-0000-000000000000/cancel
+Authorization: Bearer {{token}}
+
+### Teacher: download the centre for offline use
+GET {{host}}/api/v1/centres/{{centreId}}/sync
+Authorization: Bearer {{token}}
+
+### Teacher: cancelled pickup codes
+GET {{host}}/api/v1/centres/{{centreId}}/cancelled-pickup-codes
+Authorization: Bearer {{token}}
+
+### Teacher: upload a check-in ($guid makes a new id on every send)
+POST {{host}}/api/v1/attendance-events
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+[ { "id": "{{$guid}}", "childId": "{{childId}}", "type": "CheckIn", "occurredAt": "2030-01-15T06:00:00Z", "deviceId": "my-phone" } ]
+
+### Teacher: upload a release (pickupCodeId = "id" from "create a pickup code")
+POST {{host}}/api/v1/releases
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+[ { "id": "{{$guid}}", "pickupCodeId": "00000000-0000-0000-0000-000000000000", "releasedAt": "2030-01-15T13:30:00Z", "verifiedOffline": false, "idChecked": true, "deviceId": "my-phone" } ]

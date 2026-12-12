@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Security.Claims;
 using System.Text.RegularExpressions;
 using Kito.Api.Contracts;
@@ -9,13 +10,22 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Kito.Api.Controllers;
 
+/// <summary>The logged-in person's own account.</summary>
 [ApiController]
+[Description("Your own account: create it on first login, then read your profile.")]
 [Authorize]
 [Route("api/v1/me")]
 public partial class MeController(KitoDbContext db) : ControllerBase
 {
-    // Who am I, and which centres and children do I have?
+    /// <summary>Get my profile</summary>
+    /// <remarks>Returns who you are, plus your centres, children and collectors.</remarks>
+    /// <response code="200">Your profile.</response>
+    /// <response code="401">No token, or the token is invalid or expired.</response>
+    /// <response code="404">You are logged in but have no Kito account yet. Call POST /api/v1/me.</response>
     [HttpGet]
+    [ProducesResponseType<MeResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Get(CancellationToken ct)
     {
         var user = await db.CurrentUserAsync(User, ct);
@@ -24,8 +34,23 @@ public partial class MeController(KitoDbContext db) : ControllerBase
         return Ok(await Profile(user, ct));
     }
 
-    // First login: create my account. Calling it again just returns my profile.
+    /// <summary>Create my account (first login)</summary>
+    /// <remarks>
+    /// Safe to call again: if you already have an account you get your profile back and nothing changes.
+    ///
+    /// Your email is read from the Firebase token, not from the body.
+    /// The App ID is saved in small letters and must be 3 to 30 letters or numbers.
+    /// </remarks>
+    /// <param name="req">The name and App ID you want.</param>
+    /// <response code="200">Your profile (new or existing).</response>
+    /// <response code="400">Bad name or App ID, or your login has no email.</response>
+    /// <response code="401">No token, or the token is invalid or expired.</response>
+    /// <response code="409">The App ID or email belongs to another account. The "title" field says which.</response>
     [HttpPost]
+    [ProducesResponseType<MeResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Post(CreateMeRequest req, CancellationToken ct)
     {
         // Already have an account? Then there is nothing to create.
@@ -64,6 +89,7 @@ public partial class MeController(KitoDbContext db) : ControllerBase
                        detail: "Another Kito account uses this email.");
     }
 
+    // Builds the profile that both GET and POST return
     private async Task<MeResponse> Profile(User user, CancellationToken ct)
     {
         var memberships = await db.Memberships.Where(m => m.UserId == user.Id)
