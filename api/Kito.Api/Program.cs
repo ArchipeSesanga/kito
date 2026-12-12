@@ -1,4 +1,6 @@
+using System.Reflection.Metadata.Ecma335;
 using Kito.Api.Middleware;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,7 +24,8 @@ app.UseStatusCodePages();                     // 3. 404 etc. become problem+json
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.MapOpenApi();               // the description: /openapi/v1.json
+    app.MapScalarApiReference();    // the docs page: /scalar
 }
 
 app.UseHttpsRedirection();
