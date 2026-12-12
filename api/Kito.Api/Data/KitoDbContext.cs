@@ -39,6 +39,12 @@ public class KitoDbContext(DbContextOptions<KitoDbContext> options) : DbContext(
         b.Entity<Collector>().Property(d => d.Status).HasConversion<string>();
         b.Entity<AttendanceEvent>().Property(e => e.Type).HasConversion<string>();
 
+        // A parent has each collector only once. Removed ones don't count, so they can be added again.
+        b.Entity<Collector>().HasIndex(c => new { c.ParentUserId, c.CollectorUserId })
+            .IsUnique().HasFilter("\"RemovedAt\" IS NULL");
+        b.Entity<Collector>().HasIndex(c => new { c.ParentUserId, c.Email })
+            .IsUnique().HasFilter("\"RemovedAt\" IS NULL");
+
         // The id comes from the phone, never from the database
         b.Entity<AttendanceEvent>().Property(e => e.Id).ValueGeneratedNever();
         b.Entity<Release>().Property(r => r.Id).ValueGeneratedNever();

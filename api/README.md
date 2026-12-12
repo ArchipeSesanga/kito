@@ -115,6 +115,12 @@ All paths start with `/api/v1`. Scalar has the full details.
 | `GET /health` | anyone | Is the API running? |
 | `POST /me` | logged in | Create my account (first login) |
 | `GET /me` | logged in | My profile |
+| `GET /collectors` | parent | List my collectors |
+| `POST /collectors/lookup` | parent | Find a Kito user by exact email or App ID |
+| `POST /collectors` | parent | Add a collector |
+| `DELETE /collectors/{id}` | parent | Remove one, and cancel their unused codes |
+| `GET /collector-requests` | logged in | Requests sent to me |
+| `POST /collector-requests/{id}/accept` or `/decline` | invited user | Answer a request |
 | `POST /pickup-codes` | parent | Create a pickup code |
 | `POST /pickup-codes/{id}/cancel` | parent | Cancel it |
 | `GET /centres/{centreId}/sync` | teacher | Download the centre for offline use |

@@ -13,4 +13,5 @@ public class Collector
     public string? Email { get; set; }                  // for people without an account
     public CollectorStatus Status { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset? RemovedAt { get; set; }      // set when the parent removes them
 }

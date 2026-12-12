@@ -106,7 +106,7 @@ public partial class MeController(KitoDbContext db) : ControllerBase
             .Select(m => new MyMembership(m.CentreId, m.Centre.Name, m.Role.ToString())).ToListAsync(ct);
         var children = await db.Guardians.Where(g => g.UserId == user.Id)
             .Select(g => new MyChild(g.Child.Id, g.Child.FirstName, g.Child.CentreId)).ToListAsync(ct);
-        var collectors = await db.Collectors.Where(c => c.ParentUserId == user.Id)
+        var collectors = await db.Collectors.Where(c => c.ParentUserId == user.Id && c.RemovedAt == null)
             .Select(c => new MyCollector(c.Id, c.FirstName, c.LastName, c.Status.ToString())).ToListAsync(ct);
 
         return new MeResponse(user.Id, user.DisplayName, user.AppId, memberships, children, collectors);

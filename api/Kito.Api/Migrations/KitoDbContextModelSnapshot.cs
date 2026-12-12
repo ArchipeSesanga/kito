@@ -144,6 +144,9 @@ namespace Kito.Api.Migrations
                     b.Property<Guid>("ParentUserId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTimeOffset?>("RemovedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("text");
@@ -152,7 +155,13 @@ namespace Kito.Api.Migrations
 
                     b.HasIndex("CollectorUserId");
 
-                    b.HasIndex("ParentUserId");
+                    b.HasIndex("ParentUserId", "CollectorUserId")
+                        .IsUnique()
+                        .HasFilter("\"RemovedAt\" IS NULL");
+
+                    b.HasIndex("ParentUserId", "Email")
+                        .IsUnique()
+                        .HasFilter("\"RemovedAt\" IS NULL");
 
                     b.ToTable("Collectors");
                 });

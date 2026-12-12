@@ -62,12 +62,12 @@ public class PickupCodesController(KitoDbContext db, PickupCodeSigner signer, Ti
         else
         {
             var collector = await db.Collectors.SingleOrDefaultAsync(c =>
-                c.Id == req.CollectorId && c.ParentUserId == user.Id, ct);
+                c.Id == req.CollectorId && c.ParentUserId == user.Id && c.RemovedAt == null, ct);
             if (collector is null) return NotFound();
             if (collector.Status is not (CollectorStatus.Accepted or CollectorStatus.EmailOnly))
                 return Problem(statusCode: 409, title: "Collector has not accepted yet",
                                detail: "This person must accept the request before you can send them a code.");
-            collectorName = $"{collector.FirstName} {collector.LastName}";
+            collectorName = $"{collector.FirstName} {collector.LastName}".Trim(); // may have no last name
         }
 
         var code = new PickupCode
