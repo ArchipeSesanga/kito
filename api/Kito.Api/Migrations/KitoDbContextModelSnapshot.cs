@@ -208,13 +208,16 @@ namespace Kito.Api.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<Guid>("CentreId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("ChildId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("CollectorId")
+                    b.Property<Guid?>("CollectorId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("CollectorName")
@@ -223,6 +226,9 @@ namespace Kito.Api.Migrations
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
 
                     b.Property<DateTimeOffset>("ValidFrom")
                         .HasColumnType("timestamp with time zone");
@@ -430,9 +436,7 @@ namespace Kito.Api.Migrations
 
                     b.HasOne("Kito.Api.Domain.Collector", "Collector")
                         .WithMany()
-                        .HasForeignKey("CollectorId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("CollectorId");
 
                     b.Navigation("Centre");
 
