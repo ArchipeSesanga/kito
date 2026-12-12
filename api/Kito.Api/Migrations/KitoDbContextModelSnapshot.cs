@@ -22,6 +22,38 @@ namespace Kito.Api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Kito.Api.Domain.AttendanceEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ChildId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("DeviceId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("RecordedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChildId");
+
+                    b.ToTable("AttendanceEvents");
+                });
+
             modelBuilder.Entity("Kito.Api.Domain.Centre", b =>
                 {
                     b.Property<Guid>("Id")
@@ -86,6 +118,45 @@ namespace Kito.Api.Migrations
                     b.ToTable("ClassGroups");
                 });
 
+            modelBuilder.Entity("Kito.Api.Domain.Collector", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CollectorUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("text");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("ParentUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CollectorUserId");
+
+                    b.HasIndex("ParentUserId");
+
+                    b.ToTable("Collectors");
+                });
+
             modelBuilder.Entity("Kito.Api.Domain.Guardian", b =>
                 {
                     b.Property<Guid>("ChildId")
@@ -127,6 +198,78 @@ namespace Kito.Api.Migrations
                     b.ToTable("Memberships");
                 });
 
+            modelBuilder.Entity("Kito.Api.Domain.PickupCode", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("BackupCode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("ChildId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CollectorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BackupCode")
+                        .IsUnique();
+
+                    b.HasIndex("ChildId");
+
+                    b.HasIndex("CollectorId");
+
+                    b.ToTable("PickupCodes");
+                });
+
+            modelBuilder.Entity("Kito.Api.Domain.Release", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ChildId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("DeviceId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IdChecked")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("PickupCodeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("PractitionerUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("ReleasedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("VerifiedOffline")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PickupCodeId")
+                        .IsUnique();
+
+                    b.ToTable("Releases");
+                });
+
             modelBuilder.Entity("Kito.Api.Domain.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -163,6 +306,17 @@ namespace Kito.Api.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("Kito.Api.Domain.AttendanceEvent", b =>
+                {
+                    b.HasOne("Kito.Api.Domain.Child", "Child")
+                        .WithMany()
+                        .HasForeignKey("ChildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Child");
+                });
+
             modelBuilder.Entity("Kito.Api.Domain.Child", b =>
                 {
                     b.HasOne("Kito.Api.Domain.Centre", "Centre")
@@ -191,6 +345,23 @@ namespace Kito.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Centre");
+                });
+
+            modelBuilder.Entity("Kito.Api.Domain.Collector", b =>
+                {
+                    b.HasOne("Kito.Api.Domain.User", "CollectorUser")
+                        .WithMany()
+                        .HasForeignKey("CollectorUserId");
+
+                    b.HasOne("Kito.Api.Domain.User", "ParentUser")
+                        .WithMany()
+                        .HasForeignKey("ParentUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CollectorUser");
+
+                    b.Navigation("ParentUser");
                 });
 
             modelBuilder.Entity("Kito.Api.Domain.Guardian", b =>
@@ -229,6 +400,36 @@ namespace Kito.Api.Migrations
                     b.Navigation("Centre");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Kito.Api.Domain.PickupCode", b =>
+                {
+                    b.HasOne("Kito.Api.Domain.Child", "Child")
+                        .WithMany()
+                        .HasForeignKey("ChildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Kito.Api.Domain.Collector", "Collector")
+                        .WithMany()
+                        .HasForeignKey("CollectorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Child");
+
+                    b.Navigation("Collector");
+                });
+
+            modelBuilder.Entity("Kito.Api.Domain.Release", b =>
+                {
+                    b.HasOne("Kito.Api.Domain.PickupCode", "PickupCode")
+                        .WithMany()
+                        .HasForeignKey("PickupCodeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PickupCode");
                 });
 #pragma warning restore 612, 618
         }
