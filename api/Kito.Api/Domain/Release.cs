@@ -1,0 +1,15 @@
+namespace Kito.Api.Domain;
+
+public class Release
+{
+    public Guid Id { get; set; }                        // made on the phone
+    public Guid PickupCodeId { get; set; }
+    public PickupCode PickupCode { get; set; } = null!;
+    public Guid ChildId { get; set; }
+    public Guid PractitionerUserId { get; set; }
+    public DateTimeOffset ReleasedAt { get; set; }
+    public DateTimeOffset ReceivedAt { get; set; }
+    public bool VerifiedOffline { get; set; }
+    public bool IdChecked { get; set; }                 // for emailed codes
+    public required string DeviceId { get; set; }
+}
