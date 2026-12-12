@@ -1,6 +1,8 @@
 using System.Reflection.Metadata.Ecma335;
 using Kito.Api.Middleware;
 using Scalar.AspNetCore;
+using Kito.Api.Data;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +16,9 @@ builder.Services.AddProblemDetails(options =>
     options.CustomizeProblemDetails = ctx =>
         ctx.ProblemDetails.Extensions["correlationId"] = ctx.HttpContext.TraceIdentifier;
 });
+
+builder.Services.AddDbContext<KitoDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 var app = builder.Build();
 
