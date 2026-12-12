@@ -63,6 +63,18 @@
         }
       }
     },
+    "/api/v1/me": {
+      "get": {
+        "tags": [
+          "Me"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/pickup-codes": {
       "post": {
         "tags": [
@@ -140,6 +152,47 @@
           }
         }
       }
+    },
+    "/api/v1/releases": {
+      "post": {
+        "tags": [
+          "Releases"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ReleaseDto"
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ReleaseDto"
+                }
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ReleaseDto"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -211,6 +264,40 @@
             "format": "time"
           }
         }
+      },
+      "ReleaseDto": {
+        "required": [
+          "id",
+          "pickupCodeId",
+          "releasedAt",
+          "verifiedOffline",
+          "idChecked",
+          "deviceId"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pickupCodeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "releasedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "verifiedOffline": {
+            "type": "boolean"
+          },
+          "idChecked": {
+            "type": "boolean"
+          },
+          "deviceId": {
+            "type": "string"
+          }
+        }
       }
     }
   },
@@ -222,7 +309,13 @@
       "name": "Health"
     },
     {
+      "name": "Me"
+    },
+    {
       "name": "PickupCodes"
+    },
+    {
+      "name": "Releases"
     }
   ]
 }
