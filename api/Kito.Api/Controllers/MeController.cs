@@ -36,7 +36,9 @@ public partial class MeController(KitoDbContext db) : ControllerBase
 
     /// <summary>Create my account (first login)</summary>
     /// <remarks>
-    /// Safe to call again: if you already have an account you get your profile back and nothing changes.
+    /// Safe to call again: if you already have an account you get your profile back.
+    /// Your name and App ID don't change, but "email verified" is refreshed from the token.
+    /// Call this again (with a fresh token) after you verify your email.
     ///
     /// Your email is read from the Firebase token, not from the body.
     /// The App ID is saved in small letters and must be 3 to 30 letters or numbers.
@@ -53,14 +55,22 @@ public partial class MeController(KitoDbContext db) : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Post(CreateMeRequest req, CancellationToken ct)
     {
-        // Already have an account? Then there is nothing to create.
-        var existing = await db.CurrentUserAsync(User, ct);
-        if (existing is not null) return Ok(await Profile(existing, ct));
-
-        // Both of these come from the checked Firebase token, never from the body.
+        // All of these come from the checked Firebase token, never from the body.
         // ASP.NET renames the token's "email" claim to ClaimTypes.Email, so look for both names.
         var uid = User.FindFirstValue("user_id");
         var email = (User.FindFirstValue(ClaimTypes.Email) ?? User.FindFirstValue("email"))?.ToLowerInvariant();
+        var verified = string.Equals(User.FindFirstValue("email_verified"), "true", StringComparison.OrdinalIgnoreCase);
+
+        // Already have an account? Then only refresh "email verified".
+        var existing = await db.CurrentUserAsync(User, ct);
+        if (existing is not null)
+        {
+            // The token speaks about ITS email, so it only counts if we saved that same email
+            existing.EmailVerified = verified && email == existing.Email;
+            await db.SaveChangesAsync(ct);
+            return Ok(await Profile(existing, ct));
+        }
+
         if (uid is null || email is null)
             return ValidationProblem(detail: "Your login has no email address. Sign in with email.");
 
@@ -73,8 +83,8 @@ public partial class MeController(KitoDbContext db) : ControllerBase
 
         // If two requests arrive together, the database keeps one and skips the other
         await db.Database.ExecuteSqlInterpolatedAsync($"""
-            INSERT INTO "Users" ("Id", "FirebaseUid", "Email", "DisplayName", "AppId")
-            VALUES ({Guid.NewGuid()}, {uid}, {email}, {displayName}, {appId})
+            INSERT INTO "Users" ("Id", "FirebaseUid", "Email", "EmailVerified", "DisplayName", "AppId")
+            VALUES ({Guid.NewGuid()}, {uid}, {email}, {verified}, {displayName}, {appId})
             ON CONFLICT DO NOTHING
             """, ct);
 

@@ -22,6 +22,10 @@ public class TestAuth(IOptionsMonitor<AuthenticationSchemeOptions> options, ILog
         if (Request.Headers.TryGetValue("X-Test-Email", out var email))
             identity.AddClaim(new Claim(ClaimTypes.Email, email.ToString()));
 
+        // Firebase's "has this person clicked the link in the email?" claim: "true" or "false"
+        if (Request.Headers.TryGetValue("X-Test-Email-Verified", out var verified))
+            identity.AddClaim(new Claim("email_verified", verified.ToString()));
+
         return Task.FromResult(AuthenticateResult.Success(
             new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName)));
     }

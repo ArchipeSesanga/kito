@@ -309,6 +309,9 @@ namespace Kito.Api.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<bool>("EmailVerified")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("FirebaseUid")
                         .IsRequired()
                         .HasColumnType("text");

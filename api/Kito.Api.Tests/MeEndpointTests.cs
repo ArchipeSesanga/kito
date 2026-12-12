@@ -39,6 +39,27 @@ public class MeEndpointTests(KitoApiFactory factory) : IClassFixture<KitoApiFact
     }
 
     [Fact]
+    public async Task Every_call_refreshes_email_verified_from_the_token()
+    {
+        var uid = New("uid");
+        var appId = New("app");
+        async Task<bool> RegisterAndRead(string email, bool verified)
+        {
+            var client = As(uid, email);
+            client.DefaultRequestHeaders.Add("X-Test-Email-Verified", verified ? "true" : "false");
+            (await Register(client, appId)).EnsureSuccessStatusCode();
+            using var scope = factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<KitoDbContext>();
+            return (await db.Users.SingleAsync(u => u.FirebaseUid == uid)).EmailVerified;
+        }
+
+        Assert.False(await RegisterAndRead($"{uid}@example.com", verified: false)); // just signed up
+        Assert.True(await RegisterAndRead($"{uid}@example.com", verified: true));   // clicked the link
+        // A verified token for a DIFFERENT email says nothing about the email we saved
+        Assert.False(await RegisterAndRead($"new-{uid}@example.com", verified: true));
+    }
+
+    [Fact]
     public async Task Sending_it_twice_at_the_same_time_creates_one_user()
     {
         var uid = New("uid");
