@@ -1,9 +1,29 @@
+using Kito.Api.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace Kito.Api.Data;
 
 public class KitoDbContext(DbContextOptions<KitoDbContext> options) : DbContext(options)
 {
-    // Tables come here in the next step, e.g.:
-    // public DbSet<Child> Children => Set<Child>();
+    public DbSet<Centre> Centres => Set<Centre>();
+    public DbSet<User> Users => Set<User>();
+    public DbSet<Membership> Memberships => Set<Membership>();
+    public DbSet<ClassGroup> ClassGroups => Set<ClassGroup>();
+    public DbSet<Child> Children => Set<Child>();
+    public DbSet<Guardian> Guardians => Set<Guardian>();
+
+    protected override void OnModelCreating(ModelBuilder b)
+    {
+        // No two users with the same Firebase account, email or App ID
+        b.Entity<User>().HasIndex(u => u.FirebaseUid).IsUnique();
+        b.Entity<User>().HasIndex(u => u.Email).IsUnique();
+        b.Entity<User>().HasIndex(u => u.AppId).IsUnique();
+
+        // A user can't have the same role twice at the same centre
+        b.Entity<Membership>().HasIndex(m => new { m.UserId, m.CentreId, m.Role }).IsUnique();
+        b.Entity<Membership>().Property(m => m.Role).HasConversion<string>();
+
+        // A parent is linked to a child only once
+        b.Entity<Guardian>().HasKey(g => new { g.ChildId, g.UserId });
+    }
 }
