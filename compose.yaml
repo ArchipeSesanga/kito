@@ -1,0 +1,35 @@
+# Kito local services
+# Start:  docker compose up -d
+# Stop:   docker compose down
+# Reset the database (deletes all data):  docker compose down -v
+
+services:
+  db:
+    # Use the exact Postgres version from the class demo
+    image: postgres:17.6
+    container_name: kito-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - kito-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mail:
+    # Catches every email the API sends, so nothing goes to real people.
+    # Inbox in your browser: http://localhost:8025
+    image: axllent/mailpit:v1.27
+    container_name: kito-mail
+    ports:
+      - "1025:1025" # SMTP: the API sends emails here
+      - "8025:8025" # web inbox
+
+volumes:
+  kito-db-data:
