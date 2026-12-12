@@ -137,6 +137,94 @@
         ]
       }
     },
+    "/api/v1/children/{id}": {
+      "get": {
+        "tags": [
+          "Children"
+        ],
+        "summary": "Get a child's details (parent, teacher or admin)",
+        "description": "Attendance covers today and the 29 days before it, in South African days.\n\nParents and admins also get the fees. For teachers, `fees` and `feesOwedCents` are null.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The child.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The child and their recent attendance, plus fees if you may see them.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChildDetailResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChildDetailResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChildDetailResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or the token is invalid or expired.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such child, or you are not their parent, or a teacher or admin at their crèche.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/collectors": {
       "get": {
         "tags": [
@@ -1658,6 +1746,138 @@
         },
         "description": "Everything a teacher's phone needs to keep working without signal."
       },
+      "ChildAttendance": {
+        "required": [
+          "type",
+          "occurredAt",
+          "recordedBy"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "CheckIn or CheckOut."
+          },
+          "occurredAt": {
+            "type": "string",
+            "description": "When it happened, in UTC.",
+            "format": "date-time"
+          },
+          "recordedBy": {
+            "type": "string",
+            "description": "The role of the person who recorded it. Never their name."
+          }
+        },
+        "description": "One check-in or check-out."
+      },
+      "ChildDetailResponse": {
+        "required": [
+          "id",
+          "firstName",
+          "lastName",
+          "centreName",
+          "className",
+          "feesOwedCents",
+          "fees",
+          "attendance"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The child's id.",
+            "format": "uuid"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "First name."
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Last name."
+          },
+          "centreName": {
+            "type": "string",
+            "description": "The crèche the child attends."
+          },
+          "className": {
+            "type": "string",
+            "description": "The child's class."
+          },
+          "feesOwedCents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "All unpaid fees added up, in cents (35000 = R350.00), including ones not due yet. Null for teachers.",
+            "format": "int64"
+          },
+          "fees": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ChildFee"
+            },
+            "description": "Every fee, oldest due date first. Null for teachers."
+          },
+          "attendance": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChildAttendance"
+            },
+            "description": "Check-ins and check-outs from the last 30 days, newest first."
+          }
+        },
+        "description": "One child's details."
+      },
+      "ChildFee": {
+        "required": [
+          "id",
+          "amountCents",
+          "description",
+          "dueDate",
+          "paidAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The fee's id.",
+            "format": "uuid"
+          },
+          "amountCents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The amount in cents.",
+            "format": "int64"
+          },
+          "description": {
+            "type": "string",
+            "description": "What it is for."
+          },
+          "dueDate": {
+            "type": "string",
+            "description": "The day it must be paid (South African date).",
+            "format": "date"
+          },
+          "paidAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When it was paid, in UTC. Empty if still owed.",
+            "format": "date-time"
+          }
+        },
+        "description": "One fee."
+      },
       "CollectorLookupRequest": {
         "required": [
           "query"
@@ -2225,6 +2445,10 @@
     {
       "name": "AttendanceEvents",
       "description": "Teachers upload check-ins and check-outs, including ones recorded while offline."
+    },
+    {
+      "name": "Children",
+      "description": "A child's class and recent attendance. Parents and crèche admins also see fees."
     },
     {
       "name": "Collectors",
