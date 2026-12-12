@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
-using Kito.Api.Domain;
-using Kito.Api.PickupCodes;
+using Kito.Domain;
+using Kito.Infrastructure.PickupCodes;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;

@@ -1,9 +1,9 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Kito.Api.Contracts;
-using Kito.Api.Data;
-using Kito.Api.Domain;
+using Kito.Application.Contracts;
+using Kito.Infrastructure.Persistence;
+using Kito.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 

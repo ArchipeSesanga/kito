@@ -1,5 +1,5 @@
-using Kito.Api.Data;
-using Kito.Api.Domain;
+using Kito.Infrastructure.Persistence;
+using Kito.Domain;
 
 public record Seeded(Centre Centre, Child Child, User Parent, User Teacher, User Stranger);
 

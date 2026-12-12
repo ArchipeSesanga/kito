@@ -135,20 +135,33 @@ All paths start with `/api/v1`. Scalar has the full details.
 
 ## Where things are
 
+The code is split into four layers (Clean Architecture). Dependencies only point inwards:
+
 ```
-Kito.Api/
-  Program.cs        Start here: setup and the request pipeline
-  Controllers/      The endpoints
-  Contracts/        What goes in and comes out (JSON shapes)
-  Domain/           The database tables, one class each
-  Data/             Database setup, shared queries, sample data
-  Migrations/       Generated database changes (don't edit by hand)
-  PickupCodes/      Signs the QR code
-  Middleware/       Adds a tracking number to every request
-  ApiDocs/          Intro text and login box for Scalar
-  Common/           South African time helpers
-Kito.Api.Tests/     Tests
-openapi/v1.json     Saved copy of the API description
+Api  ->  Application  ->  Domain
+ |            ^
+ +-->  Infrastructure
+```
+
+```
+Kito.Domain/          The tables, one class each, and rules that need nothing else (SA time, today's status)
+Kito.Application/     What the app does. No web or database code.
+  Services/           The use cases, one class per area: who may do what, and what happens
+  Abstractions/       What the use cases need from outside (repositories, code signer)
+  Contracts/          What goes in and comes out (JSON shapes)
+  Common/             The result type: ok, not found, invalid or conflict
+Kito.Infrastructure/  The outside world
+  Persistence/        Database setup, repositories (all queries), sample data
+    Migrations/       Generated database changes (don't edit by hand)
+  PickupCodes/        Signs the QR code
+Kito.Api/             HTTP only
+  Program.cs          Start here: setup and the request pipeline
+  Controllers/        The endpoints: call a use case, turn the result into a response
+  Middleware/         Adds a tracking number to every request
+  ApiDocs/            Intro text and login box for Scalar
+  Common/             Rate limits
+Kito.Api.Tests/       Tests, including ones that fail if a layer depends on the wrong thing
+openapi/v1.json       Saved copy of the API description
 ```
 
 Why some things are built this way: [docs/decisions](../docs/decisions).
@@ -177,12 +190,16 @@ description and commit it:
 UPDATE_OPENAPI=1 dotnet test Kito.slnx
 ```
 
-**You changed a class in `Domain/`**, so add a migration:
+**You changed a class in `Kito.Domain/`**, so add a migration:
 
 ```bash
 dotnet tool restore
-dotnet ef migrations add <Name> --project Kito.Api
+dotnet ef migrations add <Name> --project Kito.Infrastructure --startup-project Kito.Api \
+  --output-dir Persistence/Migrations
 ```
+
+**Add an endpoint:** put the logic in a service in `Kito.Application/Services/` and any query in a
+repository. The controller action only calls the service and returns `Respond(result)`.
 
 **Document a new endpoint:** give the action a `/// <summary>` and `<response>` lines, and add
 `[ProducesResponseType]`. Give a new controller a `[Description("...")]`.

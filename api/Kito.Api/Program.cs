@@ -2,8 +2,9 @@ using Kito.Api.ApiDocs;
 using Kito.Api.Common;
 using Kito.Api.Middleware;
 using Scalar.AspNetCore;
-using Kito.Api.Data;
-using Microsoft.EntityFrameworkCore;
+using Kito.Application;
+using Kito.Infrastructure;
+using Kito.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -24,8 +25,9 @@ builder.Services.AddProblemDetails(options =>
         ctx.ProblemDetails.Extensions["correlationId"] = ctx.HttpContext.TraceIdentifier;
 });
 
-builder.Services.AddDbContext<KitoDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+// The use cases, then the database and signing key they need
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure(builder.Configuration);
 
 var firebaseProjectId = builder.Configuration["Firebase:ProjectId"];
 builder.Services
@@ -47,8 +49,6 @@ builder.Services
 // The clock is injected so tests can control time
 builder.Services.AddSingleton(TimeProvider.System);
 
-builder.Services.AddSingleton<Kito.Api.PickupCodes.PickupCodeSigner>();
-
 builder.Services.AddAuthorization();
 builder.Services.AddRateLimiter(RateLimits.Configure);
 
@@ -63,7 +63,7 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();               // the description: /openapi/v1.json
     app.MapScalarApiReference();    // the docs page: /scalar
-    await Kito.Api.Data.DevSeeder.SeedAsync(app.Services);   // fake data, Development only
+    await DevSeeder.SeedAsync(app.Services);   // fake data, Development only
 }
 
 app.UseHttpsRedirection();

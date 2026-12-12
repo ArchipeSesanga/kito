@@ -1,4 +1,7 @@
 <Solution>
   <Project Path="Kito.Api.Tests/Kito.Api.Tests.csproj" />
   <Project Path="Kito.Api/Kito.Api.csproj" />
+  <Project Path="Kito.Application/Kito.Application.csproj" />
+  <Project Path="Kito.Domain/Kito.Domain.csproj" />
+  <Project Path="Kito.Infrastructure/Kito.Infrastructure.csproj" />
 </Solution>

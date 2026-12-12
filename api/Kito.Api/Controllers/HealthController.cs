@@ -1,5 +1,5 @@
 using System.ComponentModel;
-using Kito.Api.Contracts;
+using Kito.Application.Contracts;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Kito.Api.Controllers;

@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
-using Kito.Api.Contracts;
-using Kito.Api.Data;
+using Kito.Application.Contracts;
+using Kito.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 

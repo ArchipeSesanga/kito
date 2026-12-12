@@ -1,4 +1,4 @@
-using Kito.Api.Data;
+using Kito.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
