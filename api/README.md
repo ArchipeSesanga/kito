@@ -128,6 +128,10 @@ All paths start with `/api/v1`. Scalar has the full details.
 | `POST /attendance-events` | teacher | Upload check-ins and check-outs |
 | `POST /releases` | teacher | Upload who was collected |
 
+## Not built yet
+
+- **A collector can step down.** After accepting, a collector can't withdraw. Only the parent can remove them.
+
 ## Where things are
 
 ```
