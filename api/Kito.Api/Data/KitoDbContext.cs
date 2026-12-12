@@ -21,6 +21,7 @@ public class KitoDbContext(DbContextOptions<KitoDbContext> options) : DbContext(
     public DbSet<PickupCode> PickupCodes => Set<PickupCode>();
     public DbSet<AttendanceEvent> AttendanceEvents => Set<AttendanceEvent>();
     public DbSet<Release> Releases => Set<Release>();
+    public DbSet<FeeCharge> FeeCharges => Set<FeeCharge>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {

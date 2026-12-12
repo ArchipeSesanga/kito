@@ -1,3 +1,4 @@
+using Kito.Api.Common;
 using Kito.Api.Domain;
 using Microsoft.EntityFrameworkCore;
 
@@ -35,7 +36,15 @@ public static class DevSeeder
                                         FirstName = "Thandi", LastName = "Example", Email = "thandi@kito.test",
                                         Status = CollectorStatus.EmailOnly, CreatedAt = DateTimeOffset.UtcNow };
 
-        db.AddRange(centre, cls, parent, teacher, child1, child2, collector,
+        // One paid fee and one still owed, both for the first child
+        var today = SaTime.Today(TimeProvider.System);
+        var paidFee = new FeeCharge { Id = Guid.NewGuid(), ChildId = child1.Id, AmountCents = 35000,
+                                      Description = "School fees (last month)", DueDate = today.AddDays(-30),
+                                      PaidAt = DateTimeOffset.UtcNow.AddDays(-28) };
+        var owedFee = new FeeCharge { Id = Guid.NewGuid(), ChildId = child1.Id, AmountCents = 35000,
+                                      Description = "School fees (this month)", DueDate = today.AddDays(7) };
+
+        db.AddRange(centre, cls, parent, teacher, child1, child2, collector, paidFee, owedFee,
             new Guardian { ChildId = child1.Id, UserId = parent.Id },
             new Guardian { ChildId = child2.Id, UserId = parent.Id },
             new Membership { Id = Guid.NewGuid(), UserId = parent.Id, CentreId = centre.Id, Role = Role.Parent },

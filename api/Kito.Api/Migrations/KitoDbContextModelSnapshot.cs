@@ -166,6 +166,35 @@ namespace Kito.Api.Migrations
                     b.ToTable("Collectors");
                 });
 
+            modelBuilder.Entity("Kito.Api.Domain.FeeCharge", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("AmountCents")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("ChildId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateOnly>("DueDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTimeOffset?>("PaidAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChildId");
+
+                    b.ToTable("FeeCharges");
+                });
+
             modelBuilder.Entity("Kito.Api.Domain.Guardian", b =>
                 {
                     b.Property<Guid>("ChildId")
@@ -395,6 +424,17 @@ namespace Kito.Api.Migrations
                     b.Navigation("CollectorUser");
 
                     b.Navigation("ParentUser");
+                });
+
+            modelBuilder.Entity("Kito.Api.Domain.FeeCharge", b =>
+                {
+                    b.HasOne("Kito.Api.Domain.Child", "Child")
+                        .WithMany()
+                        .HasForeignKey("ChildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Child");
                 });
 
             modelBuilder.Entity("Kito.Api.Domain.Guardian", b =>
