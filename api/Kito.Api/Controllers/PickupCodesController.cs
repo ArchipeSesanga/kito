@@ -102,10 +102,7 @@ public class PickupCodesController(KitoDbContext db, PickupCodeSigner signer, Ti
 
         var now = clock.GetUtcNow();
         // Only codes that could still be shown today matter
-        var ids = await db.PickupCodes
-            .Where(p => p.CentreId == centreId && p.CancelledAt != null && p.ValidUntil > now)
-            .Select(p => p.Id)
-            .ToListAsync(ct);
+        var ids = await db.CancelledCodeIds(centreId, now).ToListAsync(ct);
 
         return Ok(new CancelledCodesResponse(ids, now));
     }
