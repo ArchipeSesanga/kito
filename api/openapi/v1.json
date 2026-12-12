@@ -10,6 +10,47 @@
     }
   ],
   "paths": {
+    "/api/v1/attendance-events": {
+      "post": {
+        "tags": [
+          "AttendanceEvents"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AttendanceEventDto"
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AttendanceEventDto"
+                }
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AttendanceEventDto"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "tags": [
@@ -23,7 +64,47 @@
       }
     }
   },
+  "components": {
+    "schemas": {
+      "AttendanceEventDto": {
+        "required": [
+          "id",
+          "childId",
+          "type",
+          "occurredAt",
+          "deviceId"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "childId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "$ref": "#/components/schemas/AttendanceType"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deviceId": {
+            "type": "string"
+          }
+        }
+      },
+      "AttendanceType": {
+        "type": "integer"
+      }
+    }
+  },
   "tags": [
+    {
+      "name": "AttendanceEvents"
+    },
     {
       "name": "Health"
     }

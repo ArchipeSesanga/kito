@@ -21,7 +21,7 @@ builder.Services.AddProblemDetails(options =>
 builder.Services.AddDbContext<KitoDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-    var firebaseProjectId = builder.Configuration["Firebase:ProjectId"];
+var firebaseProjectId = builder.Configuration["Firebase:ProjectId"];
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -37,6 +37,13 @@ builder.Services
             ValidateLifetime = true,
         };
     });
+
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(
+        new System.Text.Json.Serialization.JsonStringEnumConverter()));
+builder.Services.AddSingleton(TimeProvider.System);
+
+
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
