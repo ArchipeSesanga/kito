@@ -1,0 +1,25 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Kito dev",
+            "type": "dart",
+            "request": "launch",
+            "cwd": "app",
+            "args": [
+                "--flavor",
+                "dev"
+            ]
+        },
+        {
+            "name": "Kito prod",
+            "type": "dart",
+            "request": "launch",
+            "cwd": "app",
+            "args": [
+                "--flavor",
+                "prod"
+            ]
+        }
+    ]
+}

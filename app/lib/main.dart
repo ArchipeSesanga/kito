@@ -1,11 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
 
 void main() {
-  runApp(const MyApp());
+  // Returns 'dev', 'prod', etc. based on the --flavor flag
+  const currentFlavor = appFlavor; 
+  
+  final baseUrl = currentFlavor == 'dev'
+      ? 'http://localhost:5017'
+      : 'https://productionAPI.com'; //To replace once the API has been deployed 
+
+  runApp(MyApp(baseUrl: baseUrl));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, required this.baseUrl});
+
+  final String baseUrl;
 
   // This widget is the root of your application.
   @override

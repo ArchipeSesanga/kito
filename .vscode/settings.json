@@ -1,0 +1,17 @@
+// {
+//   "files.exclude": {
+//     // C# build output
+//     "**/bin": true,
+//     "**/obj": true,
+
+//     // Flutter build output and generated files
+//     "**/.dart_tool": true,
+//     "app/build": true,
+//     "app/.metadata": true,
+
+//     // Other editors and OS files
+//     "**/.idea": true,
+//     "**/*.iml": true,
+//     "**/.DS_Store": true
+//   }
+// }

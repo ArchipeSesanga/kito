@@ -36,6 +36,25 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+
+    flavorDimensions += "default"
+
+    buildFeatures {
+    resValues = true
+    }
+
+    productFlavors {
+        create("dev") {
+            dimension = "default"
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            resValue("string", "app_name", "Kito Dev")
+        }
+        create("prod") {
+            dimension = "default"
+            resValue("string", "app_name", "Kito")
+        }
+    }
 }
 
 kotlin {
