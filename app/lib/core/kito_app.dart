@@ -1,0 +1,17 @@
+import 'package:flutter/material.dart';
+
+class KitoApp extends StatelessWidget {
+  const new({super.key, required this.baseUrl});
+
+  final String baseUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      title: 'Kito',
+      home: Scaffold(
+        body: Center(child: Text('Kito')),
+      ),
+    );
+  }
+}
