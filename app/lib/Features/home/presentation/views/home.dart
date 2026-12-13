@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:kito/Features/collectors/presentation/widgets/requests_tab.dart';
 import 'package:kito/Features/home/presentation/widgets/kids_tab.dart';
 import 'package:kito/Features/home/presentation/widgets/requests_tab_label.dart';
+import 'package:kito/Features/home/presentation/widgets/sample_requests_tab.dart';
 import 'package:kito/core/app_colors.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
 
@@ -23,11 +23,13 @@ class Home extends StatelessWidget {
               indicatorColor: AppColors.sparkOrange,
               tabs: [
                 Tab(text: 'Kids'),
-                RequestsTabLabel(count: 3), // sample number
+                RequestsTabLabel(count: 2), // sample number
               ],
             ),
             // One page for each tab, in the same order
-            Expanded(child: TabBarView(children: [KidsTab(), RequestsTab()])),
+            Expanded(
+              child: TabBarView(children: [KidsTab(), SampleRequestsTab()]),
+            ),
           ],
         ),
       ),

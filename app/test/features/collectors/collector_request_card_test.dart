@@ -44,6 +44,24 @@ void main() {
     expect(decline.onPressed, isNull);
   });
 
+  testWidgets('with a child name, asks to collect them', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CollectorRequestCard(
+            requesterName: 'Test Parent',
+            childName: 'Test Child',
+            sentAt: DateTime.utc(2026, 1, 1),
+            onApprove: () {},
+            onDecline: () {},
+          ),
+        ),
+      ),
+    );
+
+    expect(find.textContaining('collect Test Child'), findsOneWidget);
+  });
+
   test('sentLabel uses South African time', () {
     // 23:30 UTC on 1 March is 01:30 on 2 March in South Africa.
     final label = sentLabel(

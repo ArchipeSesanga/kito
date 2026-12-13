@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:kito/Features/collectors/presentation/widgets/sent_label.dart';
 import 'package:kito/core/app_colors.dart';
 
-/// A request to be someone's trusted collector. Makes no API calls.
+/// A request to approve or decline: either to be someone's trusted collector,
+/// or, when [childName] is given, to collect their child. Makes no API calls.
 class CollectorRequestCard extends StatefulWidget {
   const new({
     super.key,
@@ -10,11 +11,15 @@ class CollectorRequestCard extends StatefulWidget {
     required this.sentAt,
     required this.onApprove,
     required this.onDecline,
+    this.childName,
     this.isBusy = false,
   });
 
   final String requesterName;
   final DateTime sentAt; // UTC, shown in South African time
+
+  /// The child to collect. Null for a trusted collector request.
+  final String? childName;
 
   /// Null disables the button.
   final VoidCallback? onApprove;
@@ -54,11 +59,18 @@ class _CollectorRequestCardState extends State<CollectorRequestCard> {
   @override
   Widget build(BuildContext context) {
     const minSize = Size.fromHeight(46);
+    final child = widget.childName;
+    final message = child == null
+        ? 'wants to add you as a trusted collector'
+        : 'asks you to collect $child';
+    final semanticsLabel = child == null
+        ? 'Request from ${widget.requesterName} to be a trusted collector'
+        : 'Request from ${widget.requesterName} to collect $child';
 
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      label: 'Request from ${widget.requesterName} to be a trusted collector',
+      label: semanticsLabel,
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -90,9 +102,7 @@ class _CollectorRequestCardState extends State<CollectorRequestCard> {
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                            const TextSpan(
-                              text: ' wants to add you as a trusted collector',
-                            ),
+                            TextSpan(text: ' $message'),
                           ],
                         ),
                         style: const TextStyle(color: AppColors.night),
