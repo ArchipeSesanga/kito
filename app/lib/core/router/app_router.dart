@@ -14,15 +14,6 @@ final appRouter = GoRouter(
     // Outside the shell, so no bottom bar
     GoRoute(path: '/login', builder: (context, state) => const Login()),
     GoRoute(path: '/signup', builder: (context, state) => const Signup()),
-    GoRoute(
-      path: '/pickupCodeView', // Sample data until the code comes from the API
-      builder: (context, state) => const PickUpCodeView(
-        childName: 'Full Name',
-        qrData: 'sample-pickup-code',
-        backupCode: '482915',
-        validUntil: '18:00',
-      ),
-    ),
 
     // One branch per tab; each keeps its own state
     StatefulShellRoute.indexedStack(
@@ -31,7 +22,23 @@ final appRouter = GoRouter(
       branches: [
         StatefulShellBranch(
           routes: [
-            GoRoute(path: '/home', builder: (context, state) => const Home()),
+            GoRoute(
+              path: '/home',
+              builder: (context, state) => const Home(),
+              routes: [
+                // Inside the Home tab, so the bottom bar stays
+                GoRoute(
+                  path: 'pickupCodeView',
+                  // Sample data until the code comes from the API
+                  builder: (context, state) => const PickUpCodeView(
+                    childName: 'Full Name',
+                    qrData: 'sample-pickup-code',
+                    backupCode: '482915',
+                    validUntil: '18:00',
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
         StatefulShellBranch(

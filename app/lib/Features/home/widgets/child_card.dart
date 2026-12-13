@@ -25,7 +25,7 @@ class ChildCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        context.push('/pickupCodeView');
+        context.push('/home/pickupCodeView');
       },
       child: Card(
         color: AppColors.white,
