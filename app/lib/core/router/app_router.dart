@@ -1,10 +1,11 @@
 import 'package:go_router/go_router.dart';
-import 'package:kito/Presentation/account/views/account.dart';
-import 'package:kito/Presentation/add/views/add.dart';
-import 'package:kito/Presentation/auth/views/login.dart';
-import 'package:kito/Presentation/auth/views/signup.dart';
-import 'package:kito/Presentation/home/views/home.dart';
-import 'package:kito/Presentation/qr/views/qr_code.dart';
+import 'package:kito/Features/PickupCode/views/pick_up_code_view.dart';
+import 'package:kito/Features/account/views/account.dart';
+import 'package:kito/Features/add/views/add.dart';
+import 'package:kito/Features/auth/views/login.dart';
+import 'package:kito/Features/auth/views/signup.dart';
+import 'package:kito/Features/home/views/home.dart';
+import 'package:kito/Features/qr/views/qr_code.dart';
 import 'package:kito/core/router/app_shell.dart';
 
 final appRouter = GoRouter(
@@ -13,6 +14,8 @@ final appRouter = GoRouter(
     // Outside the shell, so no bottom bar
     GoRoute(path: '/login', builder: (context, state) => const Login()),
     GoRoute(path: '/signup', builder: (context, state) => const Signup()),
+    GoRoute(path: '/childDetails', builder: (context, state) => const PickUpCodeView()),
+
 
     // One branch per tab; each keeps its own state
     StatefulShellRoute.indexedStack(

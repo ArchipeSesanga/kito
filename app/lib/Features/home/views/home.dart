@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kito/Presentation/home/widgets/child_card.dart';
+import 'package:kito/Features/home/widgets/child_card.dart';
 import 'package:kito/core/app_colors.dart';
 
 class Home extends StatelessWidget {

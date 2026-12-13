@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:kito/Presentation/auth/widgets/auth_text_field.dart';
-import 'package:kito/Presentation/auth/widgets/social_buttons.dart';
+import 'package:kito/Features/auth/widgets/auth_text_field.dart';
+import 'package:kito/Features/auth/widgets/social_buttons.dart';
 import 'package:kito/core/app_colors.dart';
 import 'package:kito/core/widgets/kito_button.dart';
 
