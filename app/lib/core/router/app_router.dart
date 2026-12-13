@@ -1,0 +1,48 @@
+import 'package:go_router/go_router.dart';
+import 'package:kito/Presentation/account/views/account.dart';
+import 'package:kito/Presentation/add/views/add.dart';
+import 'package:kito/Presentation/auth/views/login.dart';
+import 'package:kito/Presentation/auth/views/signup.dart';
+import 'package:kito/Presentation/home/views/home.dart';
+import 'package:kito/Presentation/qr/views/qr_code.dart';
+import 'package:kito/core/router/app_shell.dart';
+
+final appRouter = GoRouter(
+  initialLocation: '/home',
+  routes: [
+    // Outside the shell, so no bottom bar
+    GoRoute(path: '/login', builder: (context, state) => const Login()),
+    GoRoute(path: '/signup', builder: (context, state) => const Signup()),
+
+    // One branch per tab; each keeps its own state
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) =>
+          AppShell(navigationShell: navigationShell),
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/home', builder: (context, state) => const Home()),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/add', builder: (context, state) => const Add()),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/qr', builder: (context, state) => const QrCode()),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/account',
+              builder: (context, state) => const Account(),
+            ),
+          ],
+        ),
+      ],
+    ),
+  ],
+);

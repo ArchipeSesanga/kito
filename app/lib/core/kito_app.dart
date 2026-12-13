@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kito/Presentation/auth/views/login.dart';
-import 'package:kito/Presentation/auth/views/signup.dart';
-import 'package:kito/Presentation/home/views/home.dart';
+import 'package:kito/core/router/app_router.dart';
 
 class KitoApp extends StatelessWidget {
   const new({super.key, required this.baseUrl});
@@ -10,9 +8,6 @@ class KitoApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      title: 'Kito',
-      home: Home(),
-    );
+    return MaterialApp.router(title: 'Kito', routerConfig: appRouter);
   }
 }
