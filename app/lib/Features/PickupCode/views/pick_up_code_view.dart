@@ -3,6 +3,7 @@ import 'package:kito/Features/PickupCode/widgets/backup_code.dart';
 import 'package:kito/Features/PickupCode/widgets/pickup_qr.dart';
 import 'package:kito/Features/PickupCode/widgets/valid_until.dart';
 import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/widgets/kito_app_bar.dart';
 
 /// The pickup code a collector shows at the crèche.
 class PickUpCodeView extends StatelessWidget {
@@ -31,30 +32,39 @@ class PickUpCodeView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.night,
-      appBar: AppBar(
-        backgroundColor: AppColors.white,
-        //foregroundColor: AppColors.white,
-        title: Text(title),
-      ),
+      appBar: const KitoAppBar(),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: AppColors.white,
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Column(
-              children: [
-                PickupQr(childName: childName, qrData: qrData),
-                const SizedBox(height: 16),
-                BackupCode(code: backupCode),
-                const Divider(color: AppColors.line, height: 32),
-                ValidUntil(time: validUntil),
-              ],
-            ),
+          child: Column(
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  color: AppColors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: AppColors.white,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Column(
+                  children: [
+                    PickupQr(childName: childName, qrData: qrData),
+                    const SizedBox(height: 16),
+                    BackupCode(code: backupCode),
+                    const Divider(color: AppColors.line, height: 32),
+                    ValidUntil(time: validUntil),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),
