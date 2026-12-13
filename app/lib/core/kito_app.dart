@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kito/Presentation/auth/views/login.dart';
 
 class KitoApp extends StatelessWidget {
   const new({super.key, required this.baseUrl});
@@ -9,9 +10,7 @@ class KitoApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return const MaterialApp(
       title: 'Kito',
-      home: Scaffold(
-        body: Center(child: Text('Kito')),
-      ),
+      home: Login(),
     );
   }
 }
