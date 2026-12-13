@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kito/Features/home/widgets/check_time.dart';
+import 'package:kito/Features/home/widgets/child_header.dart';
 import 'package:kito/core/app_colors.dart';
 
 /// One child on the home screen: name, crèche and today's times.
@@ -23,7 +25,7 @@ class ChildCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        context.push('/childDetails');
+        context.push('/pickupCodeView');
       },
       child: Card(
         color: AppColors.white,
@@ -33,38 +35,19 @@ class ChildCard extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Column(
             children: [
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: CircleAvatar(
-                  radius: 26,
-                  backgroundColor: AppColors.mist,
-                  foregroundColor: AppColors.gatePurple,
-                  child: Text(name.isEmpty ? '?' : name[0].toUpperCase()),
-                ),
-                title: Text(
-                  name,
-                  style: const TextStyle(
-                    color: AppColors.night,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                subtitle: Text(
-                  crecheName,
-                  style: const TextStyle(color: AppColors.muted),
-                ),
-              ),
+              ChildHeader(name: name, crecheName: crecheName),
               const Divider(color: AppColors.line, height: 24),
               Row(
                 children: [
                   Expanded(
-                    child: _Time(
+                    child: CheckTime(
                       icon: Icons.login,
                       label: 'Checked in',
                       time: checkedIn,
                     ),
                   ),
                   Expanded(
-                    child: _Time(
+                    child: CheckTime(
                       icon: Icons.logout,
                       label: 'Checked out',
                       time: checkedOut,
@@ -76,40 +59,6 @@ class ChildCard extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _Time extends StatelessWidget {
-  const new({required this.icon, required this.label, this.time});
-
-  final IconData icon;
-  final String label;
-  final String? time;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = time == null ? AppColors.muted : AppColors.success;
-
-    return Row(
-      children: [
-        Icon(icon, color: color),
-        const SizedBox(width: 8),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: const TextStyle(color: AppColors.muted)),
-            Text(
-              time ?? '--:--',
-              style: TextStyle(
-                color: color,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
-      ],
     );
   }
 }

@@ -10,7 +10,7 @@ class Home extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.night,
       appBar: AppBar(
-        backgroundColor: AppColors.gatePurple,
+        backgroundColor: AppColors.white,
         actions: [
           CircleAvatar(
             //will contain the user' profile picture

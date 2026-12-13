@@ -1,10 +1,63 @@
 import 'package:flutter/material.dart';
+import 'package:kito/Features/PickupCode/widgets/backup_code.dart';
+import 'package:kito/Features/PickupCode/widgets/pickup_qr.dart';
+import 'package:kito/Features/PickupCode/widgets/valid_until.dart';
+import 'package:kito/core/app_colors.dart';
 
+/// The pickup code a collector shows at the crèche.
 class PickUpCodeView extends StatelessWidget {
-  const new({super.key});
+  const new({
+    super.key,
+    required this.childName,
+    required this.qrData,
+    required this.backupCode,
+    required this.validUntil,
+    this.title = 'Pickup code',
+  });
+
+  final String title;
+  final String childName;
+
+  /// The signed text that goes inside the QR code.
+  final String qrData;
+
+  /// Typed in by hand if the QR code can't be scanned.
+  final String backupCode;
+
+  /// Shown as it is, for example "18:00".
+  final String validUntil;
 
   @override
   Widget build(BuildContext context) {
-    return const Placeholder();
+    return Scaffold(
+      backgroundColor: AppColors.night,
+      appBar: AppBar(
+        backgroundColor: AppColors.white,
+        //foregroundColor: AppColors.white,
+        title: Text(title),
+      ),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Column(
+              children: [
+                PickupQr(childName: childName, qrData: qrData),
+                const SizedBox(height: 16),
+                BackupCode(code: backupCode),
+                const Divider(color: AppColors.line, height: 32),
+                ValidUntil(time: validUntil),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
