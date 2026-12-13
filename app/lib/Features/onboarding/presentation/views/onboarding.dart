@@ -12,7 +12,7 @@ class Onboarding extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Image(image: AssetImage('assets/kitoLogo/appAndWeb/favicon-180.png')),
-          SizedBox(height: 80,),
+          SizedBox(height: 80),
           Container(
             height: 300,
             decoration: BoxDecoration(

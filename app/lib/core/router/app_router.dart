@@ -1,11 +1,11 @@
 import 'package:go_router/go_router.dart';
-import 'package:kito/Features/PickupCode/views/pick_up_code_view.dart';
-import 'package:kito/Features/account/views/account.dart';
-import 'package:kito/Features/add/views/add.dart';
-import 'package:kito/Features/auth/views/login.dart';
-import 'package:kito/Features/auth/views/signup.dart';
-import 'package:kito/Features/home/views/home.dart';
-import 'package:kito/Features/qr/views/qr_code.dart';
+import 'package:kito/Features/PickupCode/presentation/views/pick_up_code_view.dart';
+import 'package:kito/Features/account/presentation/views/account.dart';
+import 'package:kito/Features/add/presentation/views/add.dart';
+import 'package:kito/Features/auth/presentation/views/login.dart';
+import 'package:kito/Features/auth/presentation/views/signup.dart';
+import 'package:kito/Features/home/presentation/views/home.dart';
+import 'package:kito/Features/qr/presentation/views/qr_code.dart';
 import 'package:kito/core/router/app_shell.dart';
 
 final appRouter = GoRouter(

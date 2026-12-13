@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:kito/Features/home/widgets/check_time.dart';
-import 'package:kito/Features/home/widgets/child_header.dart';
+import 'package:kito/Features/home/presentation/widgets/check_time.dart';
+import 'package:kito/Features/home/presentation/widgets/child_header.dart';
 import 'package:kito/core/app_colors.dart';
 
 /// One child on the home screen: name, crèche and today's times.

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:kito/Features/auth/widgets/auth_text_field.dart';
-import 'package:kito/Features/auth/widgets/social_buttons.dart';
+import 'package:kito/Features/auth/presentation/views/login.dart';
+import 'package:kito/Features/auth/presentation/widgets/auth_text_field.dart';
+import 'package:kito/Features/auth/presentation/widgets/social_buttons.dart';
 import 'package:kito/core/app_colors.dart';
 import 'package:kito/core/widgets/kito_button.dart';
 
-class Login extends StatelessWidget {
+class Signup extends StatelessWidget {
   const new({super.key});
 
   @override
@@ -18,13 +19,13 @@ class Login extends StatelessWidget {
             hasScrollBody: false,
             child: Column(
               children: [
-                const SizedBox(height: 80),
+                const SizedBox(height: 60),
                 const Image(
                   image: AssetImage(
                     'assets/kitoLogo/appAndWeb/favicon-180.png',
                   ),
                 ),
-                const SizedBox(height: 40),
+                const SizedBox(height: 24),
                 Expanded(
                   child: Container(
                     decoration: const BoxDecoration(
@@ -39,6 +40,11 @@ class Login extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const AuthTextField(
+                          hintText: 'Full name',
+                          keyboardType: TextInputType.name,
+                        ),
+                        const SizedBox(height: 16),
+                        const AuthTextField(
                           hintText: 'Email',
                           keyboardType: TextInputType.emailAddress,
                         ),
@@ -47,14 +53,34 @@ class Login extends StatelessWidget {
                           hintText: 'Password',
                           obscureText: true,
                         ),
+                        const SizedBox(height: 16),
+                        const AuthTextField(
+                          hintText: 'Confirm password',
+                          obscureText: true,
+                        ),
                         const SizedBox(height: 24),
                         KitoButton(
-                          label: 'Login',
+                          label: 'Sign up',
                           onPressed: () {
-                            // TODO: log in
+                            // TODO: sign up
                           },
                         ),
                         const SocialButtons(),
+                        const SizedBox(height: 8),
+                        TextButton(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<void>(
+                                builder: (_) => const Login(),
+                              ),
+                            );
+                          },
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.white,
+                          ),
+                          child: const Text('Already have an account? Log in'),
+                        ),
                       ],
                     ),
                   ),

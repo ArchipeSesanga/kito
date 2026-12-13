@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:kito/Features/PickupCode/widgets/backup_code.dart';
-import 'package:kito/Features/PickupCode/widgets/pickup_qr.dart';
-import 'package:kito/Features/PickupCode/widgets/valid_until.dart';
+import 'package:kito/Features/PickupCode/presentation/widgets/backup_code.dart';
+import 'package:kito/Features/PickupCode/presentation/widgets/pickup_qr.dart';
+import 'package:kito/Features/PickupCode/presentation/widgets/valid_until.dart';
 import 'package:kito/core/app_colors.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
 
