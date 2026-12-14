@@ -6,7 +6,8 @@
             "type": "dart",
             "request": "launch",
             "cwd": "app",
-            "args": [
+            "program": "lib/main.dart",
+            "toolArgs": [
                 "--flavor",
                 "dev"
             ]
@@ -16,7 +17,8 @@
             "type": "dart",
             "request": "launch",
             "cwd": "app",
-            "args": [
+            "program": "lib/main.dart",
+            "toolArgs": [
                 "--flavor",
                 "prod"
             ]

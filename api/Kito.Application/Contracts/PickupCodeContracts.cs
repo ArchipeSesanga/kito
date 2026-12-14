@@ -22,3 +22,18 @@ public record PickupCodeResponse(Guid Id, string QrToken, string BackupCode, str
 /// <param name="CancelledCodeIds">Ids of codes that are cancelled and not yet expired.</param>
 /// <param name="AsOf">Server time of this list, in UTC.</param>
 public record CancelledCodesResponse(IReadOnlyList<Guid> CancelledCodeIds, DateTimeOffset AsOf);
+
+/// <summary>A code you can show at the crèche, or one you made for someone else.</summary>
+/// <param name="Id">The code's id.</param>
+/// <param name="ChildId">The child to be collected.</param>
+/// <param name="ChildFirstName">The child's first name.</param>
+/// <param name="CentreName">The crèche to fetch them from.</param>
+/// <param name="CollectorName">Who is collecting.</param>
+/// <param name="YouCollect">True if you are the one collecting. False for a code you made for someone else.</param>
+/// <param name="QrToken">Signed text to show as a QR code.</param>
+/// <param name="BackupCode">Short code, like KT-4F7Q9X.</param>
+/// <param name="ValidFrom">Start of the window, in UTC.</param>
+/// <param name="ValidUntil">End of the window, in UTC.</param>
+public record MyPickupCode(Guid Id, Guid ChildId, string ChildFirstName, string CentreName, string CollectorName,
+                           bool YouCollect, string QrToken, string BackupCode,
+                           DateTimeOffset ValidFrom, DateTimeOffset ValidUntil);

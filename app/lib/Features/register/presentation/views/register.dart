@@ -1,0 +1,190 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kito/Features/account/providers/active_view_controller.dart';
+import 'package:kito/Features/register/presentation/widgets/count_box.dart';
+import 'package:kito/Features/register/presentation/widgets/register_row.dart';
+import 'package:kito/Features/register/presentation/widgets/sync_badge.dart';
+import 'package:kito/Features/register/providers/register_controller.dart';
+import 'package:kito/Features/register/providers/register_providers.dart';
+import 'package:kito/Features/register/providers/sync_controller.dart';
+import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/db/app_database.dart';
+import 'package:kito/core/sa_time.dart';
+import 'package:kito/core/widgets/kito_app_bar.dart';
+
+/// The teacher's home: who is here today.
+class Register extends ConsumerStatefulWidget {
+  const new({super.key});
+
+  @override
+  ConsumerState<Register> createState() => _RegisterState();
+}
+
+class _RegisterState extends ConsumerState<Register> {
+  late final AppLifecycleListener _lifecycle;
+
+  /// The centre synced for this visit. Null while the screen is hidden.
+  String? _openedFor;
+
+  String? get _centreId =>
+      ref.read(activeViewControllerProvider).value?.centreId;
+
+  @override
+  void initState() {
+    super.initState();
+    // Sync again when the app comes back to the front
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        final centreId = _centreId;
+        if (centreId == null) return;
+        // It may be a new day since the list was last read
+        ref.invalidate(todayChildrenProvider(centreId));
+        _sync(centreId);
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<void> _sync(String centreId) =>
+      ref.read(syncControllerProvider.notifier).sync(centreId);
+
+  @override
+  Widget build(BuildContext context) {
+    final centreId = ref.watch(activeViewControllerProvider).value?.centreId;
+
+    // "Screen open": the tab is showing and we know which centre
+    final open = TickerMode.valuesOf(context).enabled ? centreId : null;
+    if (open != _openedFor) {
+      _openedFor = open;
+      // After this build: providers must not change while it runs
+      if (open != null) {
+        Future.microtask(() {
+          if (mounted) _sync(open);
+        });
+      }
+    }
+
+    final children = centreId == null
+        ? const <CachedChild>[]
+        : ref.watch(todayChildrenProvider(centreId)).value ??
+              const <CachedChild>[];
+    int count(String status) =>
+        children.where((c) => c.todayStatus == status).length;
+
+    // The API doesn't say which class is the teacher's, so name it only
+    // when the whole list is one class
+    final classNames = {for (final c in children) c.className};
+    final className = classNames.length == 1 ? classNames.first : 'All classes';
+
+    return Scaffold(
+      backgroundColor: AppColors.white,
+      appBar: const KitoAppBar(),
+      body: RefreshIndicator(
+        color: AppColors.gatePurple,
+        backgroundColor: AppColors.white,
+        onRefresh: () async {
+          if (centreId != null) await _sync(centreId);
+        },
+        child: ListView(
+          // So pull to refresh works even when the list is short
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          children: [
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                Semantics(
+                  header: true,
+                  child: const Text(
+                    'Register',
+                    style: TextStyle(
+                      color: AppColors.night,
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                const Tooltip(
+                  message: 'Coming soon',
+                  child: OutlinedButton(
+                    onPressed: null, // not built yet
+                    child: Text('Scan enrolment form'),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                Text(
+                  '$className · ${saDate(ref.watch(clockProvider)())}',
+                  style: const TextStyle(color: AppColors.muted),
+                ),
+                SyncBadge(centreId: centreId),
+              ],
+            ),
+            const SizedBox(height: 16),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: CountBox(label: 'In', count: count(DayStatus.isIn)),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: CountBox(
+                      label: 'Gone home',
+                      count: count(DayStatus.goneHome),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: CountBox(
+                      label: 'Not here yet',
+                      count: count(DayStatus.notHere),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            if (children.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 32),
+                child: Text(
+                  'No children synced yet. Pull down to sync.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: AppColors.muted),
+                ),
+              )
+            else
+              for (final child in children)
+                RegisterRow(
+                  key: ValueKey(child.id),
+                  child: child,
+                  onCheckIn: () => ref
+                      .read(registerControllerProvider.notifier)
+                      .checkIn(child.id),
+                  onCheckOut: () => ref
+                      .read(registerControllerProvider.notifier)
+                      .checkOut(child.id),
+                ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,273 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kito/Features/PickupCode/presentation/views/new_pick_up_code.dart';
+import 'package:kito/Features/PickupCode/presentation/views/pick_up_code_view.dart';
+import 'package:kito/Features/account/presentation/views/account.dart';
+import 'package:kito/Features/account/providers/active_view_controller.dart';
+import 'package:kito/Features/PickupCode/providers/my_pickup_codes_provider.dart';
+import 'package:kito/Features/account/providers/me_provider.dart';
+import 'package:kito/Features/auth/presentation/views/login.dart';
+import 'package:kito/Features/auth/presentation/views/signup.dart';
+import 'package:kito/Features/auth/providers/auth_providers.dart';
+import 'package:kito/Features/messages/presentation/views/messages.dart';
+import 'package:kito/Features/qr/presentation/views/pickup_scanner_screen.dart';
+import 'package:kito/Features/register/presentation/views/register.dart';
+import 'package:kito/Features/register/providers/register_providers.dart';
+import 'package:kito/Features/register/providers/sync_controller.dart';
+import 'package:kito/Features/home/presentation/views/home.dart';
+import 'package:kito/Features/home/presentation/widgets/child_card.dart';
+import 'package:kito/Features/home/presentation/widgets/pickup_card.dart';
+import 'package:kito/api/generated/me/models/my_membership.dart';
+import 'package:kito/api/generated/pickup_codes/models/my_pickup_code.dart';
+import 'package:kito/core/kito_app.dart';
+import 'package:kito/core/router/app_router.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
+
+import '../helpers/fake_auth.dart';
+import '../helpers/fake_camera.dart';
+import '../helpers/fake_data.dart';
+import '../helpers/fake_view.dart';
+import '../helpers/screen.dart';
+
+void main() {
+  late FakeAuthServices auth;
+
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    String at = '/home',
+    bool signedIn = true,
+    List<MyMembership> memberships = const [parentAt],
+    List<MyPickupCode> codes = const [],
+  }) async {
+    usePhone(tester);
+    useFakeCamera(tester);
+    auth = FakeAuthServices(signedIn: signedIn);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authServiceProvider.overrideWithValue(auth),
+          activeViewStoreProvider.overrideWithValue(FakeViewStore()),
+          meProvider.overrideWith((ref) async => me(memberships)),
+          myPickupCodesProvider.overrideWith((ref) async => codes),
+          todayChildrenProvider.overrideWith((ref, _) => Stream.value([])),
+          syncInfoProvider.overrideWith((ref) => Stream.value(null)),
+          syncControllerProvider.overrideWith(FakeSync.new),
+        ],
+        child: const KitoApp(baseUrl: 'http://test'),
+      ),
+    );
+    ProviderScope.containerOf(tester.element(find.byType(KitoApp)))
+        .read(appRouterProvider)
+        .go(at);
+    await tester.pumpAndSettle();
+  }
+
+  Finder tab(String label) => find.descendant(
+    of: find.byType(NavigationBar),
+    matching: find.text(label),
+  );
+
+  Future<void> openMyChildren(WidgetTester tester) async {
+    await tester.tap(find.text('My children'));
+    await tester.pumpAndSettle();
+  }
+
+  int selectedTab(WidgetTester tester) =>
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex;
+
+  testWidgets('a parent starts on Home with the four tabs', (tester) async {
+    await pumpApp(tester);
+
+    for (final label in ['Home', 'Add delegate', 'Messages', 'Account']) {
+      expect(tab(label), findsOneWidget);
+    }
+    expect(selectedTab(tester), 0);
+    expect(find.byType(Home), findsOneWidget);
+  });
+
+  testWidgets('each parent tab opens its screen', (tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(tab('Add delegate'));
+    await tester.pumpAndSettle();
+    expect(selectedTab(tester), 1);
+    expect(find.text('Add'), findsOneWidget);
+
+    await tester.tap(tab('Messages'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Messages), findsOneWidget);
+
+    await tester.tap(tab('Account'));
+    await tester.pumpAndSettle();
+    expect(selectedTab(tester), 3);
+    expect(find.byType(Account), findsOneWidget);
+  });
+
+  testWidgets('a teacher starts on Register with three tabs', (tester) async {
+    await pumpApp(tester, at: '/home', memberships: [teacherAt]);
+
+    expect(find.byType(Register), findsOneWidget);
+    for (final label in ['Register', 'Scan', 'Account']) {
+      expect(tab(label), findsOneWidget);
+    }
+    expect(tab('Home'), findsNothing);
+
+    await tester.tap(tab('Scan'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PickupScannerScreen), findsOneWidget);
+  });
+
+  testWidgets('switching view goes to the first tab of the other screens', (
+    tester,
+  ) async {
+    await pumpApp(tester, at: '/home', memberships: [teacherAt, parentAt]);
+    await tester.tap(tab('Account'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Happy Feet'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Home), findsOneWidget);
+    expect(tab('Messages'), findsOneWidget);
+
+    await tester.tap(tab('Account'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Little Stars'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Register), findsOneWidget);
+  });
+
+  testWidgets(
+    'tapping a child opens the new code form, keeping the bottom bar',
+    (tester) async {
+      await pumpApp(tester);
+
+      await openMyChildren(tester);
+      await tester.tap(find.byType(ChildCard));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NewPickupCode), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NewPickupCode), findsNothing);
+      expect(find.byType(ChildCard), findsOneWidget);
+    },
+  );
+
+  testWidgets('tapping a code to fetch opens that code', (tester) async {
+    final code = MyPickupCode(
+      id: 'p1',
+      childId: 'k1',
+      childFirstName: 'Amo',
+      centreName: 'Happy Feet',
+      collectorName: 'Thandi Nkosi',
+      youCollect: true,
+      qrToken: 'token',
+      backupCode: 'KT-4F7Q9X',
+      validFrom: DateTime.utc(2026, 12, 14, 13),
+      validUntil: DateTime.utc(2026, 12, 14, 16),
+    );
+    await pumpApp(tester, codes: [code]);
+
+    await tester.tap(find.byType(PickupCard));
+    await tester.pumpAndSettle();
+
+    final view = tester.widget<PickUpCodeView>(find.byType(PickUpCodeView));
+    expect(view.childName, 'Amo');
+    expect(view.backupCode, 'KT-4F7Q9X');
+    expect(view.validUntil, '18:00');
+    expect(find.byType(NavigationBar), findsOneWidget);
+  });
+
+  testWidgets('the Android back button does nothing', (tester) async {
+    await pumpApp(tester);
+    await openMyChildren(tester);
+    await tester.tap(find.byType(ChildCard));
+    await tester.pumpAndSettle();
+
+    await tester.binding.handlePopRoute(); // what Android's back button does
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NewPickupCode), findsOneWidget);
+  });
+
+  testWidgets('tapping Home again returns to the first Home screen', (
+    tester,
+  ) async {
+    await pumpApp(tester, at: '/home/pickupCode/k1');
+
+    await tester.tap(tab('Home'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NewPickupCode), findsNothing);
+  });
+
+  testWidgets('the camera is removed when leaving the Scan tab', (
+    tester,
+  ) async {
+    await pumpApp(tester, at: '/scan', memberships: [teacherAt]);
+    expect(find.byType(MobileScanner), findsOneWidget);
+
+    await tester.tap(tab('Register'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MobileScanner, skipOffstage: false), findsNothing);
+  });
+
+  testWidgets('signed out, the app shows Login', (tester) async {
+    await pumpApp(tester, signedIn: false);
+
+    expect(find.byType(Login), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+  });
+
+  testWidgets('signing in goes Home, and signing out returns to Login', (
+    tester,
+  ) async {
+    await pumpApp(tester, at: '/login', signedIn: false);
+
+    auth.setSignedIn(true);
+    await tester.pumpAndSettle();
+    expect(find.byType(Home), findsOneWidget);
+    expect(find.byType(Login), findsNothing);
+
+    auth.setSignedIn(false);
+    await tester.pumpAndSettle();
+    expect(find.byType(Login), findsOneWidget);
+  });
+
+  testWidgets('the links move between Login and Sign up', (tester) async {
+    await pumpApp(tester, at: '/login', signedIn: false);
+
+    Future<void> follow(String text) async {
+      await tester.ensureVisible(find.text(text));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(text));
+      await tester.pumpAndSettle();
+    }
+
+    await follow("Don't have an account? Sign up");
+    expect(find.byType(Signup), findsOneWidget);
+
+    await follow('Already have an account? Log in');
+    expect(find.byType(Login), findsOneWidget);
+    expect(find.byType(Signup), findsNothing);
+  });
+
+  testWidgets('a signed-in user skips Login', (tester) async {
+    await pumpApp(tester, at: '/login');
+
+    expect(find.byType(Home), findsOneWidget);
+  });
+
+  for (final path in ['/login', '/signup']) {
+    testWidgets('$path has no bottom bar', (tester) async {
+      await pumpApp(tester, at: path, signedIn: false);
+
+      expect(find.byType(NavigationBar), findsNothing);
+    });
+  }
+}

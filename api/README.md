@@ -123,6 +123,7 @@ All paths start with `/api/v1`. Scalar has the full details.
 | `POST /collector-requests/{id}/accept` or `/decline` | invited user | Answer a request |
 | `POST /pickup-codes` | parent | Create a pickup code |
 | `POST /pickup-codes/{id}/cancel` | parent | Cancel it |
+| `GET /pickup-codes/mine` | parent or collector | The codes you can still use |
 | `GET /children/{id}` | parent, teacher or admin | A child's class and last 30 days of attendance. Teachers don't see fees |
 | `GET /centres/{centreId}/sync` | teacher | Download the centre for offline use |
 | `GET /centres/{centreId}/cancelled-pickup-codes` | teacher | Cancelled codes only |

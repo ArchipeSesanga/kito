@@ -1,0 +1,28 @@
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:kito/Features/auth/data/auth_services.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _FakeUser extends Mock implements User {}
+
+/// Tests have no Firebase, so this stands in for AuthServices.
+class FakeAuthServices extends Mock implements AuthServices {
+  FakeAuthServices({bool signedIn = false})
+    : _user = signedIn ? _FakeUser() : null;
+
+  User? _user;
+  final _changes = StreamController<User?>.broadcast();
+
+  @override
+  User? get currentUser => _user;
+
+  @override
+  Stream<User?> userChanges() => _changes.stream;
+
+  /// Behaves as if Firebase had just signed someone in or out.
+  void setSignedIn(bool signedIn) {
+    _user = signedIn ? _FakeUser() : null;
+    _changes.add(_user);
+  }
+}
