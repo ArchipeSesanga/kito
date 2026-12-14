@@ -1143,7 +1143,7 @@
             }
           },
           "400": {
-            "description": "The window ends before it starts, or the date is in the past.",
+            "description": "The window ends before it starts, or has already ended.",
             "content": {
               "text/plain": {
                 "schema": {

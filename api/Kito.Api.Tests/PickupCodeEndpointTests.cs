@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Kito.Application.Contracts;
+using Kito.Domain;
 using Kito.Infrastructure.Persistence;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -32,6 +33,22 @@ public class PickupCodeEndpointTests(KitoApiFactory factory) : IClassFixture<Kit
         var s = await Seed();
         var r = await As(s.Stranger.FirebaseUid).PostAsJsonAsync("/api/v1/pickup-codes", Tomorrow(s.Child.Id));
         Assert.Equal(HttpStatusCode.NotFound, r.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_window_that_has_already_ended_is_refused()
+    {
+        var s = await Seed();
+        // The first minute of today in South Africa
+        var today = SaTime.Today(TimeProvider.System).ToString("yyyy-MM-dd");
+
+        var r = await As(s.Parent.FirebaseUid).PostAsJsonAsync("/api/v1/pickup-codes", new
+        {
+            childId = s.Child.Id, collectorId = (Guid?)null,
+            date = today, from = "00:00", until = "00:01",
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode);
     }
 
     [Fact]
