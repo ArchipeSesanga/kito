@@ -3,15 +3,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kito/Features/PickupCode/presentation/views/pick_up_code_view.dart';
 import 'package:kito/Features/account/presentation/views/account.dart';
+import 'package:kito/Features/account/providers/active_view_controller.dart';
+import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/add/presentation/views/add.dart';
+import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/Features/auth/presentation/views/login.dart';
 import 'package:kito/Features/auth/presentation/views/signup.dart';
 import 'package:kito/Features/home/presentation/views/home.dart';
 import 'package:kito/Features/onboarding/presentation/views/onboarding.dart';
 import 'package:kito/Features/pickup/presentation/pickup_result_screen.dart';
-import 'package:kito/Features/qr/presentation/views/qr_code.dart';
+import 'package:kito/Features/messages/presentation/views/messages.dart';
+import 'package:kito/Features/qr/presentation/views/pickup_scanner_screen.dart';
 
+import 'helpers/fake_auth.dart';
 import 'helpers/fake_camera.dart';
+import 'helpers/fake_data.dart';
+import 'helpers/fake_view.dart';
 import 'helpers/screen.dart';
 
 /// No screen may overflow on a small phone, with normal or large text.
@@ -23,7 +30,8 @@ void main() {
     'Home': Home(),
     'Add': Add(),
     'Account': Account(),
-    'QR code': QrCode(),
+    'Scan': PickupScannerScreen(),
+    'Messages': Messages(),
     'Pickup code': PickUpCodeView(
       childName: 'Full Name',
       qrData: 'sample',
@@ -43,7 +51,16 @@ void main() {
         addTearDown(tester.platformDispatcher.clearAllTestValues);
 
         await tester.pumpWidget(
-          ProviderScope(child: MaterialApp(home: screen)),
+          ProviderScope(
+            overrides: [
+              authServiceProvider.overrideWithValue(
+                FakeAuthServices(signedIn: true),
+              ),
+              meProvider.overrideWith((ref) async => me([teacherAt, parentAt])),
+              activeViewControllerProvider.overrideWith(() => FixedView(null)),
+            ],
+            child: MaterialApp(home: screen),
+          ),
         );
         await tester.pumpAndSettle();
 
