@@ -8,7 +8,7 @@ namespace Kito.Api.Controllers;
 
 /// <summary>Codes a parent creates so their child can be collected.</summary>
 [ApiController]
-[Description("Parents create and cancel the codes used to collect a child. Teachers download the cancelled ones.")]
+[Description("Parents create and cancel the codes used to collect a child. Collectors list theirs. Teachers download the cancelled ones.")]
 [Authorize]
 public class PickupCodesController(PickupCodeService pickupCodes) : KitoController
 {
@@ -55,7 +55,25 @@ public class PickupCodesController(PickupCodeService pickupCodes) : KitoControll
     public async Task<IActionResult> Cancel(Guid id, CancellationToken ct) =>
         Respond(await pickupCodes.CancelAsync(FirebaseUid, id, ct));
 
-    // 3. CANCELLED LIST (teacher's phone)
+    // 3. MY CODES (parent or collector)
+    /// <summary>List my pickup codes</summary>
+    /// <remarks>
+    /// Codes that can still be used: the ones you collect with, and the ones you made for your child.
+    /// Cancelled, used and expired codes are left out.
+    ///
+    /// `youCollect` is true for the codes you should show at the crèche yourself.
+    /// </remarks>
+    /// <response code="200">Your codes, earliest first. Empty if there are none.</response>
+    /// <response code="401">No token, or the token is invalid or expired.</response>
+    /// <response code="404">You have no account.</response>
+    [HttpGet("api/v1/pickup-codes/mine")]
+    [ProducesResponseType<List<MyPickupCode>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Mine(CancellationToken ct) =>
+        Respond(await pickupCodes.ListMineAsync(FirebaseUid, ct));
+
+    // 4. CANCELLED LIST (teacher's phone)
     /// <summary>List cancelled pickup codes (teacher)</summary>
     /// <remarks>
     /// Only codes that are cancelled and not yet expired. The teacher's phone must refuse these.

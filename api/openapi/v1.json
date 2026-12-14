@@ -1321,6 +1321,91 @@
         ]
       }
     },
+    "/api/v1/pickup-codes/mine": {
+      "get": {
+        "tags": [
+          "PickupCodes"
+        ],
+        "summary": "List my pickup codes",
+        "description": "Codes that can still be used: the ones you collect with, and the ones you made for your child.\nCancelled, used and expired codes are left out.\n\n`youCollect` is true for the codes you should show at the crèche yourself.",
+        "responses": {
+          "200": {
+            "description": "Your codes, earliest first. Empty if there are none.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyPickupCode"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyPickupCode"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyPickupCode"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or the token is invalid or expired.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "You have no account.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/centres/{centreId}/cancelled-pickup-codes": {
       "get": {
         "tags": [
@@ -2177,6 +2262,68 @@
         },
         "description": "One role at one centre."
       },
+      "MyPickupCode": {
+        "required": [
+          "id",
+          "childId",
+          "childFirstName",
+          "centreName",
+          "collectorName",
+          "youCollect",
+          "qrToken",
+          "backupCode",
+          "validFrom",
+          "validUntil"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The code's id.",
+            "format": "uuid"
+          },
+          "childId": {
+            "type": "string",
+            "description": "The child to be collected.",
+            "format": "uuid"
+          },
+          "childFirstName": {
+            "type": "string",
+            "description": "The child's first name."
+          },
+          "centreName": {
+            "type": "string",
+            "description": "The crèche to fetch them from."
+          },
+          "collectorName": {
+            "type": "string",
+            "description": "Who is collecting."
+          },
+          "youCollect": {
+            "type": "boolean",
+            "description": "True if you are the one collecting. False for a code you made for someone else."
+          },
+          "qrToken": {
+            "type": "string",
+            "description": "Signed text to show as a QR code."
+          },
+          "backupCode": {
+            "type": "string",
+            "description": "Short code, like KT-4F7Q9X."
+          },
+          "validFrom": {
+            "type": "string",
+            "description": "Start of the window, in UTC.",
+            "format": "date-time"
+          },
+          "validUntil": {
+            "type": "string",
+            "description": "End of the window, in UTC.",
+            "format": "date-time"
+          }
+        },
+        "description": "A code you can show at the crèche, or one you made for someone else."
+      },
       "PickupCodeResponse": {
         "required": [
           "id",
@@ -2454,7 +2601,7 @@
     },
     {
       "name": "PickupCodes",
-      "description": "Parents create and cancel the codes used to collect a child. Teachers download the cancelled ones."
+      "description": "Parents create and cancel the codes used to collect a child. Collectors list theirs. Teachers download the cancelled ones."
     },
     {
       "name": "Releases",

@@ -62,6 +62,20 @@ public class PickupCodeService(
                                       code.CollectorName, code.ValidFrom, code.ValidUntil);
     }
 
+    public async Task<Result<List<MyPickupCode>>> ListMineAsync(string? uid, CancellationToken ct)
+    {
+        var user = await users.FindByFirebaseUidAsync(uid, ct);
+        if (user is null) return Error.NotFound;
+
+        var usable = await codes.ListUsableForUserAsync(user.Id, clock.GetUtcNow(), ct);
+
+        // The QR text is signed again from the saved code, so the phone never has to keep it
+        return usable.Select(c => new MyPickupCode(
+            c.Id, c.ChildId, c.Child.FirstName, c.Centre.Name, c.CollectorName,
+            YouCollect: c.CollectorId is null || c.Collector!.CollectorUserId == user.Id,
+            signer.Sign(c), c.BackupCode, c.ValidFrom, c.ValidUntil)).ToList();
+    }
+
     public async Task<Result> CancelAsync(string? uid, Guid id, CancellationToken ct)
     {
         var user = await users.FindByFirebaseUidAsync(uid, ct);
