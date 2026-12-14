@@ -2,25 +2,49 @@ import 'package:flutter/material.dart';
 import 'package:kito/core/app_colors.dart';
 
 /// White rounded text field used on the login and sign up screens.
-class AuthTextField extends StatelessWidget {
+/// A hidden field gets an eye button that shows what was typed.
+class AuthTextField extends StatefulWidget {
   const new({
     super.key,
     required this.hintText,
     this.keyboardType,
     this.obscureText = false,
+    this.controller,
   });
 
   final String hintText;
   final TextInputType? keyboardType;
   final bool obscureText;
+  final TextEditingController? controller;
+
+  @override
+  State<AuthTextField> createState() => _AuthTextFieldState();
+}
+
+class _AuthTextFieldState extends State<AuthTextField> {
+  late bool _hidden = widget.obscureText;
 
   @override
   Widget build(BuildContext context) {
     return TextField(
-      keyboardType: keyboardType,
-      obscureText: obscureText,
+      controller: widget.controller,
+      keyboardType: widget.keyboardType,
+      obscureText: _hidden,
       decoration: InputDecoration(
-        hintText: hintText,
+        hintText: widget.hintText,
+        suffixIcon: widget.obscureText
+            ? IconButton(
+                // Also read out by screen readers
+                tooltip: _hidden ? 'Show password' : 'Hide password',
+                color: AppColors.muted,
+                icon: Icon(
+                  _hidden
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                ),
+                onPressed: () => setState(() => _hidden = !_hidden),
+              )
+            : null,
         filled: true,
         fillColor: AppColors.white,
         border: OutlineInputBorder(

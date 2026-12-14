@@ -10,6 +10,35 @@ void main() {
   List<TextField> fields(WidgetTester tester) =>
       tester.widgetList<TextField>(find.byType(TextField)).toList();
 
+  group('password eye', () {
+    testWidgets('shows and hides the password', (tester) async {
+      await pumpScreen(tester, const Login());
+
+      await tester.tap(find.byTooltip('Show password'));
+      await tester.pump();
+      expect(fields(tester).last.obscureText, isFalse);
+
+      await tester.tap(find.byTooltip('Hide password'));
+      await tester.pump();
+      expect(fields(tester).last.obscureText, isTrue);
+    });
+
+    testWidgets('each Signup password has its own', (tester) async {
+      await pumpScreen(tester, const Signup());
+      expect(find.byTooltip('Show password'), findsNWidgets(2));
+
+      await tester.tap(find.byTooltip('Show password').first);
+      await tester.pump();
+
+      expect(fields(tester).map((field) => field.obscureText), [
+        false,
+        false,
+        false,
+        true,
+      ]);
+    });
+  });
+
   group('Login', () {
     testWidgets('has email and password fields and three buttons', (
       tester,

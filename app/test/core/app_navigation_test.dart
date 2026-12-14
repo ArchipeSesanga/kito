@@ -2,22 +2,37 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kito/Features/PickupCode/presentation/views/pick_up_code_view.dart';
+import 'package:kito/Features/auth/presentation/views/login.dart';
+import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/Features/home/presentation/widgets/child_card.dart';
 import 'package:kito/core/kito_app.dart';
 import 'package:kito/core/router/app_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../helpers/fake_auth.dart';
 import '../helpers/fake_camera.dart';
 import '../helpers/screen.dart';
 
 void main() {
-  Future<void> pumpApp(WidgetTester tester, {String at = '/home'}) async {
+  late FakeAuthServices auth;
+
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    String at = '/home',
+    bool signedIn = true,
+  }) async {
     usePhone(tester);
     useFakeCamera(tester);
-    appRouter.go(at); // the router is shared, so reset it for each test
+    auth = FakeAuthServices(signedIn: signedIn);
     await tester.pumpWidget(
-      const ProviderScope(child: KitoApp(baseUrl: 'http://test')),
+      ProviderScope(
+        overrides: [authServiceProvider.overrideWithValue(auth)],
+        child: const KitoApp(baseUrl: 'http://test'),
+      ),
     );
+    ProviderScope.containerOf(tester.element(find.byType(KitoApp)))
+        .read(appRouterProvider)
+        .go(at);
     await tester.pumpAndSettle();
   }
 
@@ -97,9 +112,37 @@ void main() {
     expect(find.byType(MobileScanner, skipOffstage: false), findsNothing);
   });
 
+  testWidgets('signed out, the app shows Login', (tester) async {
+    await pumpApp(tester, signedIn: false);
+
+    expect(find.byType(Login), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+  });
+
+  testWidgets('signing in goes Home, and signing out returns to Login', (
+    tester,
+  ) async {
+    await pumpApp(tester, at: '/login', signedIn: false);
+
+    auth.setSignedIn(true);
+    await tester.pumpAndSettle();
+    expect(find.byType(ChildCard), findsOneWidget);
+    expect(find.byType(Login), findsNothing);
+
+    auth.setSignedIn(false);
+    await tester.pumpAndSettle();
+    expect(find.byType(Login), findsOneWidget);
+  });
+
+  testWidgets('a signed-in user skips Login', (tester) async {
+    await pumpApp(tester, at: '/login');
+
+    expect(find.byType(ChildCard), findsOneWidget);
+  });
+
   for (final path in ['/login', '/signup']) {
     testWidgets('$path has no bottom bar', (tester) async {
-      await pumpApp(tester, at: path);
+      await pumpApp(tester, at: path, signedIn: false);
 
       expect(find.byType(NavigationBar), findsNothing);
     });
