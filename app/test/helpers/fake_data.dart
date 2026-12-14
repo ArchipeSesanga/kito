@@ -1,5 +1,6 @@
 import 'package:kito/Features/register/providers/sync_controller.dart';
 import 'package:kito/api/generated/me/models/me_response.dart';
+import 'package:kito/api/generated/me/models/my_child.dart';
 import 'package:kito/api/generated/me/models/my_membership.dart';
 import 'package:kito/core/db/app_database.dart';
 
@@ -19,7 +20,7 @@ MeResponse me(List<MyMembership> memberships) => MeResponse(
   displayName: 'Thandi Nkosi',
   appId: 'thandi1',
   memberships: memberships,
-  children: const [],
+  children: const [MyChild(id: 'k1', firstName: 'Lesedi', centreId: 'c2')],
   collectors: const [],
 );
 

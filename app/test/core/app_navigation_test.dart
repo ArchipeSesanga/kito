@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kito/Features/PickupCode/presentation/views/new_pick_up_code.dart';
 import 'package:kito/Features/PickupCode/presentation/views/pick_up_code_view.dart';
 import 'package:kito/Features/account/presentation/views/account.dart';
 import 'package:kito/Features/account/providers/active_view_controller.dart';
+import 'package:kito/Features/PickupCode/providers/my_pickup_codes_provider.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/auth/presentation/views/login.dart';
 import 'package:kito/Features/auth/presentation/views/signup.dart';
@@ -13,8 +15,11 @@ import 'package:kito/Features/qr/presentation/views/pickup_scanner_screen.dart';
 import 'package:kito/Features/register/presentation/views/register.dart';
 import 'package:kito/Features/register/providers/register_providers.dart';
 import 'package:kito/Features/register/providers/sync_controller.dart';
+import 'package:kito/Features/home/presentation/views/home.dart';
 import 'package:kito/Features/home/presentation/widgets/child_card.dart';
+import 'package:kito/Features/home/presentation/widgets/pickup_card.dart';
 import 'package:kito/api/generated/me/models/my_membership.dart';
+import 'package:kito/api/generated/pickup_codes/models/my_pickup_code.dart';
 import 'package:kito/core/kito_app.dart';
 import 'package:kito/core/router/app_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -33,6 +38,7 @@ void main() {
     String at = '/home',
     bool signedIn = true,
     List<MyMembership> memberships = const [parentAt],
+    List<MyPickupCode> codes = const [],
   }) async {
     usePhone(tester);
     useFakeCamera(tester);
@@ -43,6 +49,7 @@ void main() {
           authServiceProvider.overrideWithValue(auth),
           activeViewStoreProvider.overrideWithValue(FakeViewStore()),
           meProvider.overrideWith((ref) async => me(memberships)),
+          myPickupCodesProvider.overrideWith((ref) async => codes),
           todayChildrenProvider.overrideWith((ref, _) => Stream.value([])),
           syncInfoProvider.overrideWith((ref) => Stream.value(null)),
           syncControllerProvider.overrideWith(FakeSync.new),
@@ -61,6 +68,11 @@ void main() {
     matching: find.text(label),
   );
 
+  Future<void> openMyChildren(WidgetTester tester) async {
+    await tester.tap(find.text('My children'));
+    await tester.pumpAndSettle();
+  }
+
   int selectedTab(WidgetTester tester) =>
       tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex;
 
@@ -71,7 +83,7 @@ void main() {
       expect(tab(label), findsOneWidget);
     }
     expect(selectedTab(tester), 0);
-    expect(find.byType(ChildCard), findsOneWidget);
+    expect(find.byType(Home), findsOneWidget);
   });
 
   testWidgets('each parent tab opens its screen', (tester) async {
@@ -115,7 +127,7 @@ void main() {
 
     await tester.tap(find.text('Happy Feet'));
     await tester.pumpAndSettle();
-    expect(find.byType(ChildCard), findsOneWidget);
+    expect(find.byType(Home), findsOneWidget);
     expect(tab('Messages'), findsOneWidget);
 
     await tester.tap(tab('Account'));
@@ -125,44 +137,72 @@ void main() {
     expect(find.byType(Register), findsOneWidget);
   });
 
-  testWidgets('tapping a child opens the pickup code, keeping the bottom bar', (
-    tester,
-  ) async {
-    await pumpApp(tester);
+  testWidgets(
+    'tapping a child opens the new code form, keeping the bottom bar',
+    (tester) async {
+      await pumpApp(tester);
 
-    await tester.tap(find.byType(ChildCard));
+      await openMyChildren(tester);
+      await tester.tap(find.byType(ChildCard));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NewPickupCode), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NewPickupCode), findsNothing);
+      expect(find.byType(ChildCard), findsOneWidget);
+    },
+  );
+
+  testWidgets('tapping a code to fetch opens that code', (tester) async {
+    final code = MyPickupCode(
+      id: 'p1',
+      childId: 'k1',
+      childFirstName: 'Amo',
+      centreName: 'Happy Feet',
+      collectorName: 'Thandi Nkosi',
+      youCollect: true,
+      qrToken: 'token',
+      backupCode: 'KT-4F7Q9X',
+      validFrom: DateTime.utc(2026, 12, 14, 13),
+      validUntil: DateTime.utc(2026, 12, 14, 16),
+    );
+    await pumpApp(tester, codes: [code]);
+
+    await tester.tap(find.byType(PickupCard));
     await tester.pumpAndSettle();
 
-    expect(find.byType(PickUpCodeView), findsOneWidget);
+    final view = tester.widget<PickUpCodeView>(find.byType(PickUpCodeView));
+    expect(view.childName, 'Amo');
+    expect(view.backupCode, 'KT-4F7Q9X');
+    expect(view.validUntil, '18:00');
     expect(find.byType(NavigationBar), findsOneWidget);
-
-    await tester.tap(find.byType(BackButton));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(PickUpCodeView), findsNothing);
-    expect(find.byType(ChildCard), findsOneWidget);
   });
 
   testWidgets('the Android back button does nothing', (tester) async {
     await pumpApp(tester);
+    await openMyChildren(tester);
     await tester.tap(find.byType(ChildCard));
     await tester.pumpAndSettle();
 
     await tester.binding.handlePopRoute(); // what Android's back button does
     await tester.pumpAndSettle();
 
-    expect(find.byType(PickUpCodeView), findsOneWidget);
+    expect(find.byType(NewPickupCode), findsOneWidget);
   });
 
   testWidgets('tapping Home again returns to the first Home screen', (
     tester,
   ) async {
-    await pumpApp(tester, at: '/home/pickupCodeView');
+    await pumpApp(tester, at: '/home/pickupCode/k1');
 
     await tester.tap(tab('Home'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(PickUpCodeView), findsNothing);
+    expect(find.byType(NewPickupCode), findsNothing);
   });
 
   testWidgets('the camera is removed when leaving the Scan tab', (
@@ -191,7 +231,7 @@ void main() {
 
     auth.setSignedIn(true);
     await tester.pumpAndSettle();
-    expect(find.byType(ChildCard), findsOneWidget);
+    expect(find.byType(Home), findsOneWidget);
     expect(find.byType(Login), findsNothing);
 
     auth.setSignedIn(false);
@@ -220,7 +260,7 @@ void main() {
   testWidgets('a signed-in user skips Login', (tester) async {
     await pumpApp(tester, at: '/login');
 
-    expect(find.byType(ChildCard), findsOneWidget);
+    expect(find.byType(Home), findsOneWidget);
   });
 
   for (final path in ['/login', '/signup']) {

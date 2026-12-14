@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kito/Features/PickupCode/presentation/views/pick_up_code_view.dart';
 import 'package:kito/Features/account/presentation/views/account.dart';
 import 'package:kito/Features/account/providers/active_view_controller.dart';
+import 'package:kito/Features/PickupCode/providers/my_pickup_codes_provider.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/add/presentation/views/add.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
@@ -67,6 +68,7 @@ void main() {
                 FakeAuthServices(signedIn: true),
               ),
               meProvider.overrideWith((ref) async => me([teacherAt, parentAt])),
+              myPickupCodesProvider.overrideWith((ref) async => []),
               activeViewControllerProvider.overrideWith(() => FixedView(null)),
             ],
             child: MaterialApp(home: screen),

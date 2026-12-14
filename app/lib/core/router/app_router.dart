@@ -1,7 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:kito/Features/PickupCode/presentation/views/pick_up_code_view.dart';
+import 'package:kito/Features/PickupCode/presentation/views/new_pick_up_code.dart';
+import 'package:kito/Features/PickupCode/presentation/views/my_code_view.dart';
 import 'package:kito/Features/account/presentation/views/account.dart';
 import 'package:kito/Features/account/providers/active_view_controller.dart';
 import 'package:kito/Features/add/presentation/views/add.dart';
@@ -70,13 +71,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 routes: [
                   // Inside the Home tab, so the bottom bar stays
                   GoRoute(
-                    path: 'pickupCodeView',
-                    // Sample data until the code comes from the API
-                    builder: (context, state) => const PickUpCodeView(
-                      childName: 'Full Name',
-                      qrData: 'sample-pickup-code',
-                      backupCode: '482915',
-                      validUntil: '18:00',
+                    path: 'code/:codeId',
+                    builder: (context, state) =>
+                        MyCodeView(codeId: state.pathParameters['codeId']!),
+                  ),
+                  GoRoute(
+                    path: 'pickupCode/:childId',
+                    builder: (context, state) => NewPickupCode(
+                      childId: state.pathParameters['childId']!,
                     ),
                   ),
                 ],
