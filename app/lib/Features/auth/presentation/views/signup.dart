@@ -1,12 +1,64 @@
 import 'package:flutter/material.dart';
-import 'package:kito/Features/auth/presentation/views/login.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kito/Features/auth/presentation/widgets/auth_text_field.dart';
 import 'package:kito/Features/auth/presentation/widgets/social_buttons.dart';
+import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/core/app_colors.dart';
 import 'package:kito/core/widgets/kito_button.dart';
 
-class Signup extends StatelessWidget {
+class Signup extends ConsumerStatefulWidget {
   const new({super.key});
+
+  @override
+  ConsumerState<Signup> createState() => _SignupState();
+}
+
+class _SignupState extends ConsumerState<Signup> {
+  // Controllers let us read what was typed
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _confirmController = TextEditingController();
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    _confirmController.dispose();
+    super.dispose();
+  }
+
+  /// Runs when the Sign up button is tapped.
+  Future<void> _signUp() async {
+    final messenger = ScaffoldMessenger.of(context);
+    void show(String message) =>
+        messenger.showSnackBar(SnackBar(content: Text(message)));
+
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+
+    // Check what we can before asking Firebase
+    if (email.isEmpty || password.isEmpty) {
+      show('Please enter your email and password.');
+      return;
+    }
+    if (password != _confirmController.text) {
+      show('The passwords do not match.');
+      return;
+    }
+
+    setState(() => _isLoading = true);
+    try {
+      // Creating the account also signs you in, so the router then
+      // opens Home by itself
+      await ref.read(authServiceProvider).signUpWithEmail(email, password);
+    } catch (e) {
+      show('$e'.replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,38 +96,32 @@ class Signup extends StatelessWidget {
                           keyboardType: TextInputType.name,
                         ),
                         const SizedBox(height: 16),
-                        const AuthTextField(
+                        AuthTextField(
+                          controller: _emailController,
                           hintText: 'Email',
                           keyboardType: TextInputType.emailAddress,
                         ),
                         const SizedBox(height: 16),
-                        const AuthTextField(
+                        AuthTextField(
+                          controller: _passwordController,
                           hintText: 'Password',
                           obscureText: true,
                         ),
                         const SizedBox(height: 16),
-                        const AuthTextField(
+                        AuthTextField(
+                          controller: _confirmController,
                           hintText: 'Confirm password',
                           obscureText: true,
                         ),
                         const SizedBox(height: 24),
                         KitoButton(
-                          label: 'Sign up',
-                          onPressed: () {
-                            // TODO: sign up
-                          },
+                          label: _isLoading ? 'Signing up…' : 'Sign up',
+                          onPressed: _isLoading ? null : _signUp,
                         ),
                         const SocialButtons(),
                         const SizedBox(height: 8),
                         TextButton(
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute<void>(
-                                builder: (_) => const Login(),
-                              ),
-                            );
-                          },
+                          onPressed: () => context.go('/login'),
                           style: TextButton.styleFrom(
                             foregroundColor: AppColors.white,
                           ),

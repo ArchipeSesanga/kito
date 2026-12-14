@@ -94,17 +94,5 @@ void main() {
       ]);
       expect(find.text('Sign up'), findsOneWidget);
     });
-
-    testWidgets('the log in link opens Login', (tester) async {
-      await pumpScreen(tester, const Signup());
-
-      final link = find.text('Already have an account? Log in');
-      await tester.ensureVisible(link);
-      await tester.pumpAndSettle();
-      await tester.tap(link);
-      await tester.pumpAndSettle();
-
-      expect(find.byType(Login), findsOneWidget);
-    });
   });
 }

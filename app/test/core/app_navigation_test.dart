@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kito/Features/PickupCode/presentation/views/pick_up_code_view.dart';
 import 'package:kito/Features/auth/presentation/views/login.dart';
+import 'package:kito/Features/auth/presentation/views/signup.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/Features/home/presentation/widgets/child_card.dart';
 import 'package:kito/core/kito_app.dart';
@@ -132,6 +133,24 @@ void main() {
     auth.setSignedIn(false);
     await tester.pumpAndSettle();
     expect(find.byType(Login), findsOneWidget);
+  });
+
+  testWidgets('the links move between Login and Sign up', (tester) async {
+    await pumpApp(tester, at: '/login', signedIn: false);
+
+    Future<void> follow(String text) async {
+      await tester.ensureVisible(find.text(text));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(text));
+      await tester.pumpAndSettle();
+    }
+
+    await follow("Don't have an account? Sign up");
+    expect(find.byType(Signup), findsOneWidget);
+
+    await follow('Already have an account? Log in');
+    expect(find.byType(Login), findsOneWidget);
+    expect(find.byType(Signup), findsNothing);
   });
 
   testWidgets('a signed-in user skips Login', (tester) async {

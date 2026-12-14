@@ -112,6 +112,14 @@ class _LoginState extends ConsumerState<Login> {
                           onPressed: _isLoading ? null : _login,
                         ),
                         const SocialButtons(),
+                        const SizedBox(height: 8),
+                        TextButton(
+                          onPressed: () => context.go('/signup'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.white,
+                          ),
+                          child: const Text("Don't have an account? Sign up"),
+                        ),
                       ],
                     ),
                   ),
