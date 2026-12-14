@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/Features/account/presentation/widgets/centre_tile.dart';
 import 'package:kito/Features/account/presentation/widgets/profile_header.dart';
+import 'package:kito/Features/account/presentation/widgets/verify_email_card.dart';
 import 'package:kito/Features/account/providers/active_view_controller.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
@@ -71,6 +72,8 @@ class Account extends ConsumerWidget {
             )
           else
             const Center(child: CircularProgressIndicator()),
+          if (me != null)
+            VerifyEmailCard(displayName: me.displayName, appId: me.appId),
           if (memberships.isNotEmpty) ...[
             const SizedBox(height: 24),
             Semantics(
