@@ -7,6 +7,7 @@ import 'package:kito/Features/account/providers/active_view_controller.dart';
 import 'package:kito/Features/PickupCode/providers/my_pickup_codes_provider.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/add/presentation/views/add.dart';
+import 'package:kito/Features/add/providers/my_delegates_provider.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/Features/auth/presentation/views/login.dart';
 import 'package:kito/Features/auth/presentation/views/signup.dart';
@@ -68,6 +69,7 @@ void main() {
                 FakeAuthServices(signedIn: true),
               ),
               meProvider.overrideWith((ref) async => me([teacherAt, parentAt])),
+              myDelegatesProvider.overrideWith((ref) async => []),
               myPickupCodesProvider.overrideWith((ref) async => []),
               activeViewControllerProvider.overrideWith(() => FixedView(null)),
             ],

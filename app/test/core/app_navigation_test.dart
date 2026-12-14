@@ -7,6 +7,8 @@ import 'package:kito/Features/account/presentation/views/account.dart';
 import 'package:kito/Features/account/providers/active_view_controller.dart';
 import 'package:kito/Features/PickupCode/providers/my_pickup_codes_provider.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
+import 'package:kito/Features/add/presentation/views/add.dart';
+import 'package:kito/Features/add/providers/my_delegates_provider.dart';
 import 'package:kito/Features/auth/presentation/views/login.dart';
 import 'package:kito/Features/auth/presentation/views/signup.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
@@ -49,6 +51,7 @@ void main() {
           authServiceProvider.overrideWithValue(auth),
           activeViewStoreProvider.overrideWithValue(FakeViewStore()),
           meProvider.overrideWith((ref) async => me(memberships)),
+          myDelegatesProvider.overrideWith((ref) async => []),
           myPickupCodesProvider.overrideWith((ref) async => codes),
           todayChildrenProvider.overrideWith((ref, _) => Stream.value([])),
           syncInfoProvider.overrideWith((ref) => Stream.value(null)),
@@ -92,7 +95,7 @@ void main() {
     await tester.tap(tab('Add delegate'));
     await tester.pumpAndSettle();
     expect(selectedTab(tester), 1);
-    expect(find.text('Add'), findsOneWidget);
+    expect(find.byType(Add), findsOneWidget);
 
     await tester.tap(tab('Messages'));
     await tester.pumpAndSettle();
