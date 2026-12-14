@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kito/Features/account/presentation/widgets/centre_tile.dart';
+import 'package:kito/Features/account/presentation/widgets/profile_header.dart';
+import 'package:kito/Features/account/providers/active_view_controller.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/core/app_colors.dart';
@@ -14,6 +17,10 @@ class Account extends ConsumerWidget {
 
   /// Deletes this user's data from the phone, then signs out.
   Future<void> _logOut(WidgetRef ref) async {
+    // Looked up first: this screen may be gone by the time we need them
+    final auth = ref.read(authServiceProvider);
+    final activeView = ref.read(activeViewControllerProvider.notifier);
+
     await wipeLocalData(
       db: ref.read(appDatabaseProvider),
       file: await kitoDatabaseFile(),
@@ -23,54 +30,86 @@ class Account extends ConsumerWidget {
 
     // There is no navigation here: the router notices the change and shows
     // Login by itself.
-    await ref.read(authServiceProvider).signOut();
+    await auth.signOut();
+    // After signing out, so the screens don't switch first
+    await activeView.clear();
   }
 
   // "ref" is how we reach providers, such as the auth service.
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(meProvider);
-    final value = state.value;
+    final me = state.value;
+    final active = ref.watch(activeViewControllerProvider).value;
+    final email = ref.watch(authServiceProvider).currentUser?.email;
+
+    // Admin has no screens in the app, so it is not listed
+    final memberships = [
+      for (final m in me?.memberships ?? const [])
+        if (viewRoleOf(m.role) != null) m,
+    ];
+    final canSwitch = memberships.length > 1;
 
     return Scaffold(
-      backgroundColor: AppColors.night,
+      backgroundColor: AppColors.white,
       appBar: const KitoAppBar(),
-      // Center puts the column in the middle of the screen
-      body: Center(
-        child: Padding(
-          // Space between the button and the screen edges
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            // Only as tall as its children, so it stays in the middle
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // The name from /me: a spinner while loading, then the result
-              if (value != null)
-                Text(
-                  value.displayName,
-                  style: const TextStyle(color: AppColors.white, fontSize: 20),
-                )
-              else if (state.hasError)
-                const Text(
-                  'Could not load your profile',
-                  style: TextStyle(color: AppColors.white),
-                )
-              else
-                const CircularProgressIndicator(),
-              const SizedBox(height: 24), // gap above the button
-              OutlinedButton.icon(
-                onPressed: () => _logOut(ref),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.white, // text and icon
-                  side: const BorderSide(color: AppColors.white), // border
-                  minimumSize: const Size.fromHeight(52), // full width
+      body: ListView(
+        padding: const EdgeInsets.all(24),
+        children: [
+          // A spinner while loading, then the profile
+          if (me != null)
+            ProfileHeader(
+              displayName: me.displayName,
+              appId: me.appId,
+              email: email,
+            )
+          else if (state.hasError)
+            const Text(
+              'Could not load your profile',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.danger),
+            )
+          else
+            const Center(child: CircularProgressIndicator()),
+          if (memberships.isNotEmpty) ...[
+            const SizedBox(height: 24),
+            Semantics(
+              header: true,
+              child: const Text(
+                'Your centres',
+                style: TextStyle(
+                  color: AppColors.night,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
                 ),
-                icon: const Icon(Icons.logout),
-                label: const Text('Log out'),
               ),
-            ],
+            ),
+            for (final membership in memberships)
+              CentreTile(
+                membership: membership,
+                selected:
+                    canSwitch &&
+                    active?.centreId == membership.centreId &&
+                    active?.role == viewRoleOf(membership.role),
+                onTap: canSwitch
+                    ? () => ref
+                          .read(activeViewControllerProvider.notifier)
+                          .switchTo(membership)
+                    : null,
+              ),
+          ],
+          const SizedBox(height: 32),
+          OutlinedButton.icon(
+            onPressed: () => _logOut(ref),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.night, // text and icon
+              side: const BorderSide(color: AppColors.night), // border
+              minimumSize: const Size.fromHeight(52), // full width
+            ),
+            icon: const Icon(Icons.logout),
+            label: const Text('Log out'),
           ),
-        ),
+        ],
       ),
     );
   }

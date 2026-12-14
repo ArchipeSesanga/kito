@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kito/Features/account/presentation/views/account.dart';
+import 'package:kito/Features/account/providers/active_view_controller.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/api/generated/api_client.dart';
@@ -16,6 +17,7 @@ import 'package:kito/core/widgets/kito_app_bar.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/fake_auth.dart';
+import '../../helpers/fake_view.dart';
 import '../../helpers/screen.dart';
 
 class MockDbKeyStore extends Mock implements DbKeyStore {}
@@ -23,10 +25,12 @@ class MockDbKeyStore extends Mock implements DbKeyStore {}
 void main() {
   late FakeAuthServices auth;
   late MockDbKeyStore keys;
+  late FakeViewStore view;
 
   Future<void> pumpAccount(WidgetTester tester) {
     auth = FakeAuthServices(signedIn: true);
     keys = MockDbKeyStore();
+    view = FakeViewStore('parent|c2');
     when(keys.delete).thenAnswer((_) async {});
     usePhone(tester);
     return tester.pumpWidget(
@@ -34,6 +38,7 @@ void main() {
         overrides: [
           authServiceProvider.overrideWithValue(auth),
           dbKeyStoreProvider.overrideWithValue(keys),
+          activeViewStoreProvider.overrideWithValue(view),
           appDatabaseProvider.overrideWith(
             (ref) => AppDatabase(NativeDatabase.memory()),
           ),
@@ -81,6 +86,7 @@ void main() {
     });
 
     expect(database.existsSync(), isFalse);
+    expect(view.value, isNull); // the active view is forgotten
     verifyInOrder([keys.delete, auth.signOut]);
   });
 }
