@@ -25,6 +25,7 @@ export 'me/models/my_child.dart';
 export 'me/models/my_membership.dart';
 export 'pickup_codes/models/cancelled_codes_response.dart';
 export 'pickup_codes/models/create_pickup_code_request.dart';
+export 'pickup_codes/models/my_pickup_code.dart';
 export 'pickup_codes/models/pickup_code_response.dart';
 export 'pickup_codes/pickup_codes_client.dart';
 export 'releases/models/release_dto.dart';

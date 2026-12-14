@@ -10,6 +10,7 @@ import 'models/cancelled_codes_response.dart'
 import 'models/create_pickup_code_request.dart'
     as models
     show CreatePickupCodeRequest;
+import 'models/my_pickup_code.dart' as models show MyPickupCode;
 import 'models/pickup_code_response.dart' as models show PickupCodeResponse;
 
 class PickupCodesClient {
@@ -113,6 +114,51 @@ class PickupCodesClient {
       options: _options,
       cancelToken: cancelToken,
     );
+  }
+
+  /// List my pickup codes
+  ///
+  /// Codes that can still be used: the ones you collect with, and the ones you made for your child.
+  /// Cancelled, used and expired codes are left out.
+  ///
+  /// `youCollect` is true for the codes you should show at the crèche yourself.
+  Future<List<models.MyPickupCode>> getApiV1PickupCodesMine({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "http://localhost/"},
+      ],
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "A Firebase ID token.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/pickup-codes/mine",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map(
+          (item) => models.MyPickupCode.fromJson(item as Map<String, Object?>),
+        )
+        .toList();
   }
 
   /// List cancelled pickup codes (teacher)
