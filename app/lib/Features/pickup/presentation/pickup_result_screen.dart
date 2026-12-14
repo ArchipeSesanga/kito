@@ -1,20 +1,63 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/Features/pickup/domain/pickup_check_result.dart';
 import 'package:kito/Features/pickup/presentation/widgets/collector_card.dart';
 import 'package:kito/Features/pickup/presentation/widgets/detail_row.dart';
 import 'package:kito/Features/pickup/presentation/widgets/result_header.dart';
+import 'package:kito/Features/pickup/providers/release_controller.dart';
 import 'package:kito/core/app_colors.dart';
 import 'package:kito/core/sa_time.dart';
 import 'package:kito/core/widgets/kito_button.dart';
 
 /// What the teacher sees after a pickup code has been checked.
-class PickupResultScreen extends StatelessWidget {
+class PickupResultScreen extends ConsumerStatefulWidget {
   const new({super.key, required this.result});
 
   final PickupCheckResult result;
 
   @override
+  ConsumerState<PickupResultScreen> createState() => _PickupResultScreenState();
+}
+
+class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
+  bool _idChecked = false;
+  bool _isSaving = false;
+
+  /// Saves the release, then goes back to the scanner.
+  Future<void> _release(PickupDetails details) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    void show(String message) => messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+
+    setState(() => _isSaving = true); // stops a second tap
+    try {
+      final saved = await ref
+          .read(releaseControllerProvider)
+          .confirm(
+            codeId: details.codeId,
+            childId: details.childId,
+            idChecked: _idChecked,
+          );
+      if (!mounted) return;
+      show(
+        saved
+            ? '${details.childName} released to ${details.collectorName}'
+            : 'This code has already been used on this phone.',
+      );
+      navigator.pop();
+    } catch (error) {
+      debugPrint('Release failed: ${error.runtimeType}'); // no details
+      if (!mounted) return;
+      show('The release was not saved. Try again.');
+      setState(() => _isSaving = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final result = widget.result;
     final isValid = result is Valid;
 
     return Scaffold(
@@ -38,15 +81,26 @@ class PickupResultScreen extends StatelessWidget {
                       },
                       const Spacer(),
                       const SizedBox(height: 24),
-                      KitoButton(
-                        label: isValid ? 'Confirm release' : 'Call parent',
-                        onPressed: () => _notBuiltYet(
-                          context,
-                          isValid
-                              ? 'Releases are not saved yet'
-                              : 'Calling is not built yet',
+                      if (result case Valid(:final details)) ...[
+                        CheckboxListTile(
+                          value: _idChecked,
+                          onChanged: (on) =>
+                              setState(() => _idChecked = on ?? false),
+                          controlAffinity: ListTileControlAffinity.leading,
+                          contentPadding: EdgeInsets.zero,
+                          activeColor: AppColors.gatePurple,
+                          title: const Text('I have checked their ID'),
                         ),
-                      ),
+                        const SizedBox(height: 8),
+                        KitoButton(
+                          label: 'Confirm release',
+                          isLoading: _isSaving,
+                          // Off until the ID has been checked
+                          onPressed: _idChecked
+                              ? () => _release(details)
+                              : null,
+                        ),
+                      ],
                       const SizedBox(height: 12),
                       OutlinedButton(
                         onPressed: () => Navigator.pop(context),

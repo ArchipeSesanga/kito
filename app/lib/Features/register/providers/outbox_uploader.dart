@@ -10,7 +10,7 @@ import 'package:kito/core/db/db_providers.dart';
 
 final outboxUploaderProvider = Provider<OutboxUploader>(OutboxUploader.new);
 
-/// Sends the check-ins and check-outs waiting in the outbox.
+/// Sends the check-ins, check-outs and releases waiting in the outbox.
 class OutboxUploader {
   OutboxUploader(this._ref);
 
@@ -41,7 +41,7 @@ class OutboxUploader {
     final dio = _ref.read(dioProvider);
     final items =
         await (db.select(db.outboxItems)
-              ..where((i) => i.kind.equals('AttendanceEvent'))
+              ..where((i) => i.kind.isIn(['AttendanceEvent', 'Release']))
               ..orderBy([(i) => OrderingTerm(expression: i.createdAt)]))
             .get();
 
@@ -50,13 +50,14 @@ class OutboxUploader {
     for (final item in items) {
       final row = db.update(db.outboxItems)..where((i) => i.id.equals(item.id));
       try {
-        // Sent as saved: the generated client expects "type" as a number,
-        // but the API wants the word ("CheckIn")
-        final response = await dio.post<Map<String, dynamic>>(
-          '/api/v1/attendance-events',
+        final isRelease = item.kind == 'Release';
+        // Sent as saved: the generated client expects some words ("CheckIn",
+        // "Saved") as numbers
+        final response = await dio.post<Object?>(
+          isRelease ? '/api/v1/releases' : '/api/v1/attendance-events',
           data: [jsonDecode(item.payloadJson)],
         );
-        if ((response.data?['accepted'] as List?)?.contains(item.id) ?? false) {
+        if (_received(response.data, item.id, isRelease: isRelease)) {
           await (db.delete(
             db.outboxItems,
           )..where((i) => i.id.equals(item.id))).go();
@@ -74,5 +75,20 @@ class OutboxUploader {
         if (status == null) return;
       }
     }
+  }
+
+  /// True if the API has dealt with this item, so it can leave the outbox.
+  bool _received(Object? body, String id, {required bool isRelease}) {
+    if (!isRelease) {
+      return body is Map &&
+          ((body['accepted'] as List?)?.contains(id) ?? false);
+    }
+    // Releases get one result each. Every outcome is final
+    final result = (body as List?)?.cast<Map>().where((r) => r['id'] == id);
+    if (result == null || result.isEmpty) return false;
+    if (result.first['outcome'] == 'CodeAlreadyUsed') {
+      debugPrint('Release refused: the code was already used'); // no details
+    }
+    return true;
   }
 }
