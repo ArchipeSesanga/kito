@@ -15,6 +15,10 @@ builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(
         new System.Text.Json.Serialization.JsonStringEnumConverter()));
 
+// Numbers are numbers, not strings, so the API description gives one type per field
+builder.Services.ConfigureHttpJsonOptions(o =>
+    o.SerializerOptions.NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.Strict);
+
 // The API description used by Scalar. Its text comes from the /// comments and from ApiDocs/.
 builder.Services.AddOpenApi(options => options.AddKitoDocs());
 

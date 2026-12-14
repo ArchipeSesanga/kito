@@ -1805,11 +1805,9 @@
             "description": "The child's class."
           },
           "feesOwedCents": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "null",
-              "integer",
-              "string"
+              "integer"
             ],
             "description": "All unpaid fees added up, in cents (35000 = R350.00), including ones not due yet. Null for teachers.",
             "format": "int64"
@@ -1850,11 +1848,7 @@
             "format": "uuid"
           },
           "amountCents": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "description": "The amount in cents.",
             "format": "int64"
           },
@@ -2240,11 +2234,9 @@
             ]
           },
           "status": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "null",
-              "integer",
-              "string"
+              "integer"
             ],
             "format": "int32"
           },
@@ -2400,11 +2392,9 @@
             ]
           },
           "status": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "null",
-              "integer",
-              "string"
+              "integer"
             ],
             "format": "int32"
           },
