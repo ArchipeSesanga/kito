@@ -1,17 +1,46 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/core/app_colors.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
 
-class Account extends StatelessWidget {
+// ConsumerWidget is a StatelessWidget that can also read providers.
+// It can be stateless because nothing on this screen changes.
+class Account extends ConsumerWidget {
   const new({super.key});
 
+  // "ref" is how we reach providers, such as the auth service.
   @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Scaffold(
       backgroundColor: AppColors.night,
-      appBar: KitoAppBar(),
+      appBar: const KitoAppBar(),
+      // Center puts the column in the middle of the screen
       body: Center(
-        child: Text('Account', style: TextStyle(color: AppColors.white)),
+        child: Padding(
+          // Space between the button and the screen edges
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            // Only as tall as its children, so it stays in the middle
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Account', style: TextStyle(color: AppColors.white)),
+              const SizedBox(height: 24), // gap above the button
+              OutlinedButton.icon(
+                // Signs out of Firebase. There is no navigation here: the
+                // router notices the change and shows Login by itself.
+                onPressed: () => ref.read(authServiceProvider).signOut(),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.white, // text and icon
+                  side: const BorderSide(color: AppColors.white), // border
+                  minimumSize: const Size.fromHeight(52), // full width
+                ),
+                icon: const Icon(Icons.logout),
+                label: const Text('Log out'),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

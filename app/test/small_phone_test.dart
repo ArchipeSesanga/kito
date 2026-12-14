@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kito/Features/PickupCode/presentation/views/pick_up_code_view.dart';
 import 'package:kito/Features/account/presentation/views/account.dart';
@@ -41,7 +42,9 @@ void main() {
         tester.platformDispatcher.textScaleFactorTestValue = textScale;
         addTearDown(tester.platformDispatcher.clearAllTestValues);
 
-        await tester.pumpWidget(MaterialApp(home: screen));
+        await tester.pumpWidget(
+          ProviderScope(child: MaterialApp(home: screen)),
+        );
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
