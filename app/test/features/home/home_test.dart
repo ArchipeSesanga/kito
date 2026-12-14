@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kito/Features/PickupCode/providers/my_pickup_codes_provider.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
+import 'package:kito/Features/collectors/data/collector_repository.dart';
+import 'package:kito/Features/collectors/data/collector_request.dart';
 import 'package:kito/api/generated/pickup_codes/models/my_pickup_code.dart';
 import 'package:kito/Features/collectors/presentation/widgets/collector_request_card.dart';
 import 'package:kito/Features/home/presentation/views/home.dart';
@@ -13,6 +15,18 @@ import 'package:kito/core/app_colors.dart';
 
 import '../../helpers/fake_data.dart';
 import '../../helpers/screen.dart';
+
+/// One waiting request, without calling the API.
+class FakeRequests extends Fake implements CollectorRepository {
+  @override
+  Future<List<CollectorRequest>> pending() async => [
+    CollectorRequest(
+      id: 'r1',
+      parentName: 'Myrsa Test',
+      createdAt: DateTime.utc(2026, 12, 14, 9),
+    ),
+  ];
+}
 
 void main() {
   MyPickupCode code(String childName, {required bool youCollect}) =>
@@ -40,6 +54,7 @@ void main() {
           overrides: [
             meProvider.overrideWith((ref) async => me([parentAt])),
             myPickupCodesProvider.overrideWith((ref) async => codes),
+            collectorRepositoryProvider.overrideWithValue(FakeRequests()),
           ],
           child: const Home(),
         ),
@@ -87,14 +102,17 @@ void main() {
       expect(find.text('--:--'), findsNWidgets(2));
     });
 
-    testWidgets('the Requests tab shows both sample requests', (tester) async {
+    testWidgets('the Requests tab shows who asked, with a count', (
+      tester,
+    ) async {
       await pumpHome(tester);
+
+      expect(find.text('1'), findsOneWidget); // the badge
 
       await openTab(tester, 'Requests');
 
-      expect(find.byType(CollectorRequestCard), findsNWidgets(2));
-      expect(find.textContaining('trusted collector'), findsOneWidget);
-      expect(find.textContaining('collect Child Name'), findsOneWidget);
+      expect(find.byType(CollectorRequestCard), findsOneWidget);
+      expect(find.textContaining('Myrsa Test'), findsOneWidget);
     });
   });
 
