@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kito/Features/account/presentation/widgets/account_card.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/api/generated/api_client.dart';
 import 'package:kito/core/api/api_client.dart';
@@ -98,25 +99,11 @@ class _VerifyEmailCardState extends ConsumerState<VerifyEmailCard> {
       return const SizedBox.shrink();
     }
 
-    return Container(
-      margin: const EdgeInsets.only(top: 24),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.mist,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.line),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: AccountCard(
+        title: 'Verify your email',
         children: [
-          const Text(
-            'Verify your email',
-            style: TextStyle(
-              color: AppColors.night,
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
           const SizedBox(height: 4),
           const Text(
             'Other parents can only add you as a delegate once your email is '

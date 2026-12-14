@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kito/Features/account/presentation/widgets/account_card.dart';
 import 'package:kito/Features/account/presentation/widgets/centre_tile.dart';
 import 'package:kito/Features/account/presentation/widgets/profile_header.dart';
 import 'package:kito/Features/account/presentation/widgets/verify_email_card.dart';
@@ -72,10 +73,14 @@ class Account extends ConsumerWidget {
         children: [
           // A spinner while loading, then the profile
           if (me != null)
-            ProfileHeader(
-              displayName: me.displayName,
-              appId: me.appId,
-              email: email,
+            AccountCard(
+              children: [
+                ProfileHeader(
+                  displayName: me.displayName,
+                  appId: me.appId,
+                  email: email,
+                ),
+              ],
             )
           else if (state.hasError)
             const Text(
@@ -88,50 +93,51 @@ class Account extends ConsumerWidget {
           if (me != null)
             VerifyEmailCard(displayName: me.displayName, appId: me.appId),
           if (asTeacher != null && asParent != null) ...[
-            const SizedBox(height: 24),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              activeThumbColor: AppColors.gatePurple,
-              title: const Text(
-                'Teacher view',
-                style: TextStyle(color: AppColors.night),
-              ),
-              subtitle: const Text(
-                'Register and scan instead of the parent screens',
-                style: TextStyle(color: AppColors.muted),
-              ),
-              value: active?.role == ViewRole.practitioner,
-              onChanged: (on) => ref
-                  .read(activeViewControllerProvider.notifier)
-                  .switchTo(on ? asTeacher : asParent),
+            const SizedBox(height: 16),
+            AccountCard(
+              children: [
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  activeThumbColor: AppColors.gatePurple,
+                  title: const Text(
+                    'Teacher view',
+                    style: TextStyle(
+                      color: AppColors.night,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  subtitle: const Text(
+                    'Register and scan instead of the parent screens',
+                    style: TextStyle(color: AppColors.muted),
+                  ),
+                  value: active?.role == ViewRole.practitioner,
+                  onChanged: (on) => ref
+                      .read(activeViewControllerProvider.notifier)
+                      .switchTo(on ? asTeacher : asParent),
+                ),
+              ],
             ),
           ],
           if (memberships.isNotEmpty) ...[
-            const SizedBox(height: 24),
-            Semantics(
-              header: true,
-              child: const Text(
-                'Your centres',
-                style: TextStyle(
-                  color: AppColors.night,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+            const SizedBox(height: 16),
+            AccountCard(
+              title: 'Your centres',
+              children: [
+                for (final membership in memberships)
+                  CentreTile(
+                    membership: membership,
+                    selected:
+                        canSwitch &&
+                        active?.centreId == membership.centreId &&
+                        active?.role == viewRoleOf(membership.role),
+                    onTap: canSwitch
+                        ? () => ref
+                              .read(activeViewControllerProvider.notifier)
+                              .switchTo(membership)
+                        : null,
+                  ),
+              ],
             ),
-            for (final membership in memberships)
-              CentreTile(
-                membership: membership,
-                selected:
-                    canSwitch &&
-                    active?.centreId == membership.centreId &&
-                    active?.role == viewRoleOf(membership.role),
-                onTap: canSwitch
-                    ? () => ref
-                          .read(activeViewControllerProvider.notifier)
-                          .switchTo(membership)
-                    : null,
-              ),
           ],
           const SizedBox(height: 32),
           OutlinedButton.icon(
