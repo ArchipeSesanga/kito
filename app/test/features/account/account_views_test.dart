@@ -64,10 +64,28 @@ void main() {
     expect(store.value, 'parent|c2');
   });
 
+  testWidgets('a teacher who is also a parent can flip the switch', (
+    tester,
+  ) async {
+    await pumpAccount(tester, [teacherAt, parentAt]);
+    bool isOn() => tester.widget<Switch>(find.byType(Switch)).value;
+    expect(isOn(), isTrue); // teacher is the starting view
+
+    await tester.tap(find.text('Teacher view'));
+    await tester.pumpAndSettle();
+    expect(isOn(), isFalse);
+    expect(store.value, 'parent|c2');
+
+    await tester.tap(find.text('Teacher view'));
+    await tester.pumpAndSettle();
+    expect(store.value, 'practitioner|c1');
+  });
+
   testWidgets('one membership has no switch', (tester) async {
     await pumpAccount(tester, [parentAt]);
 
     expect(find.byIcon(Icons.check), findsNothing);
+    expect(find.byType(Switch), findsNothing);
     expect(tester.widget<ListTile>(find.byType(ListTile)).onTap, isNull);
   });
 }

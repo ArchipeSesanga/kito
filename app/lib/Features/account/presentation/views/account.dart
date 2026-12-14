@@ -51,6 +51,19 @@ class Account extends ConsumerWidget {
     ];
     final canSwitch = memberships.length > 1;
 
+    // The switch is only for people who are both a teacher and a parent. For
+    // each role, prefer the centre that is showing now
+    final ordered = [
+      ...memberships.where((m) => m.centreId == active?.centreId),
+      ...memberships.where((m) => m.centreId != active?.centreId),
+    ];
+    final asTeacher = ordered
+        .where((m) => viewRoleOf(m.role) == ViewRole.practitioner)
+        .firstOrNull;
+    final asParent = ordered
+        .where((m) => viewRoleOf(m.role) == ViewRole.parent)
+        .firstOrNull;
+
     return Scaffold(
       backgroundColor: AppColors.white,
       appBar: const KitoAppBar(),
@@ -74,6 +87,25 @@ class Account extends ConsumerWidget {
             const Center(child: CircularProgressIndicator()),
           if (me != null)
             VerifyEmailCard(displayName: me.displayName, appId: me.appId),
+          if (asTeacher != null && asParent != null) ...[
+            const SizedBox(height: 24),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              activeThumbColor: AppColors.gatePurple,
+              title: const Text(
+                'Teacher view',
+                style: TextStyle(color: AppColors.night),
+              ),
+              subtitle: const Text(
+                'Register and scan instead of the parent screens',
+                style: TextStyle(color: AppColors.muted),
+              ),
+              value: active?.role == ViewRole.practitioner,
+              onChanged: (on) => ref
+                  .read(activeViewControllerProvider.notifier)
+                  .switchTo(on ? asTeacher : asParent),
+            ),
+          ],
           if (memberships.isNotEmpty) ...[
             const SizedBox(height: 24),
             Semantics(
