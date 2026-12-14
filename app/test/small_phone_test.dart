@@ -11,6 +11,7 @@ import 'package:kito/Features/auth/presentation/views/login.dart';
 import 'package:kito/Features/auth/presentation/views/signup.dart';
 import 'package:kito/Features/home/presentation/views/home.dart';
 import 'package:kito/Features/onboarding/presentation/views/onboarding.dart';
+import 'package:kito/Features/pickup/domain/pickup_check_result.dart';
 import 'package:kito/Features/pickup/presentation/pickup_result_screen.dart';
 import 'package:kito/Features/messages/presentation/views/messages.dart';
 import 'package:kito/Features/qr/presentation/views/pickup_scanner_screen.dart';
@@ -23,23 +24,32 @@ import 'helpers/screen.dart';
 
 /// No screen may overflow on a small phone, with normal or large text.
 void main() {
-  const screens = <String, Widget>{
-    'Onboarding': Onboarding(),
-    'Login': Login(),
-    'Signup': Signup(),
-    'Home': Home(),
-    'Add': Add(),
-    'Account': Account(),
-    'Scan': PickupScannerScreen(),
-    'Messages': Messages(),
-    'Pickup code': PickUpCodeView(
+  final details = PickupDetails(
+    codeId: 'code-1',
+    childId: 'child-1',
+    childName: 'Amo Test',
+    collectorName: 'Test Collector',
+    validUntil: DateTime.utc(2026, 12, 14, 16),
+  );
+  final screens = <String, Widget>{
+    'Onboarding': const Onboarding(),
+    'Login': const Login(),
+    'Signup': const Signup(),
+    'Home': const Home(),
+    'Add': const Add(),
+    'Account': const Account(),
+    'Scan': const PickupScannerScreen(),
+    'Messages': const Messages(),
+    'Pickup code': const PickUpCodeView(
       childName: 'Full Name',
       qrData: 'sample',
       backupCode: '482915',
       validUntil: '18:00',
     ),
-    'Valid result': PickupResultScreen(kind: PickupResultKind.valid),
-    'Refused result': PickupResultScreen(kind: PickupResultKind.refused),
+    'Valid result': PickupResultScreen(result: Valid(details)),
+    'Refused result': const PickupResultScreen(
+      result: Refused(RefusedReason.notSynced),
+    ),
   };
 
   for (final MapEntry(key: name, value: screen) in screens.entries) {

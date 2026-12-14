@@ -1,16 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kito/Features/pickup/domain/pickup_check_result.dart';
 import 'package:kito/Features/pickup/presentation/pickup_result_screen.dart';
 
 import '../../helpers/screen.dart';
 
 void main() {
-  Future<void> pumpResult(WidgetTester tester, PickupResultKind kind) =>
-      pumpScreen(tester, PickupResultScreen(kind: kind));
+  final valid = Valid(
+    PickupDetails(
+      codeId: 'code-1',
+      childId: 'child-1',
+      childName: 'Amo Test',
+      collectorName: 'Test Collector',
+      validUntil: DateTime.utc(2026, 12, 14, 16), // 18:00 in South Africa
+    ),
+  );
+  const refused = Refused(RefusedReason.expired);
 
-  /// Opens the screen on top of another one, so Navigator.pop has somewhere
-  /// to go.
-  Future<void> openResult(WidgetTester tester, PickupResultKind kind) async {
+  /// Opens the screen on top of another one, so there is somewhere to go back.
+  Future<void> openResult(WidgetTester tester, PickupCheckResult result) async {
     await pumpScreen(
       tester,
       Builder(
@@ -18,7 +26,7 @@ void main() {
           onPressed: () => Navigator.push(
             context,
             MaterialPageRoute<void>(
-              builder: (_) => PickupResultScreen(kind: kind),
+              builder: (_) => PickupResultScreen(result: result),
             ),
           ),
           child: const Text('Open'),
@@ -29,123 +37,60 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  group('valid', () {
-    testWidgets('shows the collector and both buttons', (tester) async {
-      await pumpResult(tester, PickupResultKind.valid);
+  testWidgets('a valid code shows who collects which child', (tester) async {
+    await openResult(tester, valid);
 
-      expect(find.text('Code is valid'), findsOneWidget);
-      expect(find.text('You may release this child'), findsOneWidget);
-      expect(find.text('Photo'), findsOneWidget);
-      expect(find.text('Collector'), findsOneWidget);
-      expect(find.text('Myrsa Sesanga'), findsOneWidget);
-      expect(find.text('Delegate · approved by parent'), findsOneWidget);
-      expect(find.text('Confirm release'), findsOneWidget);
-      expect(find.text('Cancel'), findsOneWidget);
-    });
-
-    testWidgets('lists the pickup details', (tester) async {
-      await pumpResult(tester, PickupResultKind.valid);
-
-      for (final text in [
-        'Child',
-        'Archipe Sesanga',
-        'Parent',
-        'Philibert Sesanga',
-        'Valid',
-        'Today until 18:00',
-        'Checked',
-        'On this phone, offline',
-      ]) {
-        expect(find.text(text), findsOneWidget, reason: text);
-      }
-    });
-
-    testWidgets('Confirm release says it is a sample', (tester) async {
-      await pumpResult(tester, PickupResultKind.valid);
-
-      await tester.tap(find.text('Confirm release'));
-      await tester.pump();
-
-      expect(find.text('Sample only'), findsOneWidget);
-    });
-
-    testWidgets('Cancel goes back', (tester) async {
-      await openResult(tester, PickupResultKind.valid);
-
-      await tester.tap(find.text('Cancel'));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(PickupResultScreen), findsNothing);
-    });
+    for (final text in [
+      'Code is valid',
+      'Test Collector',
+      'Amo Test',
+      'Today until 18:00',
+      'Confirm release',
+      'Cancel',
+    ]) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
   });
 
-  group('refused', () {
-    testWidgets('shows the warning, reasons and both buttons', (tester) async {
-      await pumpResult(tester, PickupResultKind.refused);
+  testWidgets('Confirm release says nothing is saved yet', (tester) async {
+    await openResult(tester, valid);
 
-      expect(find.text('Do not release'), findsOneWidget);
-      expect(
-        find.text('This code was already used today at 15:32 on this phone.'),
-        findsOneWidget,
-      );
-      for (final reason in [
-        'already used',
-        'expired, or not for today',
-        'cancelled by the parent (known at last sync)',
-        'for a child at another centre',
-        'checked on a phone not synced for over 2 hours',
-      ]) {
-        expect(find.text(reason), findsOneWidget, reason: reason);
-      }
-      expect(find.text('Call parent'), findsOneWidget);
-      expect(find.text('Scan again'), findsOneWidget);
-    });
-
-    testWidgets('Call parent says it is a sample', (tester) async {
-      await pumpResult(tester, PickupResultKind.refused);
-
-      await tester.tap(find.text('Call parent'));
-      await tester.pump();
-
-      expect(find.text('Sample only'), findsOneWidget);
-    });
-
-    testWidgets('Scan again goes back', (tester) async {
-      await openResult(tester, PickupResultKind.refused);
-
-      await tester.tap(find.text('Scan again'));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(PickupResultScreen), findsNothing);
-    });
-  });
-
-  for (final (kind, label) in [
-    (PickupResultKind.valid, 'Valid'),
-    (PickupResultKind.refused, 'Refused'),
-  ]) {
-    testWidgets('the $kind icon is labelled "$label"', (tester) async {
-      await pumpResult(tester, kind);
-
-      expect(
-        find.byWidgetPredicate((w) => w is Icon && w.semanticLabel == label),
-        findsOneWidget,
-      );
-    });
-  }
-
-  testWidgets('the bottom bar has Scan selected and does nothing', (
-    tester,
-  ) async {
-    await pumpResult(tester, PickupResultKind.valid);
-
-    final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
-    expect(bar.selectedIndex, 1);
-
-    await tester.tap(find.text('Register'));
+    await tester.tap(find.text('Confirm release'));
     await tester.pump();
 
-    expect(find.text('Sample only'), findsOneWidget);
-    expect(find.text('Code is valid'), findsOneWidget);
+    expect(find.text('Releases are not saved yet'), findsOneWidget);
   });
+
+  testWidgets('a refusal has no way to release', (tester) async {
+    await openResult(tester, refused);
+
+    expect(find.text('Do not release'), findsOneWidget);
+    expect(find.text('This code has expired.'), findsOneWidget);
+    expect(find.text('Confirm release'), findsNothing);
+    expect(find.text('Call parent'), findsOneWidget);
+  });
+
+  testWidgets('each reason has its own explanation', (tester) async {
+    final messages = <String>{};
+    for (final reason in RefusedReason.values) {
+      await pumpScreen(tester, PickupResultScreen(result: Refused(reason)));
+      final shown = tester
+          .widgetList<Text>(find.byType(Text))
+          .map((t) => t.data);
+      messages.add(shown.elementAt(1)!);
+    }
+
+    expect(messages, hasLength(RefusedReason.values.length));
+  });
+
+  for (final (result, button) in [(valid, 'Cancel'), (refused, 'Scan again')]) {
+    testWidgets('$button goes back', (tester) async {
+      await openResult(tester, result);
+
+      await tester.tap(find.text(button));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PickupResultScreen), findsNothing);
+    });
+  }
 }

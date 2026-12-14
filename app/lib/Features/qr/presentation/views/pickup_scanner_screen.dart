@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/Features/account/providers/active_view_controller.dart';
+import 'package:kito/Features/pickup/domain/pickup_check_result.dart';
 import 'package:kito/Features/pickup/presentation/pickup_result_screen.dart';
+import 'package:kito/Features/pickup/providers/pickup_checker_provider.dart';
 import 'package:kito/Features/qr/presentation/widgets/manual_code_dialog.dart';
 import 'package:kito/Features/qr/presentation/widgets/scan_frame.dart';
 import 'package:kito/Features/register/presentation/widgets/sync_badge.dart';
 import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/sa_time.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
@@ -19,12 +22,39 @@ class PickupScannerScreen extends ConsumerStatefulWidget {
 }
 
 class _PickupScannerScreenState extends ConsumerState<PickupScannerScreen> {
-  /// True while a dialog or result is open, so one code is handled once.
+  /// True while checking, or a dialog or result is open, so one code is
+  /// handled once.
   bool _busy = false;
 
-  void _onDetect(BarcodeCapture capture) {
-    if (_busy || capture.barcodes.firstOrNull?.rawValue == null) return;
-    _showResult(context);
+  String? _lastCode;
+  DateTime? _closedAt;
+
+  /// The same code is ignored this long after its result closes, or it would
+  /// open again while the camera still points at it.
+  static const _pause = Duration(seconds: 3);
+
+  Future<void> _onDetect(BarcodeCapture capture) async {
+    final code = capture.barcodes.firstOrNull?.rawValue;
+    if (_busy || code == null) return;
+    final now = ref.read(clockProvider)();
+    if (code == _lastCode && now.difference(_closedAt!) < _pause) return;
+
+    _busy = true;
+    await _showResult(await _check(code));
+    _lastCode = code;
+    _closedAt = ref.read(clockProvider)();
+  }
+
+  Future<PickupCheckResult> _check(String code) async {
+    try {
+      final centreId = ref.read(activeViewControllerProvider).value?.centreId;
+      final checker = await ref.read(pickupCheckerProvider.future);
+      return await checker.check(code, centreId: centreId);
+    } catch (error) {
+      // Never log the code itself
+      debugPrint('Pickup check failed: ${error.runtimeType}');
+      return const Refused(RefusedReason.cannotCheck);
+    }
   }
 
   Future<void> _enterCode() async {
@@ -34,21 +64,22 @@ class _PickupScannerScreenState extends ConsumerState<PickupScannerScreen> {
       context: context,
       builder: (_) => const ManualCodeDialog(),
     );
-    _busy = false;
-    if (code != null && mounted) await _showResult(context);
+    if (code == null) {
+      _busy = false;
+      return;
+    }
+    await _showResult(const Refused(RefusedReason.typedCode));
   }
 
-  Future<void> _showResult(
-    BuildContext context, [
-    PickupResultKind kind = PickupResultKind.valid,
-  ]) async {
+  Future<void> _showResult(PickupCheckResult result) async {
+    if (!mounted) return;
     _busy = true;
-    // TODO(checker): check the scanned or typed code offline and show the real
-    // result. For now every code gets the sample "valid" screen.
     // The root navigator covers the app's bottom bar, so only the result
-    // screen's own bar shows.
+    // screen's own bar shows
     await Navigator.of(context, rootNavigator: true).push(
-      MaterialPageRoute<void>(builder: (_) => PickupResultScreen(kind: kind)),
+      MaterialPageRoute<void>(
+        builder: (_) => PickupResultScreen(result: result),
+      ),
     );
     _busy = false;
   }
@@ -108,23 +139,6 @@ class _PickupScannerScreenState extends ConsumerState<PickupScannerScreen> {
                 minimumSize: const Size.fromHeight(48),
               ),
               child: const Text('Enter code manually'),
-            ),
-            // DEV ONLY: delete once scanning checks real codes
-            Wrap(
-              alignment: WrapAlignment.center,
-              children: [
-                for (final (label, kind) in [
-                  ('Preview valid', PickupResultKind.valid),
-                  ('Preview refused', PickupResultKind.refused),
-                ])
-                  TextButton(
-                    onPressed: () => _showResult(context, kind),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.white,
-                    ),
-                    child: Text(label),
-                  ),
-              ],
             ),
           ],
         ),

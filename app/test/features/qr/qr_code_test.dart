@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kito/Features/account/providers/active_view_controller.dart';
+import 'package:kito/Features/pickup/domain/pickup_check_result.dart';
+import 'package:kito/Features/pickup/domain/pickup_checker.dart';
 import 'package:kito/Features/pickup/presentation/pickup_result_screen.dart';
+import 'package:kito/Features/pickup/providers/pickup_checker_provider.dart';
 import 'package:kito/Features/qr/presentation/views/pickup_scanner_screen.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
@@ -10,14 +13,29 @@ import '../../helpers/fake_camera.dart';
 import '../../helpers/fake_view.dart';
 import '../../helpers/screen.dart';
 
+/// Answers "cancelled" to everything. The real rules have their own tests.
+class _FakeChecker extends Fake implements PickupChecker {
+  final checked = <String>[];
+
+  @override
+  Future<PickupCheckResult> check(String qrText, {required String? centreId}) {
+    checked.add(qrText);
+    return Future.value(const Refused(RefusedReason.cancelled));
+  }
+}
+
 void main() {
+  late _FakeChecker checker;
+
   Future<void> pumpQr(WidgetTester tester, {bool visible = true}) async {
     useFakeCamera(tester);
     usePhone(tester);
+    checker = _FakeChecker();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           activeViewControllerProvider.overrideWith(() => FixedView(null)),
+          pickupCheckerProvider.overrideWith((ref) async => checker),
         ],
         child: MaterialApp(
           home: TickerMode(
@@ -64,7 +82,9 @@ void main() {
     );
   });
 
-  testWidgets('a typed code opens the sample result', (tester) async {
+  testWidgets('a typed code is refused: it cannot be checked yet', (
+    tester,
+  ) async {
     await pumpQr(tester);
 
     await tester.tap(find.text('Enter code manually'));
@@ -73,30 +93,37 @@ void main() {
     await tester.tap(find.text('Check code'));
     await tester.pumpAndSettle();
 
-    final screen = tester.widget<PickupResultScreen>(
-      find.byType(PickupResultScreen),
+    expect(find.text('Do not release'), findsOneWidget);
+    expect(
+      find.textContaining('Typed codes cannot be checked'),
+      findsOneWidget,
     );
-    expect(screen.kind, PickupResultKind.valid);
   });
 
-  // DEV ONLY: delete this group together with the preview buttons
-  group('preview buttons', () {
-    for (final (button, kind) in [
-      ('Preview valid', PickupResultKind.valid),
-      ('Preview refused', PickupResultKind.refused),
-    ]) {
-      testWidgets('$button opens the $kind screen', (tester) async {
-        await pumpQr(tester);
+  /// What the camera does when it reads a code.
+  Future<void> scan(WidgetTester tester, String text) async {
+    final camera = tester.widget<MobileScanner>(find.byType(MobileScanner));
+    camera.onDetect!(BarcodeCapture(barcodes: [Barcode(rawValue: text)]));
+    await tester.pumpAndSettle();
+  }
 
-        await tester.ensureVisible(find.text(button));
-        await tester.tap(find.text(button));
-        await tester.pumpAndSettle();
+  testWidgets('a scanned code shows what the checker decided', (tester) async {
+    await pumpQr(tester);
 
-        final screen = tester.widget<PickupResultScreen>(
-          find.byType(PickupResultScreen),
-        );
-        expect(screen.kind, kind);
-      });
-    }
+    await scan(tester, 'the-qr-text');
+
+    expect(checker.checked, ['the-qr-text']);
+    expect(find.text('The parent cancelled this code.'), findsOneWidget);
+  });
+
+  testWidgets('the same code does not reopen straight away', (tester) async {
+    await pumpQr(tester);
+    await scan(tester, 'the-qr-text');
+    await tester.tap(find.text('Scan again'));
+    await tester.pumpAndSettle();
+
+    await scan(tester, 'the-qr-text');
+
+    expect(find.byType(PickupResultScreen), findsNothing);
   });
 }
