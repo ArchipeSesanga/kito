@@ -2,6 +2,8 @@
 
 I used AI assistants (Claude in chat, and an AI coding agent in my editor) to plan,
 explain and draft boilerplate code. I reviewed, ran and tested and refactor where necessary before committing.
+
+Also used it while debugging because it's faster to find an answer when getting an unkown error.
 This log lists what I asked for, what I kept, and what I rejected or corrected.
 
 ## What I asked for
@@ -50,3 +52,46 @@ local transaction; the sync treats a release as "Gone home". The server never in
   Application layer has no EF Core code; the cost is more files per query.
 - **Use JWT login as taught.** I chose Firebase Auth instead; the API still checks tokens with
   JwtBearer as taught (decision 2).
+
+
+  ## Flutter screens (Sunday–Monday)
+
+### What I asked for
+- Advice on whether Riverpod needs code generation.
+- A colour file for the brand palette.
+- Names for the pickup QR screen and its widgets.
+- A logo for Kito (three concepts, then a full logo kit).
+
+### What I kept
+- **Riverpod with codegen.** I asked if I could skip it. The AI pointed out the brief
+  lists "Riverpod 3 with codegen" and I already run build_runner for Drift and freezed,
+  so it costs almost nothing extra. I kept it.
+- **Names that match the API:** `PickupCodeScreen`, `PickupQrCard`,
+  `PickupScannerScreen`, `PickupResultScreen`. One word ("pickup code") everywhere.
+- **The logo idea "The Gate"**: a doorway with the child (dot) safe inside.
+
+### Rejected or corrected
+
+#### 4. Colour file was over-engineered for what I needed
+**Suggestion:** two layers: a private palette plus "meaning" names
+(`primary`, `textSecondary`, `success`…).
+**Problem:** I wanted one simple class of named colours I can call anywhere.
+**What I did:** replaced it with `AppColors` holding named constants
+(`gatePurple`, `night`, `sparkOrange`…). Widgets use names, never hex codes.
+
+#### 5. Request card text didn't match how the API works
+**My wireframe said:** "Emma is asking you to fetch [child]".
+**Problem:** in my API a collector request is from a parent to become a trusted
+collector. It is not about one child. Choosing the child happens later, with the pickup code.
+**What I did:** card text is now "<Parent> wants to add you as a trusted collector".
+
+#### 6. Logo colours
+**Suggestion:** a teal colour for the logo and app.
+**What I did:** rejected it and used the purple/orange palette I chose instead. The AI kept
+one rule I agreed with: orange is for shapes and highlights only, never for normal text on
+white (too hard to read).
+
+#### 7. Screen name "DelegateQrScreen"
+**Problem:** we renamed "delegate" to "collector" in the API, and parents can show
+codes too. "QrScreen" alone would be confused with the teacher's scanner.
+**What I did:** `PickupCodeScreen` for the collector, `PickupScannerScreen` for the teacher.
