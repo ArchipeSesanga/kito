@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kito/Features/auth/presentation/views/signup.dart';
 import 'package:kito/Features/auth/presentation/widgets/auth_text_field.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
+import 'package:kito/core/api/api_client.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/fake_auth.dart';
@@ -14,12 +17,38 @@ import '../../helpers/screen.dart';
 
 void main() {
   late FakeAuthServices auth;
+  late List<Object?> saved; // the profiles sent to the API
 
   setUp(() {
     auth = FakeAuthServices();
+    saved = [];
     when(() => auth.signUpWithEmail(any(), any()))
         .thenAnswer((_) async => null as UserCredential?);
   });
+
+  /// Answers every request with a saved profile, without a server.
+  Dio fakeApi() => Dio()
+    ..interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          saved.add(jsonDecode(options.data as String));
+          handler.resolve(
+            Response(
+              requestOptions: options,
+              statusCode: 200,
+              data: <String, Object?>{
+                'id': '1',
+                'displayName': 'Thandi Nkosi',
+                'appId': 'thandi1',
+                'memberships': <Object?>[],
+                'children': <Object?>[],
+                'collectors': <Object?>[],
+              },
+            ),
+          );
+        },
+      ),
+    );
 
   Future<void> submit(
     WidgetTester tester, {
@@ -30,11 +59,16 @@ void main() {
     usePhone(tester);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [authServiceProvider.overrideWithValue(auth)],
+        overrides: [
+          authServiceProvider.overrideWithValue(auth),
+          dioProvider.overrideWithValue(fakeApi()),
+        ],
         child: const MaterialApp(home: Signup()),
       ),
     );
     for (final (hint, text) in [
+      ('Full name', ' Thandi Nkosi '),
+      ('App ID (e.g. thandi1)', 'thandi1'),
       ('Email', email),
       ('Password', password),
       ('Confirm password', confirm),
@@ -52,6 +86,10 @@ void main() {
 
     verify(() => auth.signUpWithEmail('parent@example.com', 'secret123'))
         .called(1);
+    await tester.pumpAndSettle();
+    expect(saved, [
+      {'displayName': 'Thandi Nkosi', 'appId': 'thandi1'},
+    ]);
   });
 
   testWidgets('shows a spinner while waiting', (tester) async {

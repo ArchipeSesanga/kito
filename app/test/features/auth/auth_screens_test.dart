@@ -34,6 +34,7 @@ void main() {
         false,
         false,
         false,
+        false,
         true,
       ]);
     });
@@ -75,11 +76,12 @@ void main() {
   });
 
   group('Signup', () {
-    testWidgets('has four fields, two of them hidden', (tester) async {
+    testWidgets('has five fields, two of them hidden', (tester) async {
       await pumpScreen(tester, const Signup());
 
       for (final hint in [
         'Full name',
+        'App ID (e.g. thandi1)',
         'Email',
         'Password',
         'Confirm password',
@@ -87,6 +89,7 @@ void main() {
         expect(find.text(hint), findsOneWidget);
       }
       expect(fields(tester).map((field) => field.obscureText), [
+        false,
         false,
         false,
         true,
