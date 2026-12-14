@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/core/app_colors.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
 
 // ConsumerWidget is a StatelessWidget that can also read providers.
-// It can be stateless because nothing on this screen changes.
+// It can be stateless because Riverpod rebuilds it when the profile arrives.
 class Account extends ConsumerWidget {
   const new({super.key});
 
   // "ref" is how we reach providers, such as the auth service.
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(meProvider);
+    final value = state.value;
+
     return Scaffold(
       backgroundColor: AppColors.night,
       appBar: const KitoAppBar(),
@@ -24,7 +28,19 @@ class Account extends ConsumerWidget {
             // Only as tall as its children, so it stays in the middle
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Account', style: TextStyle(color: AppColors.white)),
+              // The name from /me: a spinner while loading, then the result
+              if (value != null)
+                Text(
+                  value.displayName,
+                  style: const TextStyle(color: AppColors.white, fontSize: 20),
+                )
+              else if (state.hasError)
+                const Text(
+                  'Could not load your profile',
+                  style: TextStyle(color: AppColors.white),
+                )
+              else
+                const CircularProgressIndicator(),
               const SizedBox(height: 24), // gap above the button
               OutlinedButton.icon(
                 // Signs out of Firebase. There is no navigation here: the

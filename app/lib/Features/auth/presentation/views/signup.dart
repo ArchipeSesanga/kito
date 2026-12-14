@@ -1,9 +1,13 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/auth/presentation/widgets/auth_text_field.dart';
 import 'package:kito/Features/auth/presentation/widgets/social_buttons.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
+import 'package:kito/api/generated/api_client.dart';
+import 'package:kito/core/api/api_client.dart';
 import 'package:kito/core/app_colors.dart';
 import 'package:kito/core/widgets/kito_button.dart';
 
@@ -19,6 +23,9 @@ class _SignupState extends ConsumerState<Signup> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
+
+  final _nameController = TextEditingController();
+  final _appIdController = TextEditingController();
   bool _isLoading = false;
 
   @override
@@ -26,6 +33,9 @@ class _SignupState extends ConsumerState<Signup> {
     _emailController.dispose();
     _passwordController.dispose();
     _confirmController.dispose();
+
+    _nameController.dispose();
+    _appIdController.dispose();
     super.dispose();
   }
 
@@ -38,6 +48,9 @@ class _SignupState extends ConsumerState<Signup> {
     final email = _emailController.text.trim();
     final password = _passwordController.text;
 
+    final name = _nameController.text.trim();
+    final appId = _appIdController.text.trim();
+
     // Check what we can before asking Firebase
     if (email.isEmpty || password.isEmpty) {
       show('Please enter your email and password.');
@@ -48,11 +61,30 @@ class _SignupState extends ConsumerState<Signup> {
       return;
     }
 
+    // Get these now: signing in closes this screen, and "ref" stops working
+    final auth = ref.read(authServiceProvider);
+    final api = ApiClient(ref.read(dioProvider));
+    final container = ProviderScope.containerOf(context);
+
     setState(() => _isLoading = true);
     try {
-      // Creating the account also signs you in, so the router then
-      // opens Home by itself
-      await ref.read(authServiceProvider).signUpWithEmail(email, password);
+      final credential = await auth.signUpWithEmail(email, password);
+      try {
+        await api.me.postApiV1Me(
+          body: CreateMeRequest(displayName: name, appId: appId),
+        );
+        // The profile exists now, so load it again
+        container.invalidate(meProvider);
+      } on DioException catch (e) {
+        final status = e.response?.statusCode;
+        if (status == 400 || status == 409) {
+          // The API refused, so remove the login to let them try again
+          await credential?.user?.delete();
+          show('${e.response?.data['detail']}');
+        } else {
+          show('Your login was created, but your profile was not saved.');
+        }
+      }
     } catch (e) {
       show('$e'.replaceFirst('Exception: ', ''));
     } finally {
@@ -91,9 +123,15 @@ class _SignupState extends ConsumerState<Signup> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const AuthTextField(
+                        AuthTextField(
+                          controller: _nameController,
                           hintText: 'Full name',
                           keyboardType: TextInputType.name,
+                        ),
+                        const SizedBox(height: 16),
+                        AuthTextField(
+                          controller: _appIdController,
+                          hintText: 'App ID (e.g. thandi1)',
                         ),
                         const SizedBox(height: 16),
                         AuthTextField(
