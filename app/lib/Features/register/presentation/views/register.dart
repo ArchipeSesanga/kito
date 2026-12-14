@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/Features/account/providers/active_view_controller.dart';
-import 'package:kito/Features/register/presentation/widgets/count_box.dart';
+import 'package:kito/Features/register/presentation/widgets/status_filters.dart';
 import 'package:kito/Features/register/presentation/widgets/register_row.dart';
 import 'package:kito/Features/register/presentation/widgets/sync_badge.dart';
 import 'package:kito/Features/register/providers/register_controller.dart';
@@ -25,6 +25,9 @@ class _RegisterState extends ConsumerState<Register> {
 
   /// The centre synced for this visit. Null while the screen is hidden.
   String? _openedFor;
+
+  /// The chips that are switched on. None means show everyone.
+  final _filters = <String>{};
 
   String? get _centreId =>
       ref.read(activeViewControllerProvider).value?.centreId;
@@ -73,8 +76,12 @@ class _RegisterState extends ConsumerState<Register> {
         ? const <CachedChild>[]
         : ref.watch(todayChildrenProvider(centreId)).value ??
               const <CachedChild>[];
-    int count(String status) =>
-        children.where((c) => c.todayStatus == status).length;
+    final shown = _filters.isEmpty
+        ? children
+        : [
+            for (final c in children)
+              if (_filters.contains(c.todayStatus)) c,
+          ];
 
     // The API doesn't say which class is the teacher's, so name it only
     // when the whole list is one class
@@ -136,28 +143,11 @@ class _RegisterState extends ConsumerState<Register> {
               ],
             ),
             const SizedBox(height: 16),
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: CountBox(label: 'In', count: count(DayStatus.isIn)),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: CountBox(
-                      label: 'Gone home',
-                      count: count(DayStatus.goneHome),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: CountBox(
-                      label: 'Not here yet',
-                      count: count(DayStatus.notHere),
-                    ),
-                  ),
-                ],
+            StatusFilters(
+              children: children,
+              selected: _filters,
+              onChanged: (status, on) => setState(
+                () => on ? _filters.add(status) : _filters.remove(status),
               ),
             ),
             const SizedBox(height: 16),
@@ -170,8 +160,17 @@ class _RegisterState extends ConsumerState<Register> {
                   style: TextStyle(color: AppColors.muted),
                 ),
               )
+            else if (shown.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 32),
+                child: Text(
+                  'No children match these filters.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: AppColors.muted),
+                ),
+              )
             else
-              for (final child in children)
+              for (final child in shown)
                 RegisterRow(
                   key: ValueKey(child.id),
                   child: child,

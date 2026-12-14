@@ -81,6 +81,35 @@ void main() {
     expect(find.text('Sunflowers · Mon 14 Dec'), findsOneWidget);
   });
 
+  testWidgets('the chips filter the list without moving', (tester) async {
+    await pumpRegister(tester, children: three);
+    final chips = find.byType(FilterChip);
+    List<Rect> places() => [
+      for (var i = 0; i < 3; i++) tester.getRect(chips.at(i)),
+    ];
+    final before = places();
+    Future<void> tapChip(String label) async {
+      await tester.tap(find.widgetWithText(FilterChip, label));
+      await tester.pumpAndSettle();
+    }
+
+    await tapChip('Not here yet (1)');
+    expect(find.text('Amo Test'), findsOneWidget);
+    expect(find.text('Bongi Test'), findsNothing);
+    expect(places(), before);
+
+    // A second chip adds to the first
+    await tapChip('In (1)');
+    expect(find.text('Bongi Test'), findsOneWidget);
+    expect(find.text('Cara Test'), findsNothing);
+    expect(places(), before);
+
+    // Switching both off shows everyone again
+    await tapChip('Not here yet (1)');
+    await tapChip('In (1)');
+    expect(find.text('Cara Test'), findsOneWidget);
+  });
+
   testWidgets('syncs when opened', (tester) async {
     await pumpRegister(tester);
 
