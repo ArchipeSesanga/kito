@@ -1,32 +1,71 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
+import 'package:kito/Features/register/providers/outbox_uploader.dart';
 import 'package:kito/Features/register/providers/register_providers.dart';
 import 'package:kito/core/db/app_database.dart';
 import 'package:kito/core/db/db_providers.dart';
+import 'package:kito/core/helpers/device_id.dart';
+import 'package:kito/core/helpers/ids.dart';
 import 'package:kito/core/sa_time.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'register_controller.g.dart';
 
 /// Records arrivals and departures.
+/// Each tap updates the child on the phone AND adds an outbox item,
+/// in one transaction, then tries to upload.
 @Riverpod(keepAlive: true)
 class RegisterController extends _$RegisterController {
   @override
   void build() {}
 
-  Future<void> checkIn(String childId) => _record(childId, DayStatus.isIn);
+  Future<void> checkIn(String childId) =>
+      _record(childId, type: 'CheckIn', newStatus: DayStatus.isIn);
 
-  Future<void> checkOut(String childId) => _record(childId, DayStatus.goneHome);
+  Future<void> checkOut(String childId) =>
+      _record(childId, type: 'CheckOut', newStatus: DayStatus.goneHome);
 
-  Future<void> _record(String childId, String status) {
+  Future<void> _record(
+    String childId, {
+    required String type, // what the API expects: CheckIn / CheckOut
+    required String newStatus, // what the phone shows: In / GoneHome
+  }) async {
     final db = ref.read(appDatabaseProvider);
-    final now = ref.read(clockProvider)();
+    final deviceId = await ref.read(deviceIdProvider.future);
+    final now = ref.read(clockProvider)().toUtc();
+    final id = newId(); // made on the phone, so a retried upload is saved once
 
-    return db.transaction(() async {
+    // Both changes together: the screen and the outbox can never disagree
+    await db.transaction(() async {
       await (db.update(db.children)..where((c) => c.id.equals(childId))).write(
-        ChildrenCompanion(todayStatus: Value(status), lastEventAt: Value(now)),
+        ChildrenCompanion(
+          todayStatus: Value(newStatus),
+          lastEventAt: Value(now),
+        ),
       );
-      // TODO(outbox): add an OutboxItems row for this event here, in the same
-      // transaction, so it is uploaded later. Nothing is sent to the API yet.
+
+      await db
+          .into(db.outboxItems)
+          .insert(
+            OutboxItemsCompanion.insert(
+              id: id,
+              kind: 'AttendanceEvent',
+              childId: Value(childId),
+              createdAt: now,
+              payloadJson: jsonEncode({
+                'id': id,
+                'childId': childId,
+                'type': type,
+                'occurredAt': now.toIso8601String(),
+                'deviceId': deviceId,
+              }),
+            ),
+          );
     });
+
+    // Try to upload now. If there's no signal, it stays in the outbox for later.
+    // Not awaited on purpose: the teacher shouldn't wait for the network.
+    ref.read(outboxUploaderProvider).uploadPending();
   }
 }

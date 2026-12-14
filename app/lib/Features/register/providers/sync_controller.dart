@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
+import 'package:kito/Features/register/providers/outbox_uploader.dart';
 import 'package:kito/core/api/api_client.dart';
 import 'package:kito/core/db/app_database.dart';
 import 'package:kito/core/db/db_providers.dart';
@@ -26,6 +27,9 @@ class SyncController extends _$SyncController {
     // so a late answer cannot be written into the next one
     final db = ref.read(appDatabaseProvider);
     final now = ref.read(clockProvider);
+
+    // Send what is waiting first, so the download already includes it
+    await ref.read(outboxUploaderProvider).uploadPending();
 
     try {
       // Read by hand: the generated client expects the status as a number,
@@ -55,8 +59,8 @@ class SyncController extends _$SyncController {
             json['lastEventAt'] as String? ?? '',
           );
 
-          // Check-ins made on this phone are not uploaded yet (no outbox),
-          // so today's newer local record wins over the server's
+          // A check-in still waiting in the outbox is newer than what the
+          // server knows, so today's newer local record wins
           final mine = local[json['id']];
           final mineAt = mine?.lastEventAt;
           if (mineAt != null &&

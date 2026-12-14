@@ -21,6 +21,7 @@ class Children extends Table {
 class OutboxItems extends Table {
   TextColumn get id => text()();
   TextColumn get kind => text()(); // AttendanceEvent | Release
+  TextColumn get childId => text().nullable()(); // who it is about
   TextColumn get payloadJson => text()();
   DateTimeColumn get createdAt => dateTime()();
   IntColumn get attempts => integer().withDefault(const Constant(0))();

@@ -555,6 +555,17 @@ class $OutboxItemsTable extends OutboxItems
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _childIdMeta = const VerificationMeta(
+    'childId',
+  );
+  @override
+  late final GeneratedColumn<String> childId = GeneratedColumn<String>(
+    'child_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _payloadJsonMeta = const VerificationMeta(
     'payloadJson',
   );
@@ -604,6 +615,7 @@ class $OutboxItemsTable extends OutboxItems
   List<GeneratedColumn> get $columns => [
     id,
     kind,
+    childId,
     payloadJson,
     createdAt,
     attempts,
@@ -633,6 +645,12 @@ class $OutboxItemsTable extends OutboxItems
       );
     } else if (isInserting) {
       context.missing(_kindMeta);
+    }
+    if (data.containsKey('child_id')) {
+      context.handle(
+        _childIdMeta,
+        childId.isAcceptableOrUnknown(data['child_id']!, _childIdMeta),
+      );
     }
     if (data.containsKey('payload_json')) {
       context.handle(
@@ -682,6 +700,10 @@ class $OutboxItemsTable extends OutboxItems
         DriftSqlType.string,
         data['${effectivePrefix}kind'],
       )!,
+      childId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}child_id'],
+      ),
       payloadJson: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}payload_json'],
@@ -710,6 +732,7 @@ class $OutboxItemsTable extends OutboxItems
 class OutboxItem extends DataClass implements Insertable<OutboxItem> {
   final String id;
   final String kind;
+  final String? childId;
   final String payloadJson;
   final DateTime createdAt;
   final int attempts;
@@ -717,6 +740,7 @@ class OutboxItem extends DataClass implements Insertable<OutboxItem> {
   const OutboxItem({
     required this.id,
     required this.kind,
+    this.childId,
     required this.payloadJson,
     required this.createdAt,
     required this.attempts,
@@ -727,6 +751,9 @@ class OutboxItem extends DataClass implements Insertable<OutboxItem> {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['kind'] = Variable<String>(kind);
+    if (!nullToAbsent || childId != null) {
+      map['child_id'] = Variable<String>(childId);
+    }
     map['payload_json'] = Variable<String>(payloadJson);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['attempts'] = Variable<int>(attempts);
@@ -740,6 +767,9 @@ class OutboxItem extends DataClass implements Insertable<OutboxItem> {
     return OutboxItemsCompanion(
       id: Value(id),
       kind: Value(kind),
+      childId: childId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(childId),
       payloadJson: Value(payloadJson),
       createdAt: Value(createdAt),
       attempts: Value(attempts),
@@ -757,6 +787,7 @@ class OutboxItem extends DataClass implements Insertable<OutboxItem> {
     return OutboxItem(
       id: serializer.fromJson<String>(json['id']),
       kind: serializer.fromJson<String>(json['kind']),
+      childId: serializer.fromJson<String?>(json['childId']),
       payloadJson: serializer.fromJson<String>(json['payloadJson']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       attempts: serializer.fromJson<int>(json['attempts']),
@@ -769,6 +800,7 @@ class OutboxItem extends DataClass implements Insertable<OutboxItem> {
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'kind': serializer.toJson<String>(kind),
+      'childId': serializer.toJson<String?>(childId),
       'payloadJson': serializer.toJson<String>(payloadJson),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'attempts': serializer.toJson<int>(attempts),
@@ -779,6 +811,7 @@ class OutboxItem extends DataClass implements Insertable<OutboxItem> {
   OutboxItem copyWith({
     String? id,
     String? kind,
+    Value<String?> childId = const Value.absent(),
     String? payloadJson,
     DateTime? createdAt,
     int? attempts,
@@ -786,6 +819,7 @@ class OutboxItem extends DataClass implements Insertable<OutboxItem> {
   }) => OutboxItem(
     id: id ?? this.id,
     kind: kind ?? this.kind,
+    childId: childId.present ? childId.value : this.childId,
     payloadJson: payloadJson ?? this.payloadJson,
     createdAt: createdAt ?? this.createdAt,
     attempts: attempts ?? this.attempts,
@@ -795,6 +829,7 @@ class OutboxItem extends DataClass implements Insertable<OutboxItem> {
     return OutboxItem(
       id: data.id.present ? data.id.value : this.id,
       kind: data.kind.present ? data.kind.value : this.kind,
+      childId: data.childId.present ? data.childId.value : this.childId,
       payloadJson: data.payloadJson.present
           ? data.payloadJson.value
           : this.payloadJson,
@@ -809,6 +844,7 @@ class OutboxItem extends DataClass implements Insertable<OutboxItem> {
     return (StringBuffer('OutboxItem(')
           ..write('id: $id, ')
           ..write('kind: $kind, ')
+          ..write('childId: $childId, ')
           ..write('payloadJson: $payloadJson, ')
           ..write('createdAt: $createdAt, ')
           ..write('attempts: $attempts, ')
@@ -818,14 +854,22 @@ class OutboxItem extends DataClass implements Insertable<OutboxItem> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, kind, payloadJson, createdAt, attempts, lastError);
+  int get hashCode => Object.hash(
+    id,
+    kind,
+    childId,
+    payloadJson,
+    createdAt,
+    attempts,
+    lastError,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is OutboxItem &&
           other.id == this.id &&
           other.kind == this.kind &&
+          other.childId == this.childId &&
           other.payloadJson == this.payloadJson &&
           other.createdAt == this.createdAt &&
           other.attempts == this.attempts &&
@@ -835,6 +879,7 @@ class OutboxItem extends DataClass implements Insertable<OutboxItem> {
 class OutboxItemsCompanion extends UpdateCompanion<OutboxItem> {
   final Value<String> id;
   final Value<String> kind;
+  final Value<String?> childId;
   final Value<String> payloadJson;
   final Value<DateTime> createdAt;
   final Value<int> attempts;
@@ -843,6 +888,7 @@ class OutboxItemsCompanion extends UpdateCompanion<OutboxItem> {
   const OutboxItemsCompanion({
     this.id = const Value.absent(),
     this.kind = const Value.absent(),
+    this.childId = const Value.absent(),
     this.payloadJson = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.attempts = const Value.absent(),
@@ -852,6 +898,7 @@ class OutboxItemsCompanion extends UpdateCompanion<OutboxItem> {
   OutboxItemsCompanion.insert({
     required String id,
     required String kind,
+    this.childId = const Value.absent(),
     required String payloadJson,
     required DateTime createdAt,
     this.attempts = const Value.absent(),
@@ -864,6 +911,7 @@ class OutboxItemsCompanion extends UpdateCompanion<OutboxItem> {
   static Insertable<OutboxItem> custom({
     Expression<String>? id,
     Expression<String>? kind,
+    Expression<String>? childId,
     Expression<String>? payloadJson,
     Expression<DateTime>? createdAt,
     Expression<int>? attempts,
@@ -873,6 +921,7 @@ class OutboxItemsCompanion extends UpdateCompanion<OutboxItem> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (kind != null) 'kind': kind,
+      if (childId != null) 'child_id': childId,
       if (payloadJson != null) 'payload_json': payloadJson,
       if (createdAt != null) 'created_at': createdAt,
       if (attempts != null) 'attempts': attempts,
@@ -884,6 +933,7 @@ class OutboxItemsCompanion extends UpdateCompanion<OutboxItem> {
   OutboxItemsCompanion copyWith({
     Value<String>? id,
     Value<String>? kind,
+    Value<String?>? childId,
     Value<String>? payloadJson,
     Value<DateTime>? createdAt,
     Value<int>? attempts,
@@ -893,6 +943,7 @@ class OutboxItemsCompanion extends UpdateCompanion<OutboxItem> {
     return OutboxItemsCompanion(
       id: id ?? this.id,
       kind: kind ?? this.kind,
+      childId: childId ?? this.childId,
       payloadJson: payloadJson ?? this.payloadJson,
       createdAt: createdAt ?? this.createdAt,
       attempts: attempts ?? this.attempts,
@@ -909,6 +960,9 @@ class OutboxItemsCompanion extends UpdateCompanion<OutboxItem> {
     }
     if (kind.present) {
       map['kind'] = Variable<String>(kind.value);
+    }
+    if (childId.present) {
+      map['child_id'] = Variable<String>(childId.value);
     }
     if (payloadJson.present) {
       map['payload_json'] = Variable<String>(payloadJson.value);
@@ -933,6 +987,7 @@ class OutboxItemsCompanion extends UpdateCompanion<OutboxItem> {
     return (StringBuffer('OutboxItemsCompanion(')
           ..write('id: $id, ')
           ..write('kind: $kind, ')
+          ..write('childId: $childId, ')
           ..write('payloadJson: $payloadJson, ')
           ..write('createdAt: $createdAt, ')
           ..write('attempts: $attempts, ')
@@ -1912,6 +1967,7 @@ typedef $$OutboxItemsTableCreateCompanionBuilder =
     OutboxItemsCompanion Function({
       required String id,
       required String kind,
+      Value<String?> childId,
       required String payloadJson,
       required DateTime createdAt,
       Value<int> attempts,
@@ -1922,6 +1978,7 @@ typedef $$OutboxItemsTableUpdateCompanionBuilder =
     OutboxItemsCompanion Function({
       Value<String> id,
       Value<String> kind,
+      Value<String?> childId,
       Value<String> payloadJson,
       Value<DateTime> createdAt,
       Value<int> attempts,
@@ -1945,6 +2002,11 @@ class $$OutboxItemsTableFilterComposer
 
   ColumnFilters<String> get kind => $composableBuilder(
     column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get childId => $composableBuilder(
+    column: $table.childId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1988,6 +2050,11 @@ class $$OutboxItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get childId => $composableBuilder(
+    column: $table.childId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get payloadJson => $composableBuilder(
     column: $table.payloadJson,
     builder: (column) => ColumnOrderings(column),
@@ -2023,6 +2090,9 @@ class $$OutboxItemsTableAnnotationComposer
 
   GeneratedColumn<String> get kind =>
       $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get childId =>
+      $composableBuilder(column: $table.childId, builder: (column) => column);
 
   GeneratedColumn<String> get payloadJson => $composableBuilder(
     column: $table.payloadJson,
@@ -2072,6 +2142,7 @@ class $$OutboxItemsTableTableManager
               ({
                 Value<String> id = const Value.absent(),
                 Value<String> kind = const Value.absent(),
+                Value<String?> childId = const Value.absent(),
                 Value<String> payloadJson = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> attempts = const Value.absent(),
@@ -2080,6 +2151,7 @@ class $$OutboxItemsTableTableManager
               }) => OutboxItemsCompanion(
                 id: id,
                 kind: kind,
+                childId: childId,
                 payloadJson: payloadJson,
                 createdAt: createdAt,
                 attempts: attempts,
@@ -2090,6 +2162,7 @@ class $$OutboxItemsTableTableManager
               ({
                 required String id,
                 required String kind,
+                Value<String?> childId = const Value.absent(),
                 required String payloadJson,
                 required DateTime createdAt,
                 Value<int> attempts = const Value.absent(),
@@ -2098,6 +2171,7 @@ class $$OutboxItemsTableTableManager
               }) => OutboxItemsCompanion.insert(
                 id: id,
                 kind: kind,
+                childId: childId,
                 payloadJson: payloadJson,
                 createdAt: createdAt,
                 attempts: attempts,

@@ -5,17 +5,20 @@ import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kito/Features/register/providers/outbox_uploader.dart';
 import 'package:kito/Features/register/providers/register_controller.dart';
 import 'package:kito/Features/register/providers/register_providers.dart';
 import 'package:kito/Features/register/providers/sync_controller.dart';
 import 'package:kito/core/api/api_client.dart';
 import 'package:kito/core/db/app_database.dart';
 import 'package:kito/core/db/db_providers.dart';
+import 'package:kito/core/helpers/device_id.dart';
 import 'package:kito/core/sa_time.dart';
 
 /// Answers every request with the same JSON.
 class _FakeServer implements HttpClientAdapter {
-  Map<String, Object?>? body; // null means "no signal"
+  Map<String, Object?>? body; // the sync answer. Null means "no signal"
+  final uploaded = <Map>[]; // attendance events received
 
   @override
   Future<ResponseBody> fetch(
@@ -24,8 +27,16 @@ class _FakeServer implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     if (body == null) throw const FormatException('offline');
+    var answer = body!;
+    if (options.method == 'POST') {
+      final events = (options.data as List).cast<Map>();
+      uploaded.addAll(events);
+      answer = {
+        'accepted': [for (final e in events) e['id']],
+      };
+    }
     return ResponseBody.fromString(
-      jsonEncode(body),
+      jsonEncode(answer),
       200,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],
@@ -51,6 +62,7 @@ void main() {
         appDatabaseProvider.overrideWith((ref) => db),
         dioProvider.overrideWithValue(Dio()..httpClientAdapter = server),
         clockProvider.overrideWithValue(() => now),
+        deviceIdProvider.overrideWith((ref) async => 'phone-1'),
       ],
     );
   });
@@ -119,5 +131,40 @@ void main() {
     await sync();
 
     expect((await amo()).todayStatus, DayStatus.isIn);
+  });
+
+  Future<List<OutboxItem>> outbox() => db.select(db.outboxItems).get();
+  Future<void> upload() =>
+      container.read(outboxUploaderProvider).uploadPending();
+
+  test('a check-in is uploaded and leaves the outbox', () async {
+    server.body = serverHas(DayStatus.notHere);
+    await sync();
+
+    await container.read(registerControllerProvider.notifier).checkIn('k1');
+    await upload();
+
+    expect(server.uploaded.single['type'], 'CheckIn');
+    expect(server.uploaded.single['childId'], 'k1');
+    expect(server.uploaded.single['deviceId'], 'phone-1');
+    expect(await outbox(), isEmpty);
+  });
+
+  test('with no signal it waits in the outbox until the next sync', () async {
+    server.body = serverHas(DayStatus.notHere);
+    await sync();
+    server.body = null;
+
+    await container.read(registerControllerProvider.notifier).checkIn('k1');
+    await upload();
+
+    final waiting = (await outbox()).single;
+    expect(waiting.childId, 'k1');
+    expect(waiting.lastError, 'No connection');
+
+    server.body = serverHas(DayStatus.isIn);
+    await sync();
+
+    expect(await outbox(), isEmpty);
   });
 }

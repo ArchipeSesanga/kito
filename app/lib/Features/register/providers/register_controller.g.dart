@@ -9,14 +9,20 @@ part of 'register_controller.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// Records arrivals and departures.
+/// Each tap updates the child on the phone AND adds an outbox item,
+/// in one transaction, then tries to upload.
 
 @ProviderFor(RegisterController)
 final registerControllerProvider = RegisterControllerProvider._();
 
 /// Records arrivals and departures.
+/// Each tap updates the child on the phone AND adds an outbox item,
+/// in one transaction, then tries to upload.
 final class RegisterControllerProvider
     extends $NotifierProvider<RegisterController, void> {
   /// Records arrivals and departures.
+  /// Each tap updates the child on the phone AND adds an outbox item,
+  /// in one transaction, then tries to upload.
   RegisterControllerProvider._()
     : super(
         from: null,
@@ -45,9 +51,11 @@ final class RegisterControllerProvider
 }
 
 String _$registerControllerHash() =>
-    r'0233d0b5f1c5bd9016b584ec7c065e54302bf633';
+    r'4f393d8cd30d429e3eff415496f2bd47a1981203';
 
 /// Records arrivals and departures.
+/// Each tap updates the child on the phone AND adds an outbox item,
+/// in one transaction, then tries to upload.
 
 abstract class _$RegisterController extends $Notifier<void> {
   void build();

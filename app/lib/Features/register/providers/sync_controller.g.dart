@@ -47,7 +47,7 @@ final class SyncControllerProvider
   }
 }
 
-String _$syncControllerHash() => r'1d5f31a40e361208f98af11d9e6f57eacabb3e76';
+String _$syncControllerHash() => r'328d56a36e17ae3e4156689158b6df9aeb500e19';
 
 /// Downloads a centre into the local database.
 /// The state is true when the last attempt failed.
