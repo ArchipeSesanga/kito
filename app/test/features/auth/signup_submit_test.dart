@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -50,6 +52,23 @@ void main() {
 
     verify(() => auth.signUpWithEmail('parent@example.com', 'secret123'))
         .called(1);
+  });
+
+  testWidgets('shows a spinner while waiting', (tester) async {
+    final waiting = Completer<UserCredential?>();
+    when(() => auth.signUpWithEmail(any(), any()))
+        .thenAnswer((_) => waiting.future);
+
+    await submit(tester);
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    final button = tester.widget<ElevatedButton>(find.byType(ElevatedButton));
+    expect(button.enabled, isFalse);
+
+    waiting.complete(null);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 
   testWidgets('stops when the passwords do not match', (tester) async {

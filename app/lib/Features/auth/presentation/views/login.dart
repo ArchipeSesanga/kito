@@ -109,7 +109,8 @@ class _LoginState extends ConsumerState<Login> {
                         const SizedBox(height: 24),
                         KitoButton(
                           label: 'Login',
-                          onPressed: _isLoading ? null : _login,
+                          isLoading: _isLoading,
+                          onPressed: _login,
                         ),
                         const SocialButtons(),
                         const SizedBox(height: 8),

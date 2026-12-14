@@ -115,8 +115,9 @@ class _SignupState extends ConsumerState<Signup> {
                         ),
                         const SizedBox(height: 24),
                         KitoButton(
-                          label: _isLoading ? 'Signing up…' : 'Sign up',
-                          onPressed: _isLoading ? null : _signUp,
+                          label: 'Sign up',
+                          isLoading: _isLoading,
+                          onPressed: _signUp,
                         ),
                         const SocialButtons(),
                         const SizedBox(height: 8),
