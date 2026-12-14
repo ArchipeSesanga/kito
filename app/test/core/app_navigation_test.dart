@@ -92,6 +92,17 @@ void main() {
     expect(find.byType(ChildCard), findsOneWidget);
   });
 
+  testWidgets('the Android back button does nothing', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.byType(ChildCard));
+    await tester.pumpAndSettle();
+
+    await tester.binding.handlePopRoute(); // what Android's back button does
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PickUpCodeView), findsOneWidget);
+  });
+
   testWidgets('tapping Home again returns to the first Home screen', (
     tester,
   ) async {
