@@ -1,0 +1,7 @@
+swagger_parser:
+  schema_path: ../api/openapi/v1.json
+  output_directory: lib/api/generated
+  generation:
+    root_api_class_name: ApiClient
+    http_client: dio        # Generates a standalone Dio client (no build_runner required)
+    serializer: plain       # Uses standard fromJson/toJson without extra codegen
