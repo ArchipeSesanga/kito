@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kito/Features/pickup/domain/pickup_check_result.dart';
 import 'package:kito/Features/pickup/presentation/widgets/collector_card.dart';
 import 'package:kito/Features/pickup/presentation/widgets/detail_row.dart';
 import 'package:kito/Features/pickup/presentation/widgets/result_header.dart';
 import 'package:kito/Features/pickup/providers/release_controller.dart';
 import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/router/app_shell.dart';
 import 'package:kito/core/sa_time.dart';
 import 'package:kito/core/widgets/kito_button.dart';
 
@@ -25,6 +27,8 @@ class PickupResultScreen extends ConsumerStatefulWidget {
 class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
   bool _idChecked = false;
   bool _isSaving = false;
+
+  static final _scanTab = teacherPaths.indexOf('/scan');
 
   /// Saves the release, then goes back to the scanner.
   Future<void> _release(PickupDetails details) async {
@@ -58,6 +62,15 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
       show('The release was not saved. Try again.');
       setState(() => _isSaving = false);
     }
+  }
+
+  /// Closes this screen, which covers the whole app, then shows the tab.
+  void _openTab(int index) {
+    if (_isSaving) return; // let the release finish first
+    final router = GoRouter.of(context); // before this screen is gone
+    Navigator.of(context).pop();
+    // Scan is already underneath
+    if (index != _scanTab) router.go(teacherPaths[index]);
   }
 
   @override
@@ -127,26 +140,9 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
       bottomNavigationBar: NavigationBar(
         backgroundColor: AppColors.white,
         indicatorColor: AppColors.line,
-        selectedIndex: 1,
-        onDestinationSelected: (_) => _notBuiltYet(context, 'Not built yet'),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.how_to_reg_outlined),
-            label: 'Register',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.qr_code_scanner),
-            label: 'Scan',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.manage_accounts_outlined),
-            label: 'Manage',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            label: 'Account',
-          ),
-        ],
+        selectedIndex: _scanTab,
+        onDestinationSelected: _openTab,
+        destinations: teacherDestinations,
       ),
     );
   }
@@ -231,10 +227,4 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
     RefusedReason.cannotCheck =>
       'This phone cannot check codes. Phone the parent.',
   };
-
-  void _notBuiltYet(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
 }

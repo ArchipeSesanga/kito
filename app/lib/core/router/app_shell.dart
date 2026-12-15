@@ -57,6 +57,9 @@ const parentDestinations = [
   ),
 ];
 
+/// Where each teacher tab goes, in the same order as [teacherDestinations].
+const teacherPaths = ['/register', '/scan', '/manage', '/teacher/account'];
+
 const teacherDestinations = [
   NavigationDestination(
     icon: Icon(Icons.how_to_reg_outlined),

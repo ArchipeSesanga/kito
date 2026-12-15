@@ -25,6 +25,7 @@ import 'package:kito/Features/manage/presentation/views/manage.dart';
 import 'package:kito/Features/home/presentation/widgets/child_card.dart';
 import 'package:kito/Features/home/presentation/widgets/pickup_card.dart';
 import 'package:kito/Features/home/providers/my_children_provider.dart';
+import 'package:kito/Features/pickup/presentation/pickup_result_screen.dart';
 import 'package:kito/api/generated/me/models/my_membership.dart';
 import 'package:kito/api/generated/pickup_codes/models/my_pickup_code.dart';
 import 'package:kito/core/kito_app.dart';
@@ -101,6 +102,33 @@ void main() {
     }
     expect(selectedTab(tester), 0);
     expect(find.byType(Home), findsOneWidget);
+  });
+
+  testWidgets('the tabs work on the pickup result screen', (tester) async {
+    await pumpApp(tester, at: '/scan', memberships: const [teacherAt]);
+
+    for (final (label, index) in [
+      ('Register', 0),
+      ('Scan', 1),
+      ('Manage', 2),
+      ('Account', 3),
+    ]) {
+      await tester.tap(tab('Scan'));
+      await tester.pumpAndSettle();
+      // A typed code is always refused, which opens the result screen
+      await tester.tap(find.text('Enter code manually'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'KT-4F7Q9X');
+      await tester.tap(find.text('Check code'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PickupResultScreen), findsOneWidget);
+
+      await tester.tap(tab(label));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PickupResultScreen), findsNothing);
+      expect(selectedTab(tester), index, reason: label);
+    }
   });
 
   testWidgets('each parent tab opens its screen', (tester) async {
