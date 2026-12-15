@@ -23,7 +23,12 @@ public static class DevSeeder
         var teacherUid = config["DevSeed:TeacherUid"];
         if (parentUid is null || teacherUid is null) return;   // no Firebase test users set up: tables only
 
-        var centre = new Centre { Id = Guid.NewGuid(), Name = "Sunshine Crèche" };
+        // For now there is one centre, "Kito". Its id is fixed in appsettings.json (Kito:CentreId),
+        // so it is the same on every machine. The tables still allow more centres later.
+        if (!Guid.TryParse(config["Kito:CentreId"], out var centreId))
+            throw new InvalidOperationException("Kito:CentreId in appsettings.json is missing or not a valid id.");
+
+        var centre = new Centre { Id = centreId, Name = "Kito" };
         var cls = new ClassGroup { Id = Guid.NewGuid(), CentreId = centre.Id, Name = "Sunflowers" };
         var parent = new User { Id = Guid.NewGuid(), FirebaseUid = parentUid, Email = "parent@kito.test",
                                 DisplayName = "Test Parent", AppId = "testparent" };

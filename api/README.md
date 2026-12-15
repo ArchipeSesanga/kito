@@ -93,7 +93,7 @@ dotnet user-secrets set "DevSeed:TeacherUid" "<teacher's User UID>" --project Ki
 docker compose down -v && docker compose up -d
 ```
 
-Run the API again. You now have a crèche with a teacher, a parent, two children and one collector.
+Run the API again. You now have a crèche called **Kito** with a teacher, a parent, two children and one collector.
 
 **Get a token** (it lasts one hour). The Web API key is in the Firebase console under Project settings.
 
