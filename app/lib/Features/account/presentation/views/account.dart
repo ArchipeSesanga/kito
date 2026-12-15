@@ -45,7 +45,7 @@ class Account extends ConsumerWidget {
         .firstOrNull;
 
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.night,
       appBar: const KitoAppBar(),
       body: ListView(
         padding: const EdgeInsets.all(24),

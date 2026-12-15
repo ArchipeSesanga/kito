@@ -13,6 +13,7 @@ import 'package:kito/core/db/app_database.dart';
 import 'package:kito/core/sa_time.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
 
+//TODO: later it must become Attendance 
 /// The teacher's home: who is here today.
 class Register extends ConsumerStatefulWidget {
   const new({super.key});

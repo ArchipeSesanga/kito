@@ -17,8 +17,9 @@ class LogOutButton extends ConsumerWidget {
           ? null // null disables the button
           : () => _logOut(context, ref),
       style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.night, // text and icon
-        side: const BorderSide(color: AppColors.night), // border
+        foregroundColor: AppColors.white, // text and icon
+        side: const BorderSide(color: AppColors.danger), // border
+        backgroundColor: AppColors.sparkOrange,
         minimumSize: const Size.fromHeight(52), // full width
       ),
       icon: const Icon(Icons.logout),
