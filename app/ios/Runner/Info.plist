@@ -27,7 +27,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Kito uses the camera to scan pickup codes.</string>
+	<string>Kito uses the camera to scan pickup codes and to take your profile picture.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Kito uses your photos so you can choose a profile picture.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

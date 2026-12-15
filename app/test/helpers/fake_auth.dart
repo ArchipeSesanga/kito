@@ -4,7 +4,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:kito/Features/auth/data/auth_services.dart';
 import 'package:mocktail/mocktail.dart';
 
-class _FakeUser extends Mock implements User {}
+class _FakeUser extends Mock implements User {
+  @override
+  String get uid => 'uid-1';
+}
 
 /// Tests have no Firebase, so this stands in for AuthServices.
 class FakeAuthServices extends Mock implements AuthServices {

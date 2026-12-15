@@ -1988,6 +1988,214 @@ class PickupAlertsCompanion extends UpdateCompanion<PickupAlert> {
   }
 }
 
+class $ProfilePicturesTable extends ProfilePictures
+    with TableInfo<$ProfilePicturesTable, CachedPicture> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProfilePicturesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _uidMeta = const VerificationMeta('uid');
+  @override
+  late final GeneratedColumn<String> uid = GeneratedColumn<String>(
+    'uid',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bytesMeta = const VerificationMeta('bytes');
+  @override
+  late final GeneratedColumn<Uint8List> bytes = GeneratedColumn<Uint8List>(
+    'bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [uid, bytes];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'profile_pictures';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedPicture> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('uid')) {
+      context.handle(
+        _uidMeta,
+        uid.isAcceptableOrUnknown(data['uid']!, _uidMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_uidMeta);
+    }
+    if (data.containsKey('bytes')) {
+      context.handle(
+        _bytesMeta,
+        bytes.isAcceptableOrUnknown(data['bytes']!, _bytesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bytesMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {uid};
+  @override
+  CachedPicture map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedPicture(
+      uid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}uid'],
+      )!,
+      bytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}bytes'],
+      )!,
+    );
+  }
+
+  @override
+  $ProfilePicturesTable createAlias(String alias) {
+    return $ProfilePicturesTable(attachedDatabase, alias);
+  }
+}
+
+class CachedPicture extends DataClass implements Insertable<CachedPicture> {
+  final String uid;
+  final Uint8List bytes;
+  const CachedPicture({required this.uid, required this.bytes});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['uid'] = Variable<String>(uid);
+    map['bytes'] = Variable<Uint8List>(bytes);
+    return map;
+  }
+
+  ProfilePicturesCompanion toCompanion(bool nullToAbsent) {
+    return ProfilePicturesCompanion(uid: Value(uid), bytes: Value(bytes));
+  }
+
+  factory CachedPicture.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedPicture(
+      uid: serializer.fromJson<String>(json['uid']),
+      bytes: serializer.fromJson<Uint8List>(json['bytes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'uid': serializer.toJson<String>(uid),
+      'bytes': serializer.toJson<Uint8List>(bytes),
+    };
+  }
+
+  CachedPicture copyWith({String? uid, Uint8List? bytes}) =>
+      CachedPicture(uid: uid ?? this.uid, bytes: bytes ?? this.bytes);
+  CachedPicture copyWithCompanion(ProfilePicturesCompanion data) {
+    return CachedPicture(
+      uid: data.uid.present ? data.uid.value : this.uid,
+      bytes: data.bytes.present ? data.bytes.value : this.bytes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedPicture(')
+          ..write('uid: $uid, ')
+          ..write('bytes: $bytes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(uid, $driftBlobEquality.hash(bytes));
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedPicture &&
+          other.uid == this.uid &&
+          $driftBlobEquality.equals(other.bytes, this.bytes));
+}
+
+class ProfilePicturesCompanion extends UpdateCompanion<CachedPicture> {
+  final Value<String> uid;
+  final Value<Uint8List> bytes;
+  final Value<int> rowid;
+  const ProfilePicturesCompanion({
+    this.uid = const Value.absent(),
+    this.bytes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProfilePicturesCompanion.insert({
+    required String uid,
+    required Uint8List bytes,
+    this.rowid = const Value.absent(),
+  }) : uid = Value(uid),
+       bytes = Value(bytes);
+  static Insertable<CachedPicture> custom({
+    Expression<String>? uid,
+    Expression<Uint8List>? bytes,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (uid != null) 'uid': uid,
+      if (bytes != null) 'bytes': bytes,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProfilePicturesCompanion copyWith({
+    Value<String>? uid,
+    Value<Uint8List>? bytes,
+    Value<int>? rowid,
+  }) {
+    return ProfilePicturesCompanion(
+      uid: uid ?? this.uid,
+      bytes: bytes ?? this.bytes,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (uid.present) {
+      map['uid'] = Variable<String>(uid.value);
+    }
+    if (bytes.present) {
+      map['bytes'] = Variable<Uint8List>(bytes.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProfilePicturesCompanion(')
+          ..write('uid: $uid, ')
+          ..write('bytes: $bytes, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1997,6 +2205,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CancelledCodesTable cancelledCodes = $CancelledCodesTable(this);
   late final $SyncInfoTable syncInfo = $SyncInfoTable(this);
   late final $PickupAlertsTable pickupAlerts = $PickupAlertsTable(this);
+  late final $ProfilePicturesTable profilePictures = $ProfilePicturesTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2008,6 +2219,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     cancelledCodes,
     syncInfo,
     pickupAlerts,
+    profilePictures,
   ];
 }
 
@@ -3168,6 +3380,155 @@ typedef $$PickupAlertsTableProcessedTableManager =
       PickupAlert,
       PrefetchHooks Function()
     >;
+typedef $$ProfilePicturesTableCreateCompanionBuilder =
+    ProfilePicturesCompanion Function({
+      required String uid,
+      required Uint8List bytes,
+      Value<int> rowid,
+    });
+typedef $$ProfilePicturesTableUpdateCompanionBuilder =
+    ProfilePicturesCompanion Function({
+      Value<String> uid,
+      Value<Uint8List> bytes,
+      Value<int> rowid,
+    });
+
+class $$ProfilePicturesTableFilterComposer
+    extends Composer<_$AppDatabase, $ProfilePicturesTable> {
+  $$ProfilePicturesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get uid => $composableBuilder(
+    column: $table.uid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ProfilePicturesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProfilePicturesTable> {
+  $$ProfilePicturesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get uid => $composableBuilder(
+    column: $table.uid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ProfilePicturesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProfilePicturesTable> {
+  $$ProfilePicturesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get uid =>
+      $composableBuilder(column: $table.uid, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get bytes =>
+      $composableBuilder(column: $table.bytes, builder: (column) => column);
+}
+
+class $$ProfilePicturesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ProfilePicturesTable,
+          CachedPicture,
+          $$ProfilePicturesTableFilterComposer,
+          $$ProfilePicturesTableOrderingComposer,
+          $$ProfilePicturesTableAnnotationComposer,
+          $$ProfilePicturesTableCreateCompanionBuilder,
+          $$ProfilePicturesTableUpdateCompanionBuilder,
+          (
+            CachedPicture,
+            BaseReferences<_$AppDatabase, $ProfilePicturesTable, CachedPicture>,
+          ),
+          CachedPicture,
+          PrefetchHooks Function()
+        > {
+  $$ProfilePicturesTableTableManager(
+    _$AppDatabase db,
+    $ProfilePicturesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProfilePicturesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProfilePicturesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProfilePicturesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> uid = const Value.absent(),
+            Value<Uint8List> bytes = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => ProfilePicturesCompanion(uid: uid, bytes: bytes, rowid: rowid),
+          createCompanionCallback:
+              ({
+                required String uid,
+                required Uint8List bytes,
+                Value<int> rowid = const Value.absent(),
+              }) => ProfilePicturesCompanion.insert(
+                uid: uid,
+                bytes: bytes,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ProfilePicturesTable, CachedPicture>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ProfilePicturesTable,
+                    CachedPicture
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ProfilePicturesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ProfilePicturesTable,
+      CachedPicture,
+      $$ProfilePicturesTableFilterComposer,
+      $$ProfilePicturesTableOrderingComposer,
+      $$ProfilePicturesTableAnnotationComposer,
+      $$ProfilePicturesTableCreateCompanionBuilder,
+      $$ProfilePicturesTableUpdateCompanionBuilder,
+      (
+        CachedPicture,
+        BaseReferences<_$AppDatabase, $ProfilePicturesTable, CachedPicture>,
+      ),
+      CachedPicture,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3184,4 +3545,6 @@ class $AppDatabaseManager {
       $$SyncInfoTableTableManager(_db, _db.syncInfo);
   $$PickupAlertsTableTableManager get pickupAlerts =>
       $$PickupAlertsTableTableManager(_db, _db.pickupAlerts);
+  $$ProfilePicturesTableTableManager get profilePictures =>
+      $$ProfilePicturesTableTableManager(_db, _db.profilePictures);
 }

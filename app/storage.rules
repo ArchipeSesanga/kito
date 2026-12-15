@@ -1,0 +1,15 @@
+rules_version = '2';
+
+// Who may use the files in Firebase Storage. Everything not listed is refused.
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Your own profile picture: one small JPEG, named after your user id
+    match /profile_pictures/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+                            && request.auth.uid == uid
+                            && request.resource.size < 1024 * 1024
+                            && request.resource.contentType == 'image/jpeg';
+    }
+  }
+}

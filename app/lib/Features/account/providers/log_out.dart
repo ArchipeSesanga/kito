@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/Features/account/providers/active_view_controller.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
+import 'package:kito/Features/profile_picture/providers/my_picture_provider.dart';
 import 'package:kito/Features/register/providers/outbox_uploader.dart';
 import 'package:kito/Features/register/providers/pickup_alerts_provider.dart';
 import 'package:kito/Features/register/providers/register_providers.dart';
@@ -62,6 +63,7 @@ class LogOutController extends Notifier<bool> {
   /// something in it.
   Future<int> _uploadWaiting() async {
     try {
+      await _uploadPicture();
       if (await _childrenWaiting() == 0) return 0;
       // Not forever: on a slow connection, warn instead
       await ref
@@ -76,10 +78,26 @@ class LogOutController extends Notifier<bool> {
     }
   }
 
+  /// One last try. A picture that can't be sent is not worth a warning: the
+  /// user still has the photo.
+  Future<void> _uploadPicture() async {
+    final db = ref.read(appDatabaseProvider);
+    final waiting = await (db.select(
+      db.outboxItems,
+    )..where((i) => i.kind.equals(pictureOutboxKind))).get();
+    if (waiting.isEmpty) return;
+    await ref
+        .read(myPictureProvider.notifier)
+        .uploadWaiting()
+        .timeout(uploadBeforeLogOut, onTimeout: () {});
+  }
+
   // Children, not items: one pickup puts two items in the outbox
   Future<int> _childrenWaiting() async {
     final db = ref.read(appDatabaseProvider);
-    final items = await db.select(db.outboxItems).get();
+    final items = await (db.select(
+      db.outboxItems,
+    )..where((i) => i.kind.isNotValue(pictureOutboxKind))).get();
     return {for (final item in items) item.childId}.length;
   }
 }

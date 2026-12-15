@@ -11,6 +11,8 @@ import 'package:kito/Features/account/presentation/widgets/log_out_button.dart';
 import 'package:kito/Features/account/providers/active_view_controller.dart';
 import 'package:kito/Features/account/providers/log_out.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
+import 'package:kito/Features/profile_picture/data/picture_storage.dart';
+import 'package:kito/Features/profile_picture/providers/my_picture_provider.dart';
 import 'package:kito/Features/register/providers/pickup_alerts_provider.dart';
 import 'package:kito/Features/register/providers/register_controller.dart';
 import 'package:kito/Features/register/providers/register_providers.dart';
@@ -21,6 +23,7 @@ import 'package:kito/core/db/db_providers.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/fake_auth.dart';
+import '../../helpers/fake_picture_storage.dart';
 import '../../helpers/fake_view.dart';
 
 class MockDbKeyStore extends Mock implements DbKeyStore {}
@@ -149,6 +152,31 @@ void main() {
       expect(await controller().logOut(), 0);
 
       expect(server.uploads, 1);
+      verify(auth.signOut).called(1);
+    });
+
+    test('a picture is sent first, but never blocks logging out', () async {
+      final storage = FakePictureStorage()..online = false;
+      final container = ProviderContainer.test(
+        overrides: [
+          authServiceProvider.overrideWithValue(auth),
+          dbKeyStoreProvider.overrideWithValue(keys),
+          activeViewStoreProvider.overrideWithValue(
+            FakeViewStore('parent|c1'),
+          ),
+          appDatabaseProvider.overrideWith((ref) => db),
+          pictureStorageProvider.overrideWithValue(storage),
+        ],
+      );
+      await container
+          .read(myPictureProvider.notifier)
+          .change(Uint8List.fromList([1]));
+      await container.read(myPictureProvider.notifier).uploadWaiting();
+      final tries = storage.tries;
+
+      expect(await container.read(logOutProvider.notifier).logOut(), 0);
+
+      expect(storage.tries, greaterThan(tries));
       verify(auth.signOut).called(1);
     });
 
