@@ -37,8 +37,26 @@ jobs:
       # - name: Generate code
       #   run: dart run build_runner build --delete-conflicting-outputs
 
+      # The real file is not in git. main.dart only needs it to exist: the tests
+      # never connect to Firebase, so these values are made up.
+      - name: Make a placeholder firebase_options.dart
+        run: |
+          cat > lib/firebase_options.dart <<'EOF'
+          import 'package:firebase_core/firebase_core.dart';
+
+          class DefaultFirebaseOptions {
+            static const currentPlatform = FirebaseOptions(
+              apiKey: 'placeholder',
+              appId: 'placeholder',
+              messagingSenderId: 'placeholder',
+              projectId: 'placeholder',
+            );
+          }
+          EOF
+
+      # "info" notes don't fail the check: the generated API client has many
       - name: Check code (analyze)
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
 
       - name: Run tests
         run: flutter test
