@@ -86,10 +86,10 @@ void main() {
   });
 
   test('outside its time window', () async {
-    expect(
-      await check(at: DateTime.utc(2026, 12, 14, 12, 59)),
-      refused(RefusedReason.notYetValid),
-    );
+    final early = await check(at: DateTime.utc(2026, 12, 14, 12, 59));
+    expect(early, refused(RefusedReason.notYetValid));
+    // So the teacher can be told when to try again
+    expect((early as Refused).validFrom, DateTime.utc(2026, 12, 14, 13));
     expect(
       await check(at: DateTime.utc(2026, 12, 14, 16)),
       refused(RefusedReason.expired),

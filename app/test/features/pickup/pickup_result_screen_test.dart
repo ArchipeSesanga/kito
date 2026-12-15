@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kito/Features/pickup/domain/pickup_check_result.dart';
 import 'package:kito/Features/pickup/presentation/pickup_result_screen.dart';
 import 'package:kito/Features/pickup/providers/release_controller.dart';
+import 'package:kito/core/sa_time.dart';
 
 import '../../helpers/screen.dart';
 
@@ -27,7 +28,10 @@ void main() {
   setUp(() => releases = FakeReleases());
 
   Widget app(Widget home) => ProviderScope(
-    overrides: [releaseControllerProvider.overrideWithValue(releases)],
+    overrides: [
+      releaseControllerProvider.overrideWithValue(releases),
+      clockProvider.overrideWithValue(() => DateTime.utc(2026, 12, 14, 10)),
+    ],
     child: MaterialApp(home: home),
   );
 
@@ -136,6 +140,23 @@ void main() {
     expect(find.text('Confirm release'), findsNothing);
     expect(find.text('Scan again'), findsOneWidget);
   });
+
+  for (final (day, shown) in [
+    (14, 'This code is only valid from 14:00.'), // today
+    (15, 'This code is only valid from Tue 15 Dec at 14:00.'),
+  ]) {
+    testWidgets('a code that is too early says: $shown', (tester) async {
+      await openResult(
+        tester,
+        Refused(
+          RefusedReason.notYetValid,
+          validFrom: DateTime.utc(2026, 12, day, 12),
+        ),
+      );
+
+      expect(find.text(shown), findsOneWidget);
+    });
+  }
 
   testWidgets('each reason has its own explanation', (tester) async {
     final messages = <String>{};

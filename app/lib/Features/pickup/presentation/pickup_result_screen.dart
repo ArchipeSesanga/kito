@@ -95,7 +95,7 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
                     children: [
                       ...switch (result) {
                         Valid(:final details) => _validContent(details),
-                        Refused(:final reason) => _refusedContent(reason),
+                        Refused() => _refusedContent(result),
                       },
                       const Spacer(),
                       const SizedBox(height: 24),
@@ -188,7 +188,7 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
     const DetailRow(label: 'Checked', value: 'On this phone, offline'),
   ];
 
-  List<Widget> _refusedContent(RefusedReason reason) => [
+  List<Widget> _refusedContent(Refused refused) => [
     ResultHeader(
       badge: Container(
         width: 72,
@@ -205,18 +205,29 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
         ),
       ),
       title: 'Do not release',
-      message: _explain(reason),
+      message: _explain(refused),
       messageStyle: const TextStyle(fontSize: 15, color: AppColors.night),
     ),
   ];
 
-  String _explain(RefusedReason reason) => switch (reason) {
+  /// "14:00", or "Wed 16 Dec at 14:00" when it is not today.
+  String _startTime(DateTime from) {
+    final now = ref.read(clockProvider)();
+    return sameSaDay(from, now)
+        ? saClock(from)
+        : '${saDate(from)} at ${saClock(from)}';
+  }
+
+  String _explain(Refused refused) => switch (refused.reason) {
     RefusedReason.notSynced =>
       'This phone has not synced recently enough. Sync on the Register tab, '
           'or phone the parent.',
     RefusedReason.invalidCode => 'This is not a genuine Kito pickup code.',
     RefusedReason.expired => 'This code has expired.',
-    RefusedReason.notYetValid => 'This code is not valid yet.',
+    RefusedReason.notYetValid => switch (refused.validFrom) {
+      final from? => 'This code is only valid from ${_startTime(from)}.',
+      null => 'This code is not valid yet.',
+    },
     RefusedReason.wrongCentre => 'This code is for a different centre.',
     RefusedReason.cancelled => 'The parent cancelled this code.',
     RefusedReason.alreadyUsed =>
