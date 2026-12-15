@@ -120,13 +120,13 @@ class _RegisterState extends ConsumerState<Register> {
                     ),
                   ),
                 ),
-                const Tooltip(
-                  message: 'Coming soon',
-                  child: OutlinedButton(
-                    onPressed: null, // not built yet
-                    child: Text('Scan enrolment form'),
-                  ),
-                ),
+                // const Tooltip(
+                //   message: 'Coming soon',
+                //   child: OutlinedButton(
+                //     onPressed: null, // not built yet
+                //     child: Text('Scan enrolment form'),
+                //   ),
+                // ),
               ],
             ),
             const SizedBox(height: 8),
@@ -145,6 +145,8 @@ class _RegisterState extends ConsumerState<Register> {
             ),
             const SizedBox(height: 16),
             PickupAlertsBanner(children: children),
+
+            //Filter chips
             StatusFilters(
               children: children,
               selected: _filters,
@@ -153,6 +155,8 @@ class _RegisterState extends ConsumerState<Register> {
               ),
             ),
             const SizedBox(height: 16),
+
+            //Body
             if (children.isEmpty)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 32),
