@@ -982,7 +982,7 @@
           "Me"
         ],
         "summary": "Create my account (first login)",
-        "description": "Safe to call again: if you already have an account you get your profile back.\nYour name and App ID don't change, but \"email verified\" is refreshed from the token.\nCall this again (with a fresh token) after you verify your email.\n\nYour email is read from the Firebase token, not from the body.\nThe App ID is saved in small letters and must be 3 to 30 letters or numbers.",
+        "description": "Safe to call again: if you already have an account you get your profile back.\nYour name and App ID don't change, but \"email verified\" is refreshed from the token.\nCall this again (with a fresh token) after you verify your email.\n\nA new account belongs to no centre. A crèche links you later, using your App ID.\n\nYour email is read from the Firebase token, not from the body.\nThe App ID is saved in small letters and must be 3 to 30 letters or numbers.",
         "requestBody": {
           "description": "The name and App ID you want.",
           "content": {

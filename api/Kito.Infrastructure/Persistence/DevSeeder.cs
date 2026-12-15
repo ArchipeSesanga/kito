@@ -55,6 +55,19 @@ public static class DevSeeder
             new Guardian { ChildId = child2.Id, UserId = parent.Id },
             new Membership { Id = Guid.NewGuid(), UserId = parent.Id, CentreId = centre.Id, Role = Role.Parent },
             new Membership { Id = Guid.NewGuid(), UserId = teacher.Id, CentreId = centre.Id, Role = Role.Practitioner });
+
+        // Optional: the developer's own admin account. It is both Admin and Practitioner,
+        // so it can manage the centre and also use the teacher screens.
+        var adminUid = config["DevSeed:AdminUid"];
+        if (adminUid is not null)
+        {
+            var admin = new User { Id = Guid.NewGuid(), FirebaseUid = adminUid, Email = "admin@kito.test",
+                                   DisplayName = "Test Admin", AppId = "testadmin" };
+            db.AddRange(admin,
+                new Membership { Id = Guid.NewGuid(), UserId = admin.Id, CentreId = centre.Id, Role = Role.Admin },
+                new Membership { Id = Guid.NewGuid(), UserId = admin.Id, CentreId = centre.Id, Role = Role.Practitioner });
+        }
+
         await db.SaveChangesAsync();
     }
 }

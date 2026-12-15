@@ -39,6 +39,19 @@ public class MeEndpointTests(KitoApiFactory factory) : IClassFixture<KitoApiFact
     }
 
     [Fact]
+    public async Task Signing_up_makes_a_user_with_no_centre()
+    {
+        var uid = New("uid");
+        var client = As(uid, $"{uid}@example.com");
+
+        (await Register(client, New("app"))).EnsureSuccessStatusCode();
+        var me = await client.GetFromJsonAsync<MeResponse>("/api/v1/me");
+
+        Assert.Empty(me!.Memberships);
+        Assert.Empty(me.Children);
+    }
+
+    [Fact]
     public async Task Every_call_refreshes_email_verified_from_the_token()
     {
         var uid = New("uid");

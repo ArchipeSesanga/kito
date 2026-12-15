@@ -80,7 +80,7 @@ Everything except health needs a **Firebase ID token**. The API only checks toke
 The Firebase project is set in [appsettings.Development.json](Kito.Api/appsettings.Development.json).
 
 **Get test users.** In the Firebase console, turn on Email/Password sign-in and add two users
-(a parent and a teacher). Ask a teammate for access to the project if you don't have it.
+(a parent and a teacher), and a third for yourself as admin if you like. Ask a teammate for access to the project if you don't have it.
 
 **Get sample data.** Give the API their Firebase **User UIDs**, then reset the database so it fills again:
 
@@ -88,6 +88,8 @@ The Firebase project is set in [appsettings.Development.json](Kito.Api/appsettin
 # in api/
 dotnet user-secrets set "DevSeed:ParentUid"  "<parent's User UID>"  --project Kito.Api
 dotnet user-secrets set "DevSeed:TeacherUid" "<teacher's User UID>" --project Kito.Api
+# Optional: an admin who is also a teacher at Kito
+dotnet user-secrets set "DevSeed:AdminUid"   "<admin's User UID>"   --project Kito.Api
 
 # in the repository root. WARNING: this deletes your local database
 docker compose down -v && docker compose up -d
@@ -113,7 +115,7 @@ All paths start with `/api/v1`. Scalar has the full details.
 | Method and path | Who | What it does |
 |---|---|---|
 | `GET /health` | anyone | Is the API running? |
-| `POST /me` | logged in | Create my account (first login) |
+| `POST /me` | logged in | Create my account (first login). You belong to no centre until a crèche adds you |
 | `GET /me` | logged in | My profile |
 | `GET /collectors` | parent | List my collectors |
 | `POST /collectors/lookup` | parent | Find a Kito user by exact email or App ID (10 a minute) |
