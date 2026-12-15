@@ -170,7 +170,24 @@ class _RegisterState extends ConsumerState<Register> {
                 ),
               )
             else
-              for (final child in shown)
+              for (final (index, child) in shown.indexed) ...[
+                // A heading above each class, when there is more than one
+                if (classNames.length > 1 &&
+                    (index == 0 ||
+                        shown[index - 1].className != child.className))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8, bottom: 4),
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        child.className,
+                        style: const TextStyle(
+                          color: AppColors.gatePurple,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
                 RegisterRow(
                   key: ValueKey(child.id),
                   child: child,
@@ -181,6 +198,7 @@ class _RegisterState extends ConsumerState<Register> {
                       .read(registerControllerProvider.notifier)
                       .checkOut(child.id),
                 ),
+              ],
           ],
         ),
       ),

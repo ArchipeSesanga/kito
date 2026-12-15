@@ -125,6 +125,22 @@ public class SyncEndpointTests(KitoApiFactory factory) : IClassFixture<KitoApiFa
     }
 
     [Fact]
+    public async Task Children_in_every_class_are_listed()
+    {
+        var s = await Seed();
+        var butterflies = new ClassGroup { Id = Guid.NewGuid(), CentreId = s.Centre.Id, Name = "Butterflies" };
+        var other = ChildAt(s, "Other");
+        other.ClassGroupId = butterflies.Id;
+        await Save(butterflies, other);
+
+        var sync = await As(s.Teacher.FirebaseUid).GetFromJsonAsync<CentreSyncResponse>(Url(s.Centre.Id), Json);
+
+        Assert.Equal(
+            [(s.Child.Id, "Sunflowers"), (other.Id, "Butterflies")],
+            sync!.Children.Select(c => (c.Id, c.ClassName)).OrderBy(c => c.ClassName == "Butterflies"));
+    }
+
+    [Fact]
     public async Task A_parent_a_stranger_and_another_centres_teacher_all_get_404()
     {
         var mine = await Seed();

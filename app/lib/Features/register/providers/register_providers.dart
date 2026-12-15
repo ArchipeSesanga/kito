@@ -14,7 +14,8 @@ abstract final class DayStatus {
   static const goneHome = 'GoneHome';
 }
 
-/// The centre's children from the local database, sorted by name.
+/// All the centre's children from the local database, every class,
+/// sorted by class and then by name.
 /// Updates by itself whenever the database changes.
 final todayChildrenProvider = StreamProvider.autoDispose
     .family<List<CachedChild>, String>((ref, centreId) {
@@ -23,6 +24,7 @@ final todayChildrenProvider = StreamProvider.autoDispose
       final query = db.select(db.children)
         ..where((c) => c.centreId.equals(centreId))
         ..orderBy([
+          (c) => OrderingTerm(expression: c.className),
           (c) => OrderingTerm(expression: c.firstName),
           (c) => OrderingTerm(expression: c.lastName),
         ]);

@@ -110,6 +110,33 @@ void main() {
     expect(find.text('Cara Test'), findsOneWidget);
   });
 
+  testWidgets('with more than one class, each class gets a heading', (
+    tester,
+  ) async {
+    CachedChild inClass(String id, String name, String className) =>
+        child(id, name, DayStatus.notHere).copyWith(className: className);
+    await pumpRegister(
+      tester,
+      children: [
+        inClass('k1', 'Bongi', 'Butterflies'),
+        inClass('k2', 'Amo', 'Sunflowers'),
+      ],
+    );
+
+    expect(find.text('Butterflies'), findsOneWidget);
+    expect(find.text('Sunflowers'), findsOneWidget);
+    expect(find.textContaining('All classes'), findsOneWidget);
+    // Butterflies first, with its child under it
+    expect(
+      tester.getTopLeft(find.text('Butterflies')).dy,
+      lessThan(tester.getTopLeft(find.textContaining('Bongi')).dy),
+    );
+    expect(
+      tester.getTopLeft(find.textContaining('Bongi')).dy,
+      lessThan(tester.getTopLeft(find.text('Sunflowers')).dy),
+    );
+  });
+
   testWidgets('syncs when opened', (tester) async {
     await pumpRegister(tester);
 
