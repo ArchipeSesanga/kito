@@ -8,6 +8,7 @@ import 'package:kito/Features/account/presentation/widgets/verify_email_card.dar
 import 'package:kito/Features/account/providers/active_view_controller.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
+import 'package:kito/Features/manage/providers/manage_providers.dart';
 import 'package:kito/core/app_colors.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
 
@@ -62,10 +63,12 @@ class Account extends ConsumerWidget {
               ],
             )
           else if (state.hasError)
-            const Text(
-              'Could not load your profile',
+            Text(
+              isNoSignal(state.error!)
+                  ? "Can't connect to the server"
+                  : 'Could not load your profile',
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.danger),
+              style: const TextStyle(color: AppColors.danger),
             )
           else
             const Center(child: CircularProgressIndicator()),
