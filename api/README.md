@@ -11,6 +11,7 @@ Built with ASP.NET Core (.NET 10), PostgreSQL and Firebase Auth.
 | **Centre** | A crèche. |
 | **Parent** | Has one or more children at a centre. |
 | **Practitioner** | A teacher at a centre. |
+| **Admin** | Runs a centre: also makes and removes teachers. |
 | **Collector** | Someone a parent trusts to fetch their child. |
 | **Pickup code** | A parent's permission to collect one child, on one day, between two times. Works once. |
 | **Release** | The record that the child was handed over. |
@@ -131,6 +132,14 @@ All paths start with `/api/v1`. Scalar has the full details.
 | `GET /centres/{centreId}/cancelled-pickup-codes` | teacher | Cancelled codes only |
 | `POST /attendance-events` | teacher | Upload check-ins and check-outs |
 | `POST /releases` | teacher | Upload who was collected |
+| `GET /centres/{centreId}/users?search=&filter=&page=` | teacher or admin | Everyone with an account, 50 a page. Names and App IDs only |
+| `POST /centres/{centreId}/children` | teacher or admin | Add a child and their parent (safe to repeat) |
+| `POST /centres/{centreId}/children/{childId}/parents` | teacher or admin | Link another parent |
+| `DELETE /centres/{centreId}/parents/{userId}` | teacher or admin | Remove a parent from the centre. The children stay |
+| `GET /centres/{centreId}/families` | teacher or admin | Parents with their children |
+| `GET /centres/{centreId}/classes` | teacher or admin | The centre's classes |
+| `POST /centres/{centreId}/staff` | admin | Make someone a teacher |
+| `DELETE /centres/{centreId}/staff/{userId}` | admin | Remove a teacher (not yourself) |
 
 ## Not built yet
 

@@ -10,6 +10,7 @@ public static class DependencyInjection
         .AddScoped<AttendanceService>()
         .AddScoped<ChildService>()
         .AddScoped<CollectorService>()
+        .AddScoped<ManageService>()
         .AddScoped<MeService>()
         .AddScoped<PickupCodeService>()
         .AddScoped<ReleaseService>()

@@ -40,6 +40,13 @@ public class PickupCodeRepository(KitoDbContext db) : IPickupCodeRepository
             .OrderBy(p => p.ValidFrom)
             .ToListAsync(ct);
 
+    public Task<int> CancelUsableMadeByAsync(Guid userId, Guid centreId, DateTimeOffset now, CancellationToken ct) =>
+        db.PickupCodes
+            .Where(p => p.CreatedByUserId == userId && p.CentreId == centreId
+                        && p.CancelledAt == null && p.ValidUntil > now
+                        && !db.Releases.Any(r => r.PickupCodeId == p.Id))
+            .ExecuteUpdateAsync(set => set.SetProperty(p => p.CancelledAt, now), ct);
+
     public Task<List<Guid>> ListCancelledIdsAsync(Guid centreId, DateTimeOffset now, CancellationToken ct) =>
         db.PickupCodes
             .Where(p => p.CentreId == centreId && p.CancelledAt != null && p.ValidUntil > now)
