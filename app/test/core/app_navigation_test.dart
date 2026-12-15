@@ -27,6 +27,7 @@ import 'package:kito/Features/home/presentation/widgets/not_linked.dart';
 import 'package:kito/Features/home/presentation/widgets/pickup_card.dart';
 import 'package:kito/Features/home/providers/my_children_provider.dart';
 import 'package:kito/Features/pickup/presentation/pickup_result_screen.dart';
+import 'package:kito/api/generated/manage/models/centre_user.dart';
 import 'package:kito/api/generated/me/models/my_membership.dart';
 import 'package:kito/api/generated/pickup_codes/models/my_pickup_code.dart';
 import 'package:kito/core/kito_app.dart';
@@ -51,6 +52,7 @@ void main() {
     bool signedIn = true,
     List<MyMembership> memberships = const [parentAt],
     List<MyPickupCode> codes = const [],
+    List<CentreUser> users = const [],
   }) async {
     usePhone(tester);
     useFakeCamera(tester);
@@ -72,7 +74,7 @@ void main() {
           pickupAlertsProvider.overrideWith((ref) => Stream.value([])),
           syncInfoProvider.overrideWith((ref) => Stream.value(null)),
           syncControllerProvider.overrideWith(FakeSync.new),
-          manageRepositoryProvider.overrideWithValue(FakeManageRepository([])),
+          manageRepositoryProvider.overrideWithValue(FakeManageRepository(users)),
         ],
         child: const KitoApp(baseUrl: 'http://test'),
       ),
@@ -167,6 +169,32 @@ void main() {
     await tester.tap(tab('Manage'));
     await tester.pumpAndSettle();
     expect(find.byType(Manage), findsOneWidget);
+  });
+
+  // Here and not in manage_test: the bottom bar's screen is what shrinks
+  testWidgets('the user sheet fits when the keyboard opens for a message', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      at: '/manage',
+      memberships: [teacherAt],
+      users: [
+        user('u1', 'Thandi Nkosi', ['Parent']),
+      ],
+    );
+    tester.view.physicalSize = const Size(360, 760);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Thandi Nkosi'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Send a message'));
+    await tester.pumpAndSettle();
+
+    tester.view.viewInsets = const FakeViewPadding(bottom: 410);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Send'), findsOneWidget);
   });
 
   testWidgets('switching view goes to the first tab of the other screens', (

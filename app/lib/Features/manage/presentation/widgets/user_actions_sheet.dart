@@ -109,86 +109,89 @@ class UserActionsSheet extends ConsumerWidget {
     final isPractitioner = user.rolesHere.contains('Practitioner');
 
     return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            leading: InitialsAvatar(name: user.displayName),
-            title: Text(
-              user.displayName,
-              style: const TextStyle(fontWeight: FontWeight.bold),
+      // Scrolls when there is little room, like when the keyboard is open
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: InitialsAvatar(name: user.displayName),
+              title: Text(
+                user.displayName,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: Text('@${user.appId}'),
             ),
-            subtitle: Text('@${user.appId}'),
-          ),
-          const Divider(height: 1),
-          if (!online)
-            const ListTile(
-              leading: Icon(Icons.wifi_off, color: AppColors.danger),
-              title: Text('This needs signal'),
+            const Divider(height: 1),
+            if (!online)
+              const ListTile(
+                leading: Icon(Icons.wifi_off, color: AppColors.danger),
+                title: Text('This needs signal'),
+              ),
+            ListTile(
+              enabled: online,
+              leading: const Icon(Icons.child_care),
+              title: const Text('Add child for this user'),
+              onTap: () {
+                Navigator.pop(context);
+                context.push(
+                  '/manage/add',
+                  extra: (
+                    id: user.id,
+                    displayName: user.displayName,
+                    appId: user.appId,
+                  ),
+                );
+              },
             ),
-          ListTile(
-            enabled: online,
-            leading: const Icon(Icons.child_care),
-            title: const Text('Add child for this user'),
-            onTap: () {
-              Navigator.pop(context);
-              context.push(
-                '/manage/add',
-                extra: (
-                  id: user.id,
-                  displayName: user.displayName,
-                  appId: user.appId,
+            // Teachers have no Messages tab, unless they are also a parent
+            if (!isPractitioner || user.isParentHere)
+              ListTile(
+                enabled: online,
+                leading: const Icon(Icons.chat_bubble_outline),
+                title: const Text('Send a message'),
+                onTap: () => _sendMessage(context),
+              ),
+            if (user.isParentHere)
+              ListTile(
+                enabled: online,
+                leading: const Icon(
+                  Icons.person_remove_outlined,
+                  color: AppColors.danger,
                 ),
-              );
-            },
-          ),
-          // Teachers have no Messages tab, unless they are also a parent
-          if (!isPractitioner || user.isParentHere)
-            ListTile(
-              enabled: online,
-              leading: const Icon(Icons.chat_bubble_outline),
-              title: const Text('Send a message'),
-              onTap: () => _sendMessage(context),
-            ),
-          if (user.isParentHere)
-            ListTile(
-              enabled: online,
-              leading: const Icon(
-                Icons.person_remove_outlined,
-                color: AppColors.danger,
+                title: const Text('Remove from Kito'),
+                onTap: () => _removeFromKito(context, ref),
               ),
-              title: const Text('Remove from Kito'),
-              onTap: () => _removeFromKito(context, ref),
-            ),
-          if (isAdmin && !isPractitioner)
-            ListTile(
-              enabled: online,
-              leading: const Icon(Icons.badge_outlined),
-              title: const Text('Make staff'),
-              onTap: () => _run(
-                context,
-                ref,
-                action: () =>
-                    ref.manage((api) => api.makeStaff(centreId, user.id)),
-                done: '${user.displayName} is now staff',
+            if (isAdmin && !isPractitioner)
+              ListTile(
+                enabled: online,
+                leading: const Icon(Icons.badge_outlined),
+                title: const Text('Make staff'),
+                onTap: () => _run(
+                  context,
+                  ref,
+                  action: () =>
+                      ref.manage((api) => api.makeStaff(centreId, user.id)),
+                  done: '${user.displayName} is now staff',
+                ),
               ),
-            ),
-          // An admin can't remove themselves (the API refuses it too)
-          if (isAdmin && isPractitioner && !isMe)
-            ListTile(
-              enabled: online,
-              leading: const Icon(Icons.no_accounts_outlined),
-              title: const Text('Remove staff'),
-              onTap: () => _run(
-                context,
-                ref,
-                action: () =>
-                    ref.manage((api) => api.removeStaff(centreId, user.id)),
-                done: '${user.displayName} is no longer staff',
+            // An admin can't remove themselves (the API refuses it too)
+            if (isAdmin && isPractitioner && !isMe)
+              ListTile(
+                enabled: online,
+                leading: const Icon(Icons.no_accounts_outlined),
+                title: const Text('Remove staff'),
+                onTap: () => _run(
+                  context,
+                  ref,
+                  action: () =>
+                      ref.manage((api) => api.removeStaff(centreId, user.id)),
+                  done: '${user.displayName} is no longer staff',
+                ),
               ),
-            ),
-          const SizedBox(height: 8),
-        ],
+            const SizedBox(height: 8),
+          ],
+        ),
       ),
     );
   }
