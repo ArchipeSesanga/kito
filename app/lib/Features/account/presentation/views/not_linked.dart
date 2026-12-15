@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kito/Features/account/providers/log_out.dart';
+import 'package:kito/Features/account/presentation/widgets/log_out_button.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/core/app_colors.dart';
 import 'package:kito/core/widgets/kito_button.dart';
@@ -50,7 +50,6 @@ class _NotLinkedState extends ConsumerState<NotLinked> {
 
   @override
   Widget build(BuildContext context) {
-    final loggingOut = ref.watch(logOutProvider);
     final appId = ref.watch(meProvider).value?.appId;
 
     return Scaffold(
@@ -125,18 +124,7 @@ class _NotLinkedState extends ConsumerState<NotLinked> {
               onPressed: _checkAgain,
             ),
             const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: loggingOut
-                  ? null // null disables the button
-                  : () => ref.read(logOutProvider.notifier).logOut(),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.night,
-                side: const BorderSide(color: AppColors.night),
-                minimumSize: const Size.fromHeight(52),
-              ),
-              icon: const Icon(Icons.logout),
-              label: const Text('Log out'),
-            ),
+            const LogOutButton(),
           ],
         ),
       ),

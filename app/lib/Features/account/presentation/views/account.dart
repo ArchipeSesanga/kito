@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/Features/account/presentation/widgets/account_card.dart';
 import 'package:kito/Features/account/presentation/widgets/centre_tile.dart';
 import 'package:kito/Features/account/presentation/widgets/profile_header.dart';
+import 'package:kito/Features/account/presentation/widgets/log_out_button.dart';
 import 'package:kito/Features/account/presentation/widgets/verify_email_card.dart';
 import 'package:kito/Features/account/providers/active_view_controller.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
-import 'package:kito/Features/account/providers/log_out.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/core/app_colors.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
@@ -19,7 +19,6 @@ class Account extends ConsumerWidget {
   // "ref" is how we reach providers, such as the auth service.
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final loggingOut = ref.watch(logOutProvider);
     final state = ref.watch(meProvider);
     final me = state.value;
     final active = ref.watch(activeViewControllerProvider).value;
@@ -120,18 +119,7 @@ class Account extends ConsumerWidget {
             ),
           ],
           const SizedBox(height: 32),
-          OutlinedButton.icon(
-            onPressed: loggingOut
-                ? null // null disables the button
-                : () => ref.read(logOutProvider.notifier).logOut(),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.night, // text and icon
-              side: const BorderSide(color: AppColors.night), // border
-              minimumSize: const Size.fromHeight(52), // full width
-            ),
-            icon: const Icon(Icons.logout),
-            label: const Text('Log out'),
-          ),
+          const LogOutButton(),
         ],
       ),
     );
