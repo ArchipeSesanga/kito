@@ -2,6 +2,7 @@ name: API
 
 # Run when something in api/ (or this file) changes
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
@@ -36,3 +37,35 @@ jobs:
 
       - name: Run tests
         run: dotnet test Kito.slnx --no-build --configuration Release --verbosity normal
+
+  # Puts the API on Azure. Only from main, and only when the tests pass.
+  # The database tables are not touched: run the migrations by hand first.
+  deploy:
+    needs: build-and-test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    concurrency:
+      group: deploy-api
+      cancel-in-progress: false
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Install .NET (exact version from api/global.json)
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: api/global.json
+
+      - name: Publish the API
+        working-directory: api
+        run: dotnet publish Kito.Api/Kito.Api.csproj --configuration Release --output "$RUNNER_TEMP/kito-api"
+
+      - name: Deploy to Azure
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ secrets.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: ${{ runner.temp }}/kito-api
