@@ -20,6 +20,7 @@ class FakeManageRepository implements ManageRepository {
   final int pageSize;
   final calls = <String>[];
   final added = <AddChildRequest>[];
+  final sent = <SendMessageRequest>[]; // every try, even a failed one
 
   /// Set to make every call fail as if there were no signal.
   bool offline = false;
@@ -116,4 +117,10 @@ class FakeManageRepository implements ManageRepository {
   @override
   Future<void> removeStaff(String centreId, String userId) =>
       _reach().then((_) => calls.add('removeStaff $userId'));
+
+  @override
+  Future<void> sendMessage(String centreId, SendMessageRequest body) {
+    sent.add(body);
+    return _reach();
+  }
 }

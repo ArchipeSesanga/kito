@@ -34,6 +34,7 @@ abstract interface class ManageRepository {
   Future<void> removeParent(String centreId, String userId);
   Future<void> makeStaff(String centreId, String userId);
   Future<void> removeStaff(String centreId, String userId);
+  Future<void> sendMessage(String centreId, SendMessageRequest body);
 }
 
 class ApiManageRepository implements ManageRepository {
@@ -101,6 +102,13 @@ class ApiManageRepository implements ManageRepository {
       _api.deleteApiV1CentresByCentreIdStaffByUserId(
         centreId: centreId,
         userId: userId,
+      );
+
+  @override
+  Future<void> sendMessage(String centreId, SendMessageRequest body) =>
+      ApiClient(_dio).messages.postApiV1CentresByCentreIdMessages(
+        centreId: centreId,
+        body: body,
       );
 }
 

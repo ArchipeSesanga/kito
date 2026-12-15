@@ -118,6 +118,8 @@ All paths start with `/api/v1`. Scalar has the full details.
 | `GET /health` | anyone | Is the API running? |
 | `POST /me` | logged in | Create my account (first login). You belong to no centre until a crèche adds you |
 | `GET /me` | logged in | My profile |
+| `GET /messages` | logged in | Messages Kito sent me, newest first |
+| `POST /messages/read` | logged in | Mark some of them as read |
 | `GET /collectors` | parent | List my collectors |
 | `POST /collectors/lookup` | parent | Find a Kito user by exact email or App ID (10 a minute) |
 | `POST /collectors` | parent | Add a collector |
@@ -138,6 +140,7 @@ All paths start with `/api/v1`. Scalar has the full details.
 | `DELETE /centres/{centreId}/parents/{userId}` | teacher or admin | Remove a parent from the centre. The children stay |
 | `GET /centres/{centreId}/families` | teacher or admin | Parents with their children |
 | `GET /centres/{centreId}/classes` | teacher or admin | The centre's classes |
+| `POST /centres/{centreId}/messages` | teacher or admin | Send one person a message from Kito (safe to repeat) |
 | `POST /centres/{centreId}/staff` | admin | Make someone a teacher |
 | `DELETE /centres/{centreId}/staff/{userId}` | admin | Remove a teacher (not yourself) |
 

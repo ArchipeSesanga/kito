@@ -16,12 +16,16 @@ import 'package:kito/Features/home/presentation/views/home.dart';
 import 'package:kito/Features/onboarding/presentation/views/onboarding.dart';
 import 'package:kito/Features/pickup/domain/pickup_check_result.dart';
 import 'package:kito/Features/pickup/presentation/pickup_result_screen.dart';
+import 'package:kito/Features/manage/presentation/widgets/send_message_dialog.dart';
 import 'package:kito/Features/messages/presentation/views/messages.dart';
+import 'package:kito/Features/messages/providers/my_messages_provider.dart';
 import 'package:kito/Features/qr/presentation/views/pickup_scanner_screen.dart';
 
 import 'helpers/fake_auth.dart';
 import 'helpers/fake_camera.dart';
 import 'helpers/fake_data.dart';
+import 'helpers/fake_manage.dart';
+import 'helpers/fake_messages.dart';
 import 'helpers/fake_view.dart';
 import 'helpers/screen.dart';
 
@@ -44,6 +48,10 @@ void main() {
     'Account': const Account(),
     'Scan': const PickupScannerScreen(),
     'Messages': const Messages(),
+    'Send message': SendMessageDialog(
+      centreId: 'c1',
+      user: user('u1', 'Thandi Nkosi', ['Parent']),
+    ),
     'Pickup code': const PickUpCodeView(
       childName: 'Full Name',
       qrData: 'sample',
@@ -72,6 +80,9 @@ void main() {
               ),
               meProvider.overrideWith((ref) async => me([teacherAt, parentAt])),
               myDelegatesProvider.overrideWith((ref) async => []),
+              myMessagesProvider.overrideWith(
+                (ref) async => [message('m1', 'Closed on Friday', isRead: true)],
+              ),
               myPickupCodesProvider.overrideWith((ref) async => []),
               activeViewControllerProvider.overrideWith(() => FixedView(null)),
             ],

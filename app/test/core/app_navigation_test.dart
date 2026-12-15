@@ -13,6 +13,7 @@ import 'package:kito/Features/auth/presentation/views/login.dart';
 import 'package:kito/Features/auth/presentation/views/signup.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/Features/messages/presentation/views/messages.dart';
+import 'package:kito/Features/messages/providers/my_messages_provider.dart';
 import 'package:kito/Features/qr/presentation/views/pickup_scanner_screen.dart';
 import 'package:kito/Features/register/presentation/views/register.dart';
 import 'package:kito/Features/register/providers/pickup_alerts_provider.dart';
@@ -62,6 +63,7 @@ void main() {
           activeViewStoreProvider.overrideWithValue(FakeViewStore()),
           meProvider.overrideWith((ref) async => me(roles)),
           myDelegatesProvider.overrideWith((ref) async => []),
+          myMessagesProvider.overrideWith((ref) async => []),
           myPickupCodesProvider.overrideWith((ref) async => codes),
           myChildrenProvider.overrideWith(
             (ref) async => me([parentAt]).children,

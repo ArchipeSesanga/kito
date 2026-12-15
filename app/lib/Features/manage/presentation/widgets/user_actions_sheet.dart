@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/manage/presentation/widgets/initials_avatar.dart';
+import 'package:kito/Features/manage/presentation/widgets/send_message_dialog.dart';
 import 'package:kito/Features/manage/presentation/widgets/user_card.dart';
 import 'package:kito/Features/manage/providers/manage_providers.dart';
 import 'package:kito/Features/register/providers/sync_controller.dart';
@@ -46,6 +47,21 @@ class UserActionsSheet extends ConsumerWidget {
     } catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(manageErrorText(error))));
     }
+    if (navigator.mounted) navigator.pop();
+  }
+
+  Future<void> _sendMessage(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final sent = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false, // a stray tap would lose the text
+      builder: (_) => SendMessageDialog(centreId: centreId, user: user),
+    );
+    if (sent != true) return;
+    messenger.showSnackBar(
+      SnackBar(content: Text('Message sent to ${user.displayName}')),
+    );
     if (navigator.mounted) navigator.pop();
   }
 
@@ -126,6 +142,14 @@ class UserActionsSheet extends ConsumerWidget {
               );
             },
           ),
+          // Teachers have no Messages tab, unless they are also a parent
+          if (!isPractitioner || user.isParentHere)
+            ListTile(
+              enabled: online,
+              leading: const Icon(Icons.chat_bubble_outline),
+              title: const Text('Send a message'),
+              onTap: () => _sendMessage(context),
+            ),
           if (user.isParentHere)
             ListTile(
               enabled: online,

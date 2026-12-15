@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kito/Features/messages/presentation/widgets/messages_icon.dart';
 import 'package:kito/core/app_colors.dart';
 
 /// Holds the bottom navigation bar around a set of screens.
@@ -46,8 +47,8 @@ const parentDestinations = [
     label: 'Add delegate',
   ),
   NavigationDestination(
-    icon: Icon(Icons.chat_bubble_outline),
-    selectedIcon: Icon(Icons.chat_bubble),
+    icon: MessagesIcon(Icons.chat_bubble_outline),
+    selectedIcon: MessagesIcon(Icons.chat_bubble),
     label: 'Messages',
   ),
   NavigationDestination(

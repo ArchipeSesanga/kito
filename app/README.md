@@ -12,7 +12,7 @@ What you see depends on your roles at the crèche (from `GET /api/v1/me`):
 | You are | You see |
 |---|---|
 | **Signed up, not linked yet** | The parent screens, so you can collect children for others. **My children** shows your App ID to give to your crèche |
-| **Parent** | Home (codes to fetch, my children, requests), Add delegate, Messages (coming soon), Account |
+| **Parent** | Home (codes to fetch, my children, requests), Add delegate, Messages (from Kito, with a badge for unread ones), Account |
 | **Teacher** (Practitioner) | Register, Scan, Manage, Account |
 | **Admin** | The teacher screens, plus "Make staff" and "Remove staff" in Manage |
 
@@ -185,6 +185,7 @@ assets/
 | Account, switching view | `Features/account` |
 | Parent's Home tabs, "Not linked yet" | `Features/home`, `Features/collectors`, `Features/PickupCode` |
 | Add delegate | `Features/add` |
+| Messages from Kito | `Features/messages` (staff write them in `Features/manage`) |
 | Register, sync and the outbox | `Features/register` |
 | Scanning a code | `Features/qr` (camera), `Features/pickup` (check, result, release) |
 | Manage (users and families) | `Features/manage` |
@@ -254,7 +255,7 @@ bottom bar. A new teacher tab also needs a `NavigationDestination` in `app_shell
 
 ## Not built yet
 
-- **Messages** is a placeholder.
+- **Messages** go one way: nobody can answer, and there are no push notifications yet.
 - **Scan enrolment form** on Register is a disabled button.
 - **Typed backup codes** can't be checked offline yet: the teacher must scan the QR code, or phone the parent.
 - **The `prod` flavor** points at a placeholder address until the API is deployed.
