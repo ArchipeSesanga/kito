@@ -8,6 +8,7 @@ import 'package:kito/Features/collectors/presentation/widgets/requests_tab.dart'
 import 'package:kito/Features/home/presentation/widgets/my_children_tab.dart';
 import 'package:kito/Features/home/presentation/widgets/badge_tab_label.dart';
 import 'package:kito/Features/home/presentation/widgets/to_fetch_tab.dart';
+import 'package:kito/Features/home/providers/my_children_provider.dart';
 import 'package:kito/core/app_colors.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
 
@@ -42,6 +43,7 @@ class _HomeState extends ConsumerState<Home> {
 
   /// Loads both lists again. The old ones stay on screen meanwhile.
   void _refresh() {
+    ref.invalidate(myChildrenProvider);
     ref.invalidate(myPickupCodesProvider);
     // Not while a request is being answered, or the answer would be lost
     final requests = ref.read(collectorRequestsProvider).value ?? const [];

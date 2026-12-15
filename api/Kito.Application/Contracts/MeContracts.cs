@@ -28,7 +28,11 @@ public record MyMembership(Guid CentreId, string CentreName, string Role);
 /// <param name="Id">The child's id.</param>
 /// <param name="FirstName">The child's first name.</param>
 /// <param name="CentreId">The centre the child attends.</param>
-public record MyChild(Guid Id, string FirstName, Guid CentreId);
+/// <param name="CheckedInAt">When the child last arrived today. Null if not yet.</param>
+/// <param name="CheckedOutAt">When the child left after that. Null while the child is there.</param>
+public record MyChild(Guid Id, string FirstName, Guid CentreId,
+                      DateTimeOffset? CheckedInAt = null, 
+                      DateTimeOffset? CheckedOutAt = null);
 
 /// <summary>One of my collectors.</summary>
 /// <param name="Id">The collector's id. Use it when creating a pickup code.</param>

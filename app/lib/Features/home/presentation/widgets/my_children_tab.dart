@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/home/presentation/widgets/card_list.dart';
 import 'package:kito/Features/home/presentation/widgets/child_card.dart';
+import 'package:kito/Features/home/providers/my_children_provider.dart';
+import 'package:kito/core/sa_time.dart';
 
 /// The "My children" tab on Home.
 class MyChildrenTab extends ConsumerWidget {
@@ -11,21 +13,29 @@ class MyChildrenTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final me = ref.watch(meProvider).value;
+    final creches = {
+      for (final m in me?.memberships ?? const []) m.centreId: m.centreName,
+    };
+    // Null stays null, which the card shows as --:--
+    String? clock(DateTime? at) => at == null ? null : saClock(at);
+
     return CardList(
       emptyText: 'No children yet',
-      cards: ref.watch(meProvider).whenData((me) {
-        final creches = {
-          for (final m in me?.memberships ?? const []) m.centreId: m.centreName,
-        };
-        return [
-          for (final child in me?.children ?? const [])
-            ChildCard(
-              name: child.firstName,
-              crecheName: creches[child.centreId] ?? '',
-              onTap: () => context.push('/home/pickupCode/${child.id}'),
-            ),
-        ];
-      }),
+      cards: ref
+          .watch(myChildrenProvider)
+          .whenData(
+            (children) => [
+              for (final child in children)
+                ChildCard(
+                  name: child.firstName,
+                  crecheName: creches[child.centreId] ?? '',
+                  checkedIn: clock(child.checkedInAt),
+                  checkedOut: clock(child.checkedOutAt),
+                  onTap: () => context.push('/home/pickupCode/${child.id}'),
+                ),
+            ],
+          ),
     );
   }
 }

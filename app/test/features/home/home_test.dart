@@ -5,12 +5,14 @@ import 'package:kito/Features/PickupCode/providers/my_pickup_codes_provider.dart
 import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/collectors/data/collector_repository.dart';
 import 'package:kito/Features/collectors/data/collector_request.dart';
+import 'package:kito/api/generated/me/models/my_child.dart';
 import 'package:kito/api/generated/pickup_codes/models/my_pickup_code.dart';
 import 'package:kito/Features/collectors/presentation/widgets/collector_request_card.dart';
 import 'package:kito/Features/home/presentation/views/home.dart';
 import 'package:kito/Features/home/presentation/widgets/check_time.dart';
 import 'package:kito/Features/home/presentation/widgets/child_header.dart';
 import 'package:kito/Features/home/presentation/widgets/badge_tab_label.dart';
+import 'package:kito/Features/home/providers/my_children_provider.dart';
 import 'package:kito/core/app_colors.dart';
 
 import '../../helpers/fake_data.dart';
@@ -47,6 +49,7 @@ void main() {
     Future<void> pumpHome(
       WidgetTester tester, {
       List<MyPickupCode> codes = const [],
+      List<MyChild>? children,
     }) async {
       await pumpScreen(
         tester,
@@ -54,6 +57,10 @@ void main() {
           overrides: [
             meProvider.overrideWith((ref) async => me([parentAt])),
             myPickupCodesProvider.overrideWith((ref) async => codes),
+            myChildrenProvider.overrideWith(
+              // A copy, so a refresh sees what the test changed
+              (ref) async => [...children ?? me([parentAt]).children],
+            ),
             collectorRepositoryProvider.overrideWithValue(FakeRequests()),
           ],
           child: const Home(),
@@ -114,8 +121,28 @@ void main() {
 
       expect(find.text('Lesedi'), findsOneWidget);
       expect(find.text('Happy Feet'), findsOneWidget);
-      // No check-in times from the API yet
+      // Not checked in or out yet
       expect(find.text('--:--'), findsNWidgets(2));
+    });
+
+    testWidgets('a check-in time appears without a restart', (tester) async {
+      final children = [...me([parentAt]).children];
+      await pumpHome(tester, children: children);
+      await openTab(tester, 'My children');
+      expect(find.text('--:--'), findsNWidgets(2));
+
+      // The teacher checks the child in
+      children[0] = MyChild(
+        id: 'k1',
+        firstName: 'Lesedi',
+        centreId: 'c2',
+        checkedInAt: DateTime.utc(2026, 12, 14, 5, 45),
+      );
+      await tester.pump(homeRefreshEvery);
+      await tester.pumpAndSettle();
+
+      expect(find.text('07:45'), findsOneWidget); // South African time
+      expect(find.text('--:--'), findsOneWidget); // not checked out
     });
 
     testWidgets('the Requests tab shows who asked, with a count', (

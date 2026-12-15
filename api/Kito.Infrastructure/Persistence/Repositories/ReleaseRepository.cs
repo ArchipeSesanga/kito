@@ -28,4 +28,11 @@ public class ReleaseRepository(KitoDbContext db) : IReleaseRepository
             .Where(r => r.PickupCode.CentreId == centreId && r.ReleasedAt >= from && r.ReleasedAt < until)
             .Select(r => new ChildReleased(r.ChildId, r.ReleasedAt))
             .ToListAsync(ct);
+    public Task<List<ChildReleased>> ListForGuardianAsync(
+    Guid userId, DateTimeOffset from, DateTimeOffset until, CancellationToken ct) =>
+    db.Releases
+        .Where(r => db.Guardians.Any(g => g.ChildId == r.ChildId && g.UserId == userId)
+                    && r.ReleasedAt >= from && r.ReleasedAt < until)
+        .Select(r => new ChildReleased(r.ChildId, r.ReleasedAt))
+        .ToListAsync(ct);        
 }

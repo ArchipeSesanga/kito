@@ -14,4 +14,7 @@ public interface IAttendanceRepository
 
     /// <summary>Oldest first.</summary>
     Task<List<AttendanceRecord>> ListForCentreAsync(Guid centreId, DateTimeOffset from, DateTimeOffset until, CancellationToken ct);
+
+    public Task<List<AttendanceRecord>> ListForGuardianAsync(
+    Guid userId, DateTimeOffset from, DateTimeOffset until, CancellationToken ct);
 }

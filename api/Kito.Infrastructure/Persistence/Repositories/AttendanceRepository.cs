@@ -29,4 +29,11 @@ public class AttendanceRepository(KitoDbContext db) : IAttendanceRepository
             .OrderBy(e => e.OccurredAt).ThenBy(e => e.ReceivedAt)
             .Select(e => new AttendanceRecord(e.ChildId, e.Type, e.OccurredAt))
             .ToListAsync(ct);
+    public Task<List<AttendanceRecord>> ListForGuardianAsync(
+    Guid userId, DateTimeOffset from, DateTimeOffset until, CancellationToken ct) =>
+    db.AttendanceEvents
+        .Where(e => db.Guardians.Any(g => g.ChildId == e.ChildId && g.UserId == userId)
+                    && e.OccurredAt >= from && e.OccurredAt < until)
+        .Select(e => new AttendanceRecord(e.ChildId, e.Type, e.OccurredAt))
+        .ToListAsync(ct);
 }

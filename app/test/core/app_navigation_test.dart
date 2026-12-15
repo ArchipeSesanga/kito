@@ -24,6 +24,7 @@ import 'package:kito/Features/manage/data/manage_repository.dart';
 import 'package:kito/Features/manage/presentation/views/manage.dart';
 import 'package:kito/Features/home/presentation/widgets/child_card.dart';
 import 'package:kito/Features/home/presentation/widgets/pickup_card.dart';
+import 'package:kito/Features/home/providers/my_children_provider.dart';
 import 'package:kito/api/generated/me/models/my_membership.dart';
 import 'package:kito/api/generated/pickup_codes/models/my_pickup_code.dart';
 import 'package:kito/core/kito_app.dart';
@@ -61,6 +62,9 @@ void main() {
           meProvider.overrideWith((ref) async => me(roles)),
           myDelegatesProvider.overrideWith((ref) async => []),
           myPickupCodesProvider.overrideWith((ref) async => codes),
+          myChildrenProvider.overrideWith(
+            (ref) async => me([parentAt]).children,
+          ),
           todayChildrenProvider.overrideWith((ref, _) => Stream.value([])),
           pickupAlertsProvider.overrideWith((ref) => Stream.value([])),
           syncInfoProvider.overrideWith((ref) => Stream.value(null)),

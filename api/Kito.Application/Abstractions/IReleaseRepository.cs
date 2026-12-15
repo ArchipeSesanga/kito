@@ -12,4 +12,6 @@ public interface IReleaseRepository
     Task<bool> ExistsAsync(Guid releaseId, CancellationToken ct);
     Task<bool> IsCodeUsedAsync(Guid pickupCodeId, CancellationToken ct);
     Task<List<ChildReleased>> ListForCentreAsync(Guid centreId, DateTimeOffset from, DateTimeOffset until, CancellationToken ct);
+    public Task<List<ChildReleased>> ListForGuardianAsync(
+    Guid userId, DateTimeOffset from, DateTimeOffset until, CancellationToken ct);
 }

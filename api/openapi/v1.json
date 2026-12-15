@@ -3252,6 +3252,22 @@
             "type": "string",
             "description": "The centre the child attends.",
             "format": "uuid"
+          },
+          "checkedInAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the child last arrived today. Null if not yet.",
+            "format": "date-time"
+          },
+          "checkedOutAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the child left after that. Null while the child is there.",
+            "format": "date-time"
           }
         },
         "description": "One of my children."
