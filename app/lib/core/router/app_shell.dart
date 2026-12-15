@@ -65,6 +65,11 @@ const teacherDestinations = [
   ),
   NavigationDestination(icon: Icon(Icons.qr_code_scanner), label: 'Scan'),
   NavigationDestination(
+    icon: Icon(Icons.manage_accounts_outlined),
+    selectedIcon: Icon(Icons.manage_accounts),
+    label: 'Manage',
+  ),
+  NavigationDestination(
     icon: Icon(Icons.person_outline),
     selectedIcon: Icon(Icons.person),
     label: 'Account',

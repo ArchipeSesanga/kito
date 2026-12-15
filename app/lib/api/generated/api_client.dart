@@ -9,6 +9,7 @@ import 'exports.dart'
         ChildrenClient,
         CollectorsClient,
         HealthClient,
+        ManageClient,
         MeClient,
         PickupCodesClient,
         ReleasesClient,
@@ -36,6 +37,7 @@ final class ApiClient {
     _client,
   );
   late final clients.HealthClient health = clients.HealthClient(_client);
+  late final clients.ManageClient manage = clients.ManageClient(_client);
   late final clients.MeClient me = clients.MeClient(_client);
   late final clients.PickupCodesClient pickupCodes = clients.PickupCodesClient(
     _client,

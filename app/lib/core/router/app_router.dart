@@ -12,6 +12,8 @@ import 'package:kito/Features/auth/presentation/views/login.dart';
 import 'package:kito/Features/auth/presentation/views/signup.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/Features/home/presentation/views/home.dart';
+import 'package:kito/Features/manage/presentation/views/add_child_screen.dart';
+import 'package:kito/Features/manage/presentation/views/manage.dart';
 import 'package:kito/Features/messages/presentation/views/messages.dart';
 import 'package:kito/Features/qr/presentation/views/pickup_scanner_screen.dart';
 import 'package:kito/Features/register/presentation/views/register.dart';
@@ -53,6 +55,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final onTeacherScreen =
           location == '/register' ||
           location == '/scan' ||
+          location.startsWith('/manage') ||
           location.startsWith('/teacher/');
 
       // Each set of screens opens on its first tab
@@ -145,6 +148,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/scan',
                 builder: (context, state) => const PickupScannerScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/manage',
+                builder: (context, state) => const Manage(),
+                routes: [
+                  // Inside the Manage tab, so the bottom bar stays
+                  GoRoute(
+                    path: 'add',
+                    builder: (context, state) =>
+                        AddChildScreen(parent: state.extra as ChosenParent?),
+                  ),
+                ],
               ),
             ],
           ),

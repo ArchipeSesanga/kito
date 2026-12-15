@@ -19,6 +19,8 @@ import 'package:kito/Features/register/presentation/views/register.dart';
 import 'package:kito/Features/register/providers/register_providers.dart';
 import 'package:kito/Features/register/providers/sync_controller.dart';
 import 'package:kito/Features/home/presentation/views/home.dart';
+import 'package:kito/Features/manage/data/manage_repository.dart';
+import 'package:kito/Features/manage/presentation/views/manage.dart';
 import 'package:kito/Features/home/presentation/widgets/child_card.dart';
 import 'package:kito/Features/home/presentation/widgets/pickup_card.dart';
 import 'package:kito/api/generated/me/models/my_membership.dart';
@@ -32,6 +34,7 @@ import '../helpers/fake_camera.dart';
 import '../helpers/fake_data.dart';
 import '../helpers/fake_view.dart';
 import '../helpers/screen.dart';
+import '../helpers/fake_manage.dart';
 
 void main() {
   late FakeAuthServices auth;
@@ -60,6 +63,7 @@ void main() {
           todayChildrenProvider.overrideWith((ref, _) => Stream.value([])),
           syncInfoProvider.overrideWith((ref) => Stream.value(null)),
           syncControllerProvider.overrideWith(FakeSync.new),
+          manageRepositoryProvider.overrideWithValue(FakeManageRepository([])),
         ],
         child: const KitoApp(baseUrl: 'http://test'),
       ),
@@ -111,11 +115,11 @@ void main() {
     expect(find.byType(Account), findsOneWidget);
   });
 
-  testWidgets('a teacher starts on Register with three tabs', (tester) async {
+  testWidgets('a teacher starts on Register with four tabs', (tester) async {
     await pumpApp(tester, at: '/home', memberships: [teacherAt]);
 
     expect(find.byType(Register), findsOneWidget);
-    for (final label in ['Register', 'Scan', 'Account']) {
+    for (final label in ['Register', 'Scan', 'Manage', 'Account']) {
       expect(tab(label), findsOneWidget);
     }
     expect(tab('Home'), findsNothing);
@@ -123,6 +127,10 @@ void main() {
     await tester.tap(tab('Scan'));
     await tester.pumpAndSettle();
     expect(find.byType(PickupScannerScreen), findsOneWidget);
+
+    await tester.tap(tab('Manage'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Manage), findsOneWidget);
   });
 
   testWidgets('switching view goes to the first tab of the other screens', (
