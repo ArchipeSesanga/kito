@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kito/Features/account/providers/active_view_controller.dart';
 import 'package:kito/Features/register/presentation/views/register.dart';
+import 'package:kito/Features/register/providers/pickup_alerts_provider.dart';
 import 'package:kito/Features/register/providers/register_providers.dart';
 import 'package:kito/Features/register/providers/sync_controller.dart';
 import 'package:kito/core/db/app_database.dart';
@@ -20,6 +21,7 @@ void main() {
   Future<void> pumpRegister(
     WidgetTester tester, {
     List<CachedChild> children = const [],
+    List<PickupAlert> alerts = const [],
     DateTime? lastSyncedAt,
     Size size = const Size(390, 844),
     double textScale = 1,
@@ -37,6 +39,7 @@ void main() {
           todayChildrenProvider.overrideWith(
             (ref, _) => Stream.value(children),
           ),
+          pickupAlertsProvider.overrideWith((ref) => Stream.value(alerts)),
           syncInfoProvider.overrideWith(
             (ref) => Stream.value(
               lastSyncedAt == null
@@ -135,6 +138,36 @@ void main() {
       tester.getTopLeft(find.textContaining('Bongi')).dy,
       lessThan(tester.getTopLeft(find.text('Sunflowers')).dy),
     );
+  });
+
+  testWidgets('a flagged pickup shows a warning with the child and reason', (
+    tester,
+  ) async {
+    await pumpRegister(
+      tester,
+      children: [child('k1', 'Amo', DayStatus.goneHome, now)],
+      alerts: [
+        PickupAlert(
+          releaseId: 'r1',
+          childId: 'k1',
+          reason: 'CodeAlreadyUsed',
+          createdAt: now,
+        ),
+      ],
+    );
+
+    expect(find.text('A pickup needs attention'), findsOneWidget);
+    expect(find.text('Amo Test'), findsWidgets);
+    expect(
+      find.text('Another phone had already used this code.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('with no flagged pickups there is no warning', (tester) async {
+    await pumpRegister(tester, children: [child('k1', 'Amo', DayStatus.isIn)]);
+
+    expect(find.text('A pickup needs attention'), findsNothing);
   });
 
   testWidgets('syncs when opened', (tester) async {

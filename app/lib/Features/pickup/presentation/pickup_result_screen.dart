@@ -9,6 +9,9 @@ import 'package:kito/core/app_colors.dart';
 import 'package:kito/core/sa_time.dart';
 import 'package:kito/core/widgets/kito_button.dart';
 
+/// Shown when the child is not in this phone's register yet.
+const outOfDateWarning = 'Synced children list is out of date: please sync';
+
 /// What the teacher sees after a pickup code has been checked.
 class PickupResultScreen extends ConsumerStatefulWidget {
   const new({super.key, required this.result});
@@ -41,12 +44,14 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
             idChecked: _idChecked,
           );
       if (!mounted) return;
-      show(
-        saved
-            ? '${details.childName} released to ${details.collectorName}'
-            : 'This code has already been used on this phone.',
-      );
-      navigator.pop();
+      show(switch ((saved, details.childOnThisPhone)) {
+        (false, _) => 'This code has already been used on this phone.',
+        (true, true) => 'Released to ${details.collectorName}',
+        (true, false) =>
+          'Released to ${details.collectorName}. '
+              '$outOfDateWarning',
+      });
+      navigator.pop(); // back to the scanner
     } catch (error) {
       debugPrint('Release failed: ${error.runtimeType}'); // no details
       if (!mounted) return;
@@ -134,6 +139,10 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
             label: 'Scan',
           ),
           NavigationDestination(
+            icon: Icon(Icons.manage_accounts_outlined),
+            label: 'Manage',
+          ),
+          NavigationDestination(
             icon: Icon(Icons.person_outline),
             label: 'Account',
           ),
@@ -165,6 +174,17 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
     ),
     const SizedBox(height: 16),
     DetailRow(label: 'Child', value: details.childName),
+    if (!details.childOnThisPhone)
+      const Padding(
+        padding: EdgeInsets.symmetric(vertical: 8),
+        child: Text(
+          outOfDateWarning,
+          style: TextStyle(
+            color: AppColors.danger,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
     DetailRow(
       label: 'Valid',
       value: 'Today until ${saClock(details.validUntil)}',

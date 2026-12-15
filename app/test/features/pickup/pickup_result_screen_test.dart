@@ -97,7 +97,35 @@ void main() {
 
     expect(releases.released, [('code-1', 'child-1', true)]);
     expect(find.byType(PickupResultScreen), findsNothing);
-    expect(find.text('Amo Test released to Test Collector'), findsOneWidget);
+    expect(find.text('Released to Test Collector'), findsOneWidget);
+  });
+
+  testWidgets('a child not on this phone yet: release, and say to sync', (
+    tester,
+  ) async {
+    final unknown = Valid(
+      PickupDetails(
+        codeId: 'code-1',
+        childId: 'child-1',
+        childName: 'Not on this phone yet',
+        collectorName: 'Test Collector',
+        validUntil: DateTime.utc(2026, 12, 14, 16),
+        childOnThisPhone: false,
+      ),
+    );
+    await openResult(tester, unknown);
+    expect(find.text(outOfDateWarning), findsOneWidget);
+
+    await tester.tap(find.text('I have checked their ID'));
+    await tester.pump();
+    await tester.tap(find.text('Confirm release'));
+    await tester.pumpAndSettle();
+
+    expect(releases.released, [('code-1', 'child-1', true)]);
+    expect(
+      find.text('Released to Test Collector. $outOfDateWarning'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a refusal has no way to release', (tester) async {

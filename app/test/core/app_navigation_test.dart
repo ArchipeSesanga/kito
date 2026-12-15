@@ -16,6 +16,7 @@ import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/Features/messages/presentation/views/messages.dart';
 import 'package:kito/Features/qr/presentation/views/pickup_scanner_screen.dart';
 import 'package:kito/Features/register/presentation/views/register.dart';
+import 'package:kito/Features/register/providers/pickup_alerts_provider.dart';
 import 'package:kito/Features/register/providers/register_providers.dart';
 import 'package:kito/Features/register/providers/sync_controller.dart';
 import 'package:kito/Features/home/presentation/views/home.dart';
@@ -61,6 +62,7 @@ void main() {
           myDelegatesProvider.overrideWith((ref) async => []),
           myPickupCodesProvider.overrideWith((ref) async => codes),
           todayChildrenProvider.overrideWith((ref, _) => Stream.value([])),
+          pickupAlertsProvider.overrideWith((ref) => Stream.value([])),
           syncInfoProvider.overrideWith((ref) => Stream.value(null)),
           syncControllerProvider.overrideWith(FakeSync.new),
           manageRepositoryProvider.overrideWithValue(FakeManageRepository([])),

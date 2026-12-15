@@ -42,7 +42,15 @@ class OutboxUploader {
     final items =
         await (db.select(db.outboxItems)
               ..where((i) => i.kind.isIn(['AttendanceEvent', 'Release']))
-              ..orderBy([(i) => OrderingTerm(expression: i.createdAt)]))
+              // Releases first, so the API knows about a pickup before the
+              // check-out it caused. Then oldest first.
+              ..orderBy([
+                (i) => OrderingTerm(
+                  expression: i.kind.equals('Release'),
+                  mode: OrderingMode.desc,
+                ),
+                (i) => OrderingTerm(expression: i.createdAt),
+              ]))
             .get();
 
     // One at a time: the API refuses a whole list if one child in it is
@@ -57,10 +65,30 @@ class OutboxUploader {
           isRelease ? '/api/v1/releases' : '/api/v1/attendance-events',
           data: [jsonDecode(item.payloadJson)],
         );
-        if (_received(response.data, item.id, isRelease: isRelease)) {
-          await (db.delete(
-            db.outboxItems,
-          )..where((i) => i.id.equals(item.id))).go();
+        final (:done, :alert) = _received(
+          response.data,
+          item.id,
+          isRelease: isRelease,
+        );
+        if (done) {
+          // Both or neither: a flagged release is never lost
+          await db.transaction(() async {
+            if (alert != null && item.childId != null) {
+              await db
+                  .into(db.pickupAlerts)
+                  .insertOnConflictUpdate(
+                    PickupAlertsCompanion.insert(
+                      releaseId: item.id,
+                      childId: item.childId!,
+                      reason: alert,
+                      createdAt: DateTime.now().toUtc(),
+                    ),
+                  );
+            }
+            await (db.delete(
+              db.outboxItems,
+            )..where((i) => i.id.equals(item.id))).go();
+          });
         }
       } on DioException catch (error) {
         final status = error.response?.statusCode;
@@ -77,18 +105,29 @@ class OutboxUploader {
     }
   }
 
-  /// True if the API has dealt with this item, so it can leave the outbox.
-  bool _received(Object? body, String id, {required bool isRelease}) {
+  /// Has the API dealt with this item, so it can leave the outbox? And
+  /// does a teacher need to look at it ("CodeAlreadyUsed" or
+  /// "CodeWasCancelled")?
+  ({bool done, String? alert}) _received(
+    Object? body,
+    String id, {
+    required bool isRelease,
+  }) {
     if (!isRelease) {
-      return body is Map &&
-          ((body['accepted'] as List?)?.contains(id) ?? false);
+      final accepted =
+          body is Map && ((body['accepted'] as List?)?.contains(id) ?? false);
+      return (done: accepted, alert: null);
     }
     // Releases get one result each. Every outcome is final
     final result = (body as List?)?.cast<Map>().where((r) => r['id'] == id);
-    if (result == null || result.isEmpty) return false;
-    if (result.first['outcome'] == 'CodeAlreadyUsed') {
-      debugPrint('Release refused: the code was already used'); // no details
-    }
-    return true;
+    if (result == null || result.isEmpty) return (done: false, alert: null);
+    final alert = result.first['outcome'] == 'CodeAlreadyUsed'
+        ? 'CodeAlreadyUsed'
+        : result.first['codeWasCancelled'] == true
+        ? 'CodeWasCancelled'
+        : null;
+    // The release id only: never names (POPIA)
+    if (alert != null) debugPrint('Release $id needs attention: $alert');
+    return (done: true, alert: alert);
   }
 }

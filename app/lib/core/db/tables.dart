@@ -40,6 +40,19 @@ class UsedCodes extends Table {
   Set<Column> get primaryKey => {codeId};
 }
 
+// Releases the API flagged after upload: another phone used the code first,
+// or the parent had cancelled it. Shown on the Register until dismissed.
+// Only ids and a reason: the child's name is looked up when shown.
+class PickupAlerts extends Table {
+  TextColumn get releaseId => text()();
+  TextColumn get childId => text()();
+  TextColumn get reason => text()(); // CodeAlreadyUsed | CodeWasCancelled
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {releaseId};
+}
+
 // Codes the parent cancelled, downloaded at sync.
 class CancelledCodes extends Table {
   TextColumn get codeId => text()();

@@ -1675,6 +1675,319 @@ class SyncInfoCompanion extends UpdateCompanion<SyncInfoRow> {
   }
 }
 
+class $PickupAlertsTable extends PickupAlerts
+    with TableInfo<$PickupAlertsTable, PickupAlert> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PickupAlertsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _releaseIdMeta = const VerificationMeta(
+    'releaseId',
+  );
+  @override
+  late final GeneratedColumn<String> releaseId = GeneratedColumn<String>(
+    'release_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _childIdMeta = const VerificationMeta(
+    'childId',
+  );
+  @override
+  late final GeneratedColumn<String> childId = GeneratedColumn<String>(
+    'child_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reasonMeta = const VerificationMeta('reason');
+  @override
+  late final GeneratedColumn<String> reason = GeneratedColumn<String>(
+    'reason',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [releaseId, childId, reason, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pickup_alerts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PickupAlert> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('release_id')) {
+      context.handle(
+        _releaseIdMeta,
+        releaseId.isAcceptableOrUnknown(data['release_id']!, _releaseIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_releaseIdMeta);
+    }
+    if (data.containsKey('child_id')) {
+      context.handle(
+        _childIdMeta,
+        childId.isAcceptableOrUnknown(data['child_id']!, _childIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_childIdMeta);
+    }
+    if (data.containsKey('reason')) {
+      context.handle(
+        _reasonMeta,
+        reason.isAcceptableOrUnknown(data['reason']!, _reasonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_reasonMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {releaseId};
+  @override
+  PickupAlert map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PickupAlert(
+      releaseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}release_id'],
+      )!,
+      childId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}child_id'],
+      )!,
+      reason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reason'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PickupAlertsTable createAlias(String alias) {
+    return $PickupAlertsTable(attachedDatabase, alias);
+  }
+}
+
+class PickupAlert extends DataClass implements Insertable<PickupAlert> {
+  final String releaseId;
+  final String childId;
+  final String reason;
+  final DateTime createdAt;
+  const PickupAlert({
+    required this.releaseId,
+    required this.childId,
+    required this.reason,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['release_id'] = Variable<String>(releaseId);
+    map['child_id'] = Variable<String>(childId);
+    map['reason'] = Variable<String>(reason);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  PickupAlertsCompanion toCompanion(bool nullToAbsent) {
+    return PickupAlertsCompanion(
+      releaseId: Value(releaseId),
+      childId: Value(childId),
+      reason: Value(reason),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory PickupAlert.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PickupAlert(
+      releaseId: serializer.fromJson<String>(json['releaseId']),
+      childId: serializer.fromJson<String>(json['childId']),
+      reason: serializer.fromJson<String>(json['reason']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'releaseId': serializer.toJson<String>(releaseId),
+      'childId': serializer.toJson<String>(childId),
+      'reason': serializer.toJson<String>(reason),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  PickupAlert copyWith({
+    String? releaseId,
+    String? childId,
+    String? reason,
+    DateTime? createdAt,
+  }) => PickupAlert(
+    releaseId: releaseId ?? this.releaseId,
+    childId: childId ?? this.childId,
+    reason: reason ?? this.reason,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  PickupAlert copyWithCompanion(PickupAlertsCompanion data) {
+    return PickupAlert(
+      releaseId: data.releaseId.present ? data.releaseId.value : this.releaseId,
+      childId: data.childId.present ? data.childId.value : this.childId,
+      reason: data.reason.present ? data.reason.value : this.reason,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PickupAlert(')
+          ..write('releaseId: $releaseId, ')
+          ..write('childId: $childId, ')
+          ..write('reason: $reason, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(releaseId, childId, reason, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PickupAlert &&
+          other.releaseId == this.releaseId &&
+          other.childId == this.childId &&
+          other.reason == this.reason &&
+          other.createdAt == this.createdAt);
+}
+
+class PickupAlertsCompanion extends UpdateCompanion<PickupAlert> {
+  final Value<String> releaseId;
+  final Value<String> childId;
+  final Value<String> reason;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const PickupAlertsCompanion({
+    this.releaseId = const Value.absent(),
+    this.childId = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PickupAlertsCompanion.insert({
+    required String releaseId,
+    required String childId,
+    required String reason,
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : releaseId = Value(releaseId),
+       childId = Value(childId),
+       reason = Value(reason),
+       createdAt = Value(createdAt);
+  static Insertable<PickupAlert> custom({
+    Expression<String>? releaseId,
+    Expression<String>? childId,
+    Expression<String>? reason,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (releaseId != null) 'release_id': releaseId,
+      if (childId != null) 'child_id': childId,
+      if (reason != null) 'reason': reason,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PickupAlertsCompanion copyWith({
+    Value<String>? releaseId,
+    Value<String>? childId,
+    Value<String>? reason,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return PickupAlertsCompanion(
+      releaseId: releaseId ?? this.releaseId,
+      childId: childId ?? this.childId,
+      reason: reason ?? this.reason,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (releaseId.present) {
+      map['release_id'] = Variable<String>(releaseId.value);
+    }
+    if (childId.present) {
+      map['child_id'] = Variable<String>(childId.value);
+    }
+    if (reason.present) {
+      map['reason'] = Variable<String>(reason.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PickupAlertsCompanion(')
+          ..write('releaseId: $releaseId, ')
+          ..write('childId: $childId, ')
+          ..write('reason: $reason, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1683,6 +1996,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $UsedCodesTable usedCodes = $UsedCodesTable(this);
   late final $CancelledCodesTable cancelledCodes = $CancelledCodesTable(this);
   late final $SyncInfoTable syncInfo = $SyncInfoTable(this);
+  late final $PickupAlertsTable pickupAlerts = $PickupAlertsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1693,6 +2007,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     usedCodes,
     cancelledCodes,
     syncInfo,
+    pickupAlerts,
   ];
 }
 
@@ -2663,6 +2978,196 @@ typedef $$SyncInfoTableProcessedTableManager =
       SyncInfoRow,
       PrefetchHooks Function()
     >;
+typedef $$PickupAlertsTableCreateCompanionBuilder =
+    PickupAlertsCompanion Function({
+      required String releaseId,
+      required String childId,
+      required String reason,
+      required DateTime createdAt,
+      Value<int> rowid,
+    });
+typedef $$PickupAlertsTableUpdateCompanionBuilder =
+    PickupAlertsCompanion Function({
+      Value<String> releaseId,
+      Value<String> childId,
+      Value<String> reason,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+class $$PickupAlertsTableFilterComposer
+    extends Composer<_$AppDatabase, $PickupAlertsTable> {
+  $$PickupAlertsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get releaseId => $composableBuilder(
+    column: $table.releaseId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get childId => $composableBuilder(
+    column: $table.childId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PickupAlertsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PickupAlertsTable> {
+  $$PickupAlertsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get releaseId => $composableBuilder(
+    column: $table.releaseId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get childId => $composableBuilder(
+    column: $table.childId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PickupAlertsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PickupAlertsTable> {
+  $$PickupAlertsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get releaseId =>
+      $composableBuilder(column: $table.releaseId, builder: (column) => column);
+
+  GeneratedColumn<String> get childId =>
+      $composableBuilder(column: $table.childId, builder: (column) => column);
+
+  GeneratedColumn<String> get reason =>
+      $composableBuilder(column: $table.reason, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$PickupAlertsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PickupAlertsTable,
+          PickupAlert,
+          $$PickupAlertsTableFilterComposer,
+          $$PickupAlertsTableOrderingComposer,
+          $$PickupAlertsTableAnnotationComposer,
+          $$PickupAlertsTableCreateCompanionBuilder,
+          $$PickupAlertsTableUpdateCompanionBuilder,
+          (
+            PickupAlert,
+            BaseReferences<_$AppDatabase, $PickupAlertsTable, PickupAlert>,
+          ),
+          PickupAlert,
+          PrefetchHooks Function()
+        > {
+  $$PickupAlertsTableTableManager(_$AppDatabase db, $PickupAlertsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PickupAlertsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PickupAlertsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PickupAlertsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> releaseId = const Value.absent(),
+                Value<String> childId = const Value.absent(),
+                Value<String> reason = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PickupAlertsCompanion(
+                releaseId: releaseId,
+                childId: childId,
+                reason: reason,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String releaseId,
+                required String childId,
+                required String reason,
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => PickupAlertsCompanion.insert(
+                releaseId: releaseId,
+                childId: childId,
+                reason: reason,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PickupAlertsTable, PickupAlert>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PickupAlertsTable,
+                    PickupAlert
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PickupAlertsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PickupAlertsTable,
+      PickupAlert,
+      $$PickupAlertsTableFilterComposer,
+      $$PickupAlertsTableOrderingComposer,
+      $$PickupAlertsTableAnnotationComposer,
+      $$PickupAlertsTableCreateCompanionBuilder,
+      $$PickupAlertsTableUpdateCompanionBuilder,
+      (
+        PickupAlert,
+        BaseReferences<_$AppDatabase, $PickupAlertsTable, PickupAlert>,
+      ),
+      PickupAlert,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2677,4 +3182,6 @@ class $AppDatabaseManager {
       $$CancelledCodesTableTableManager(_db, _db.cancelledCodes);
   $$SyncInfoTableTableManager get syncInfo =>
       $$SyncInfoTableTableManager(_db, _db.syncInfo);
+  $$PickupAlertsTableTableManager get pickupAlerts =>
+      $$PickupAlertsTableTableManager(_db, _db.pickupAlerts);
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/Features/account/providers/active_view_controller.dart';
 import 'package:kito/Features/register/presentation/widgets/status_filters.dart';
+import 'package:kito/Features/register/presentation/widgets/pickup_alerts_banner.dart';
 import 'package:kito/Features/register/presentation/widgets/register_row.dart';
 import 'package:kito/Features/register/presentation/widgets/sync_badge.dart';
 import 'package:kito/Features/register/providers/register_controller.dart';
@@ -143,6 +144,7 @@ class _RegisterState extends ConsumerState<Register> {
               ],
             ),
             const SizedBox(height: 16),
+            PickupAlertsBanner(children: children),
             StatusFilters(
               children: children,
               selected: _filters,
