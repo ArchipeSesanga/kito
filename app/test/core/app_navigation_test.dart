@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kito/Features/PickupCode/presentation/views/new_pick_up_code.dart';
 import 'package:kito/Features/PickupCode/presentation/views/pick_up_code_view.dart';
 import 'package:kito/Features/account/presentation/views/account.dart';
+import 'package:kito/Features/account/presentation/views/not_linked.dart';
 import 'package:kito/Features/account/providers/active_view_controller.dart';
 import 'package:kito/Features/PickupCode/providers/my_pickup_codes_provider.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
@@ -34,6 +35,8 @@ import '../helpers/screen.dart';
 
 void main() {
   late FakeAuthServices auth;
+  // What /me answers. A test can change it, then ask for /me again.
+  late List<MyMembership> roles;
 
   Future<void> pumpApp(
     WidgetTester tester, {
@@ -45,12 +48,13 @@ void main() {
     usePhone(tester);
     useFakeCamera(tester);
     auth = FakeAuthServices(signedIn: signedIn);
+    roles = memberships;
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           authServiceProvider.overrideWithValue(auth),
           activeViewStoreProvider.overrideWithValue(FakeViewStore()),
-          meProvider.overrideWith((ref) async => me(memberships)),
+          meProvider.overrideWith((ref) async => me(roles)),
           myDelegatesProvider.overrideWith((ref) async => []),
           myPickupCodesProvider.overrideWith((ref) async => codes),
           todayChildrenProvider.overrideWith((ref, _) => Stream.value([])),
@@ -273,4 +277,28 @@ void main() {
       expect(find.byType(NavigationBar), findsNothing);
     });
   }
+
+  testWidgets('with no memberships, the Not linked screen shows the App ID', (
+    tester,
+  ) async {
+    await pumpApp(tester, at: '/home', memberships: []);
+
+    expect(find.byType(NotLinked), findsOneWidget);
+    expect(find.text("You're not linked to a crèche yet"), findsOneWidget);
+    expect(find.text('@thandi1'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+  });
+
+  testWidgets('Check again goes to the parent screens once a crèche adds you', (
+    tester,
+  ) async {
+    await pumpApp(tester, at: '/home', memberships: []);
+
+    roles = [parentAt]; // the crèche added a child for this user
+    await tester.tap(find.text('Check again'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NotLinked), findsNothing);
+    expect(find.byType(Home), findsOneWidget);
+  });
 }

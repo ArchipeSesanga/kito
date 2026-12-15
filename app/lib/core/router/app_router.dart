@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:kito/Features/PickupCode/presentation/views/new_pick_up_code.dart';
 import 'package:kito/Features/PickupCode/presentation/views/my_code_view.dart';
 import 'package:kito/Features/account/presentation/views/account.dart';
+import 'package:kito/Features/account/presentation/views/not_linked.dart';
+import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/account/providers/active_view_controller.dart';
 import 'package:kito/Features/add/presentation/views/add.dart';
 import 'package:kito/Features/auth/presentation/views/login.dart';
@@ -20,11 +22,12 @@ import 'package:kito/core/router/app_shell.dart';
 final appRouterProvider = Provider<GoRouter>((ref) {
   final auth = ref.watch(authServiceProvider);
 
-  // Makes the router run "redirect" again after signing in or out, or after
-  // switching view
+  // Makes the router run "redirect" again after signing in or out, after
+  // switching view, or when the profile arrives
   final changed = ValueNotifier<int>(0);
   final subscription = auth.userChanges().listen((_) => changed.value++);
   ref.listen(activeViewControllerProvider, (_, _) => changed.value++);
+  ref.listen(meProvider, (_, _) => changed.value++);
 
   final router = GoRouter(
     initialLocation: '/login',
@@ -37,6 +40,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       if (!signedIn) return onAuthScreen ? null : '/login';
 
+      // Signed up, but no crèche has added them yet. Only when the profile
+      // has loaded: offline, we keep showing what they saw last time.
+      final me = ref.read(meProvider).value;
+      final notLinked =
+          me != null && !me.memberships.any((m) => viewRoleOf(m.role) != null);
+      if (notLinked) return location == '/not-linked' ? null : '/not-linked';
+
       // Which screens to show. Not a permission check.
       final view = ref.read(activeViewControllerProvider).value;
       final teacher = view?.role == ViewRole.practitioner;
@@ -46,7 +56,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           location.startsWith('/teacher/');
 
       // Each set of screens opens on its first tab
-      if (onAuthScreen || teacher != onTeacherScreen) {
+      if (onAuthScreen ||
+          location == '/not-linked' ||
+          teacher != onTeacherScreen) {
         return teacher ? '/register' : '/home';
       }
       return null;
@@ -55,6 +67,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // Outside the shell, so no bottom bar
       GoRoute(path: '/login', builder: (context, state) => const Login()),
       GoRoute(path: '/signup', builder: (context, state) => const Signup()),
+      GoRoute(
+        path: '/not-linked',
+        builder: (context, state) => const NotLinked(),
+      ),
 
       // The parent screens. One branch per tab; each keeps its own state
       StatefulShellRoute.indexedStack(
