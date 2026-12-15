@@ -65,8 +65,10 @@ class _SignupState extends ConsumerState<Signup> {
     final auth = ref.read(authServiceProvider);
     final api = ApiClient(ref.read(dioProvider));
     final container = ProviderScope.containerOf(context);
+    final signingUp = ref.read(signingUpProvider.notifier);
 
     setState(() => _isLoading = true);
+    signingUp.set(true);
     try {
       final credential = await auth.signUpWithEmail(email, password);
       try {
@@ -88,6 +90,7 @@ class _SignupState extends ConsumerState<Signup> {
     } catch (e) {
       show('$e'.replaceFirst('Exception: ', ''));
     } finally {
+      signingUp.set(false);
       if (mounted) setState(() => _isLoading = false);
     }
   }

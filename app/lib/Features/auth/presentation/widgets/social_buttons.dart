@@ -1,9 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/core/app_colors.dart';
 
 /// The "or" divider with the Google and Apple buttons.
-class SocialButtons extends StatelessWidget {
+class SocialButtons extends ConsumerStatefulWidget {
   const new({super.key});
+
+  @override
+  ConsumerState<SocialButtons> createState() => _SocialButtonsState();
+}
+
+class _SocialButtonsState extends ConsumerState<SocialButtons> {
+  bool _isLoading = false;
+
+  /// There is no navigation here: the router notices the sign-in by itself.
+  Future<void> _continueWithGoogle() async {
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _isLoading = true);
+    try {
+      await ref.read(authServiceProvider).signInWithGoogle();
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text('$e'.replaceFirst('Exception: ', ''))),
+      );
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,9 +48,7 @@ class SocialButtons extends StatelessWidget {
           ),
         ),
         OutlinedButton.icon(
-          onPressed: () {
-            // TODO: log in with Google
-          },
+          onPressed: _isLoading ? null : _continueWithGoogle,
           style: OutlinedButton.styleFrom(
             backgroundColor: AppColors.white,
             foregroundColor: AppColors.night,

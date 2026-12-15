@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:kito/Features/PickupCode/presentation/views/new_pick_up_code.dart';
 import 'package:kito/Features/PickupCode/presentation/views/my_code_view.dart';
 import 'package:kito/Features/account/presentation/views/account.dart';
+import 'package:kito/Features/account/presentation/views/complete_profile.dart';
 import 'package:kito/Features/account/presentation/views/not_linked.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/account/providers/active_view_controller.dart';
@@ -30,6 +31,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final subscription = auth.userChanges().listen((_) => changed.value++);
   ref.listen(activeViewControllerProvider, (_, _) => changed.value++);
   ref.listen(meProvider, (_, _) => changed.value++);
+  ref.listen(signingUpProvider, (_, _) => changed.value++);
 
   final router = GoRouter(
     initialLocation: '/login',
@@ -41,6 +43,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final onAuthScreen = location == '/login' || location == '/signup';
 
       if (!signedIn) return onAuthScreen ? null : '/login';
+
+      // Signed in with Google for the first time: Kito still needs a name and
+      // an App ID
+      if (isMissingProfile(ref.read(meProvider).error) &&
+          !ref.read(signingUpProvider)) {
+        return location == '/complete-profile' ? null : '/complete-profile';
+      }
 
       // Signed up, but no crèche has added them yet. Only when the profile
       // has loaded: offline, we keep showing what they saw last time.
@@ -61,6 +70,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // Each set of screens opens on its first tab
       if (onAuthScreen ||
           location == '/not-linked' ||
+          location == '/complete-profile' ||
           teacher != onTeacherScreen) {
         return teacher ? '/register' : '/home';
       }
@@ -70,6 +80,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // Outside the shell, so no bottom bar
       GoRoute(path: '/login', builder: (context, state) => const Login()),
       GoRoute(path: '/signup', builder: (context, state) => const Signup()),
+      GoRoute(
+        path: '/complete-profile',
+        builder: (context, state) => const CompleteProfile(),
+      ),
       GoRoute(
         path: '/not-linked',
         builder: (context, state) => const NotLinked(),

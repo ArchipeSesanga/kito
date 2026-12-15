@@ -61,6 +61,14 @@ Choose Android and iOS. This creates three files, all ignored by git:
 - `android/app/google-services.json`
 - `ios/Runner/GoogleService-Info.plist`
 
+**Google sign-in on Android** also needs your debug key in Firebase. Print its SHA-1 and SHA-256:
+
+```bash
+keytool -list -v -alias androiddebugkey -keystore ~/.android/debug.keystore -storepass android
+```
+
+Add both to the `com.kito.kito.dev` app in the Firebase project settings, then run `flutterfire configure` again.
+
 ### 3. Add the pickup code key
 
 The teacher's phone checks pickup codes **without signal**. The API signs each code with a private key,

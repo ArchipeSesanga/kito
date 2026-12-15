@@ -22,8 +22,23 @@
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<!-- REVERSED_CLIENT_ID in GoogleService-Info.plist, for Google sign-in -->
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.258298551484-pbrdo1vqo6pqt54qpt6hpndeng0s20hh</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<!-- CLIENT_ID in GoogleService-Info.plist, for Google sign-in -->
+	<key>GIDClientID</key>
+	<string>258298551484-pbrdo1vqo6pqt54qpt6hpndeng0s20hh.apps.googleusercontent.com</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kito/Features/PickupCode/presentation/views/pick_up_code_view.dart';
 import 'package:kito/Features/account/presentation/views/account.dart';
+import 'package:kito/Features/account/presentation/views/complete_profile.dart';
 import 'package:kito/Features/account/providers/active_view_controller.dart';
 import 'package:kito/Features/PickupCode/providers/my_pickup_codes_provider.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
@@ -37,6 +38,7 @@ void main() {
     'Onboarding': const Onboarding(),
     'Login': const Login(),
     'Signup': const Signup(),
+    'Complete profile': const CompleteProfile(),
     'Home': const Home(),
     'Add': const Add(),
     'Account': const Account(),
