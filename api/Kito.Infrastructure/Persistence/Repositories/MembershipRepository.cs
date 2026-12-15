@@ -22,6 +22,18 @@ public class MembershipRepository(KitoDbContext db) : IMembershipRepository
         db.Memberships.AnyAsync(m =>
             m.UserId == userId && m.CentreId == centreId && m.Role == Role.Practitioner, ct);
 
+    public Task AddIfNewAsync(Guid userId, Guid centreId, Role role, CancellationToken ct) =>
+        db.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO "Memberships" ("Id", "UserId", "CentreId", "Role")
+            VALUES ({Guid.NewGuid()}, {userId}, {centreId}, {role.ToString()})
+            ON CONFLICT DO NOTHING
+            """, ct);
+
+    public Task RemoveAsync(Guid userId, Guid centreId, Role role, CancellationToken ct) =>
+        db.Memberships
+            .Where(m => m.UserId == userId && m.CentreId == centreId && m.Role == role)
+            .ExecuteDeleteAsync(ct);
+
     public async Task<bool> TeachesAllAsync(Guid userId, IReadOnlyCollection<Guid> childIds, CancellationToken ct)
     {
         var allowed = await db.Children

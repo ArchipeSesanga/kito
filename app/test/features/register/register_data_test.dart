@@ -99,6 +99,37 @@ void main() {
     expect(container.read(syncControllerProvider), isFalse);
   });
 
+  test('the register lists every class, by class and then name', () async {
+    Map<String, Object?> kid(String id, String name, String className) => {
+      'id': id,
+      'firstName': name,
+      'lastName': 'Test',
+      'classGroupId': className,
+      'className': className,
+      'todayStatus': DayStatus.notHere,
+      'lastEventAt': null,
+    };
+    server.body = {
+      ...serverHas(DayStatus.notHere),
+      'children': [
+        kid('k1', 'Zola', 'Butterflies'),
+        kid('k2', 'Amo', 'Sunflowers'),
+        kid('k3', 'Bongi', 'Butterflies'),
+      ],
+    };
+    await sync();
+
+    // Listened to, so the provider stays alive while it loads
+    final listening = container.listen(todayChildrenProvider('c1'), (_, _) {});
+    addTearDown(listening.close);
+    final shown = await container.read(todayChildrenProvider('c1').future);
+
+    expect(
+      [for (final c in shown) '${c.className} ${c.firstName}'],
+      ['Butterflies Bongi', 'Butterflies Zola', 'Sunflowers Amo'],
+    );
+  });
+
   test('a failed sync keeps the old data and says it failed', () async {
     server.body = serverHas(DayStatus.isIn);
     await sync();

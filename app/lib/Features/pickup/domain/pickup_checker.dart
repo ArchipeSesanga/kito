@@ -88,19 +88,23 @@ class PickupChecker {
     )..where((c) => c.codeId.equals(codeId))).getSingleOrNull();
     if (used != null) return const Refused(RefusedReason.alreadyUsed);
 
-    // The teacher needs the child's name. If we don't have it, sync first
+    // The code itself is genuine. If this phone doesn't know the child yet
+    // (added after the last sync), it can still be released: the teacher is
+    // told to sync.
     final child = await (db.select(
       db.children,
     )..where((c) => c.id.equals(childId))).getSingleOrNull();
-    if (child == null) return const Refused(RefusedReason.notSynced);
 
     return Valid(
       PickupDetails(
         codeId: codeId,
         childId: childId,
-        childName: '${child.firstName} ${child.lastName}',
+        childName: child == null
+            ? 'Not on this phone yet'
+            : '${child.firstName} ${child.lastName}',
         collectorName: collectorName,
         validUntil: until,
+        childOnThisPhone: child != null,
       ),
     );
   }

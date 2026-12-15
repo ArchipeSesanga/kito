@@ -11,6 +11,7 @@ Built with ASP.NET Core (.NET 10), PostgreSQL and Firebase Auth.
 | **Centre** | A crèche. |
 | **Parent** | Has one or more children at a centre. |
 | **Practitioner** | A teacher at a centre. |
+| **Admin** | Runs a centre: also makes and removes teachers. |
 | **Collector** | Someone a parent trusts to fetch their child. |
 | **Pickup code** | A parent's permission to collect one child, on one day, between two times. Works once. |
 | **Release** | The record that the child was handed over. |
@@ -80,7 +81,7 @@ Everything except health needs a **Firebase ID token**. The API only checks toke
 The Firebase project is set in [appsettings.Development.json](Kito.Api/appsettings.Development.json).
 
 **Get test users.** In the Firebase console, turn on Email/Password sign-in and add two users
-(a parent and a teacher). Ask a teammate for access to the project if you don't have it.
+(a parent and a teacher), and a third for yourself as admin if you like. Ask a teammate for access to the project if you don't have it.
 
 **Get sample data.** Give the API their Firebase **User UIDs**, then reset the database so it fills again:
 
@@ -88,12 +89,14 @@ The Firebase project is set in [appsettings.Development.json](Kito.Api/appsettin
 # in api/
 dotnet user-secrets set "DevSeed:ParentUid"  "<parent's User UID>"  --project Kito.Api
 dotnet user-secrets set "DevSeed:TeacherUid" "<teacher's User UID>" --project Kito.Api
+# Optional: an admin who is also a teacher at Kito
+dotnet user-secrets set "DevSeed:AdminUid"   "<admin's User UID>"   --project Kito.Api
 
 # in the repository root. WARNING: this deletes your local database
 docker compose down -v && docker compose up -d
 ```
 
-Run the API again. You now have a crèche with a teacher, a parent, two children and one collector.
+Run the API again. You now have a crèche called **Kito** with a teacher, a parent, two children and one collector.
 
 **Get a token** (it lasts one hour). The Web API key is in the Firebase console under Project settings.
 
@@ -113,7 +116,7 @@ All paths start with `/api/v1`. Scalar has the full details.
 | Method and path | Who | What it does |
 |---|---|---|
 | `GET /health` | anyone | Is the API running? |
-| `POST /me` | logged in | Create my account (first login) |
+| `POST /me` | logged in | Create my account (first login). You belong to no centre until a crèche adds you |
 | `GET /me` | logged in | My profile |
 | `GET /collectors` | parent | List my collectors |
 | `POST /collectors/lookup` | parent | Find a Kito user by exact email or App ID (10 a minute) |
@@ -129,6 +132,14 @@ All paths start with `/api/v1`. Scalar has the full details.
 | `GET /centres/{centreId}/cancelled-pickup-codes` | teacher | Cancelled codes only |
 | `POST /attendance-events` | teacher | Upload check-ins and check-outs |
 | `POST /releases` | teacher | Upload who was collected |
+| `GET /centres/{centreId}/users?search=&filter=&page=` | teacher or admin | Everyone with an account, 50 a page. Names and App IDs only |
+| `POST /centres/{centreId}/children` | teacher or admin | Add a child and their parent (safe to repeat) |
+| `POST /centres/{centreId}/children/{childId}/parents` | teacher or admin | Link another parent |
+| `DELETE /centres/{centreId}/parents/{userId}` | teacher or admin | Remove a parent from the centre. The children stay |
+| `GET /centres/{centreId}/families` | teacher or admin | Parents with their children |
+| `GET /centres/{centreId}/classes` | teacher or admin | The centre's classes |
+| `POST /centres/{centreId}/staff` | admin | Make someone a teacher |
+| `DELETE /centres/{centreId}/staff/{userId}` | admin | Remove a teacher (not yourself) |
 
 ## Not built yet
 

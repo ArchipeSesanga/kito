@@ -33,6 +33,8 @@ public class MeController(MeService me) : KitoController
     /// Your name and App ID don't change, but "email verified" is refreshed from the token.
     /// Call this again (with a fresh token) after you verify your email.
     ///
+    /// A new account belongs to no centre. A crèche links you later, using your App ID.
+    ///
     /// Your email is read from the Firebase token, not from the body.
     /// The App ID is saved in small letters and must be 3 to 30 letters or numbers.
     /// </remarks>

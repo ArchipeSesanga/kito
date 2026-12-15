@@ -1,11 +1,36 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kito/Features/pickup/domain/pickup_check_result.dart';
 import 'package:kito/Features/pickup/presentation/pickup_result_screen.dart';
+import 'package:kito/Features/pickup/providers/release_controller.dart';
 
 import '../../helpers/screen.dart';
 
+/// Remembers releases instead of saving them.
+class FakeReleases extends Fake implements ReleaseController {
+  final released = <(String, String, bool)>[];
+
+  @override
+  Future<bool> confirm({
+    required String codeId,
+    required String childId,
+    required bool idChecked,
+  }) async {
+    released.add((codeId, childId, idChecked));
+    return true;
+  }
+}
+
 void main() {
+  late FakeReleases releases;
+  setUp(() => releases = FakeReleases());
+
+  Widget app(Widget home) => ProviderScope(
+    overrides: [releaseControllerProvider.overrideWithValue(releases)],
+    child: MaterialApp(home: home),
+  );
+
   final valid = Valid(
     PickupDetails(
       codeId: 'code-1',
@@ -19,17 +44,21 @@ void main() {
 
   /// Opens the screen on top of another one, so there is somewhere to go back.
   Future<void> openResult(WidgetTester tester, PickupCheckResult result) async {
-    await pumpScreen(
-      tester,
-      Builder(
-        builder: (context) => TextButton(
-          onPressed: () => Navigator.push(
-            context,
-            MaterialPageRoute<void>(
-              builder: (_) => PickupResultScreen(result: result),
+    usePhone(tester);
+    await tester.pumpWidget(
+      app(
+        Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => PickupResultScreen(result: result),
+                ),
+              ),
+              child: const Text('Open'),
             ),
           ),
-          child: const Text('Open'),
         ),
       ),
     );
@@ -52,13 +81,51 @@ void main() {
     }
   });
 
-  testWidgets('Confirm release says nothing is saved yet', (tester) async {
+  testWidgets('releasing needs the ID check, then saves and goes back', (
+    tester,
+  ) async {
     await openResult(tester, valid);
 
     await tester.tap(find.text('Confirm release'));
     await tester.pump();
+    expect(releases.released, isEmpty);
 
-    expect(find.text('Releases are not saved yet'), findsOneWidget);
+    await tester.tap(find.text('I have checked their ID'));
+    await tester.pump();
+    await tester.tap(find.text('Confirm release'));
+    await tester.pumpAndSettle();
+
+    expect(releases.released, [('code-1', 'child-1', true)]);
+    expect(find.byType(PickupResultScreen), findsNothing);
+    expect(find.text('Released to Test Collector'), findsOneWidget);
+  });
+
+  testWidgets('a child not on this phone yet: release, and say to sync', (
+    tester,
+  ) async {
+    final unknown = Valid(
+      PickupDetails(
+        codeId: 'code-1',
+        childId: 'child-1',
+        childName: 'Not on this phone yet',
+        collectorName: 'Test Collector',
+        validUntil: DateTime.utc(2026, 12, 14, 16),
+        childOnThisPhone: false,
+      ),
+    );
+    await openResult(tester, unknown);
+    expect(find.text(outOfDateWarning), findsOneWidget);
+
+    await tester.tap(find.text('I have checked their ID'));
+    await tester.pump();
+    await tester.tap(find.text('Confirm release'));
+    await tester.pumpAndSettle();
+
+    expect(releases.released, [('code-1', 'child-1', true)]);
+    expect(
+      find.text('Released to Test Collector. $outOfDateWarning'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a refusal has no way to release', (tester) async {
@@ -67,13 +134,13 @@ void main() {
     expect(find.text('Do not release'), findsOneWidget);
     expect(find.text('This code has expired.'), findsOneWidget);
     expect(find.text('Confirm release'), findsNothing);
-    expect(find.text('Call parent'), findsOneWidget);
+    expect(find.text('Scan again'), findsOneWidget);
   });
 
   testWidgets('each reason has its own explanation', (tester) async {
     final messages = <String>{};
     for (final reason in RefusedReason.values) {
-      await pumpScreen(tester, PickupResultScreen(result: Refused(reason)));
+      await tester.pumpWidget(app(PickupResultScreen(result: Refused(reason))));
       final shown = tester
           .widgetList<Text>(find.byType(Text))
           .map((t) => t.data);

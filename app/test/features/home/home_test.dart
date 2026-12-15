@@ -10,7 +10,7 @@ import 'package:kito/Features/collectors/presentation/widgets/collector_request_
 import 'package:kito/Features/home/presentation/views/home.dart';
 import 'package:kito/Features/home/presentation/widgets/check_time.dart';
 import 'package:kito/Features/home/presentation/widgets/child_header.dart';
-import 'package:kito/Features/home/presentation/widgets/requests_tab_label.dart';
+import 'package:kito/Features/home/presentation/widgets/badge_tab_label.dart';
 import 'package:kito/core/app_colors.dart';
 
 import '../../helpers/fake_data.dart';
@@ -91,6 +91,22 @@ void main() {
       expect(find.text('Zee'), findsNothing);
     });
 
+    testWidgets('a new code appears with a badge, without a restart', (
+      tester,
+    ) async {
+      final codes = <MyPickupCode>[];
+      await pumpHome(tester, codes: codes);
+      expect(find.text('No one to fetch'), findsOneWidget);
+
+      codes.add(code('Amo', youCollect: true)); // someone sends one
+      await tester.pump(homeRefreshEvery);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Amo'), findsOneWidget);
+      // Both badges: one code to fetch and one request
+      expect(find.text('1'), findsNWidgets(2));
+    });
+
     testWidgets('My children shows each child and crèche', (tester) async {
       await pumpHome(tester);
 
@@ -160,9 +176,13 @@ void main() {
     }
   });
 
-  group('RequestsTabLabel', () {
-    Future<void> pumpLabel(WidgetTester tester, int count) =>
-        pumpScreen(tester, Scaffold(body: RequestsTabLabel(count: count)));
+  group('BadgeTabLabel', () {
+    Future<void> pumpLabel(WidgetTester tester, int count) => pumpScreen(
+      tester,
+      Scaffold(
+        body: BadgeTabLabel(text: 'Requests', count: count),
+      ),
+    );
 
     testWidgets('shows the count', (tester) async {
       await pumpLabel(tester, 3);

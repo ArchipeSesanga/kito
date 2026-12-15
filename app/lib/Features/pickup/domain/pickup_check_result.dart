@@ -9,12 +9,17 @@ class PickupDetails {
     required this.childName,
     required this.collectorName,
     required this.validUntil,
+    this.childOnThisPhone = true,
   });
   final String codeId;
   final String childId;
   final String childName;
   final String collectorName;
   final DateTime validUntil; // UTC
+
+  /// False when the child is not in this phone's register yet (not synced).
+  /// The release is still recorded, and the teacher is told to sync.
+  final bool childOnThisPhone;
 }
 
 class Valid extends PickupCheckResult {

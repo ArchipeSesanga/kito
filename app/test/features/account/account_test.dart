@@ -27,8 +27,8 @@ void main() {
   late MockDbKeyStore keys;
   late FakeViewStore view;
 
-  Future<void> pumpAccount(WidgetTester tester) {
-    auth = FakeAuthServices(signedIn: true);
+  Future<void> pumpAccount(WidgetTester tester, {bool verified = true}) {
+    auth = FakeAuthServices(signedIn: true)..verified = verified;
     keys = MockDbKeyStore();
     view = FakeViewStore('parent|c2');
     when(keys.delete).thenAnswer((_) async {});
@@ -64,6 +64,39 @@ void main() {
 
     expect(find.byType(KitoAppBar), findsOneWidget);
     expect(find.text('Thandi Nkosi'), findsOneWidget);
+  });
+
+  testWidgets('a verified email shows no reminder', (tester) async {
+    await pumpAccount(tester);
+    await tester.pump();
+
+    expect(find.text('Verify your email'), findsNothing);
+  });
+
+  testWidgets('an unverified email can be sent a link', (tester) async {
+    await pumpAccount(tester, verified: false);
+    when(auth.sendEmailVerification).thenAnswer((_) async {});
+    await tester.pump();
+
+    await tester.tap(find.text('Send verification email'));
+    await tester.pump();
+
+    verify(auth.sendEmailVerification).called(1);
+    expect(find.textContaining('Email sent'), findsOneWidget);
+  });
+
+  testWidgets('the reminder goes once the link has been tapped', (
+    tester,
+  ) async {
+    await pumpAccount(tester, verified: false);
+    when(auth.refreshEmailVerification)
+        .thenAnswer((_) async => auth.verified = true);
+    await tester.pump();
+
+    await tester.tap(find.text("I've verified my email"));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Verify your email'), findsNothing);
   });
 
   testWidgets('Log out wipes the local data, then signs out', (tester) async {

@@ -1,4 +1,4 @@
 namespace Kito.Domain;
 
-/// <summary>Practitioner means teacher. No endpoint uses Admin yet.</summary>
+/// <summary>Practitioner means teacher. Admin also makes and removes staff.</summary>
 public enum Role { Parent, Practitioner, Admin }

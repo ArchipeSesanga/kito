@@ -902,6 +902,838 @@
         }
       }
     },
+    "/api/v1/centres/{centreId}/users": {
+      "get": {
+        "tags": [
+          "Manage"
+        ],
+        "summary": "List users (staff)",
+        "description": "Everyone with a Kito account, sorted by name, 50 per page. No emails: only names and App IDs.\n\n`search` matches part of a name or App ID, ignoring capitals and a leading @.",
+        "parameters": [
+          {
+            "name": "centreId",
+            "in": "path",
+            "description": "The centre you work at.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Part of a name or App ID. Leave out to list everyone.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "All, Parents, Staff (practitioners and admins) or NotLinked (no role here).",
+            "schema": {
+              "default": 0,
+              "$ref": "#/components/schemas/UserFilter"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Which page, starting at 1.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of users.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/CentreUserPage"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CentreUserPage"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CentreUserPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The page is below 1, or the search is too long.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or the token is invalid or expired.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "You are not a practitioner or admin at this centre.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/centres/{centreId}/children": {
+      "post": {
+        "tags": [
+          "Manage"
+        ],
+        "summary": "Add a child and their parent (staff)",
+        "description": "In one step: the user becomes a Parent here (if they weren't), the child is created,\nand the two are linked.\n\nSafe to repeat: sending the same `id` again returns the child you already added.",
+        "parameters": [
+          {
+            "name": "centreId",
+            "in": "path",
+            "description": "The centre you work at.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The child, their class and their parent.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddChildRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddChildRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddChildRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The child.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyChild"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyChild"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyChild"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A name is missing or too long, or the id is empty.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or the token is invalid or expired.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "You are not staff here, or there is no such class here or no such user.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/centres/{centreId}/children/{childId}/parents": {
+      "post": {
+        "tags": [
+          "Manage"
+        ],
+        "summary": "Link another parent to a child (staff)",
+        "description": "The user becomes a Parent here if they weren't. Linking twice is fine.",
+        "parameters": [
+          {
+            "name": "centreId",
+            "in": "path",
+            "description": "The centre you work at.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "childId",
+            "in": "path",
+            "description": "A child at this centre.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The parent.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkParentRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkParentRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkParentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Linked."
+          },
+          "401": {
+            "description": "No token, or the token is invalid or expired.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "You are not staff here, or there is no such child here or no such user.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/centres/{centreId}/parents/{userId}": {
+      "delete": {
+        "tags": [
+          "Manage"
+        ],
+        "summary": "Remove a parent from the centre (staff)",
+        "description": "Takes away their Parent role here and unlinks them from their children here.\nThe children and the account stay. Their pickup codes that could still be used are cancelled.\nRemoving twice is fine.\n\nA teacher's phone only learns about the cancelled codes at its next sync (see docs/decisions/0004).",
+        "parameters": [
+          {
+            "name": "centreId",
+            "in": "path",
+            "description": "The centre you work at.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "description": "The parent.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed."
+          },
+          "401": {
+            "description": "No token, or the token is invalid or expired.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "You are not a practitioner or admin at this centre.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/centres/{centreId}/staff": {
+      "post": {
+        "tags": [
+          "Manage"
+        ],
+        "summary": "Make someone staff (admin)",
+        "description": "They become a Practitioner (teacher) here. Doing it twice is fine.",
+        "parameters": [
+          {
+            "name": "centreId",
+            "in": "path",
+            "description": "The centre you are an admin of.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Who.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddStaffRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddStaffRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddStaffRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "They are staff."
+          },
+          "401": {
+            "description": "No token, or the token is invalid or expired.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "You are not an admin at this centre, or there is no such user.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/centres/{centreId}/staff/{userId}": {
+      "delete": {
+        "tags": [
+          "Manage"
+        ],
+        "summary": "Remove staff (admin)",
+        "description": "Takes away their Practitioner role here. The account stays. Removing twice is fine.",
+        "parameters": [
+          {
+            "name": "centreId",
+            "in": "path",
+            "description": "The centre you are an admin of.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "description": "Who.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "They are no longer staff."
+          },
+          "401": {
+            "description": "No token, or the token is invalid or expired.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "You are not an admin at this centre.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "You tried to remove yourself.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/centres/{centreId}/families": {
+      "get": {
+        "tags": [
+          "Manage"
+        ],
+        "summary": "List families (staff)",
+        "parameters": [
+          {
+            "name": "centreId",
+            "in": "path",
+            "description": "The centre you work at.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Parents here, sorted by name, each with their children here.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Family"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Family"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Family"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or the token is invalid or expired.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "You are not a practitioner or admin at this centre.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/centres/{centreId}/classes": {
+      "get": {
+        "tags": [
+          "Manage"
+        ],
+        "summary": "List classes (staff)",
+        "parameters": [
+          {
+            "name": "centreId",
+            "in": "path",
+            "description": "The centre you work at.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Classes, sorted by name.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CentreClass"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CentreClass"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CentreClass"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or the token is invalid or expired.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "You are not a practitioner or admin at this centre.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/me": {
       "get": {
         "tags": [
@@ -982,7 +1814,7 @@
           "Me"
         ],
         "summary": "Create my account (first login)",
-        "description": "Safe to call again: if you already have an account you get your profile back.\nYour name and App ID don't change, but \"email verified\" is refreshed from the token.\nCall this again (with a fresh token) after you verify your email.\n\nYour email is read from the Firebase token, not from the body.\nThe App ID is saved in small letters and must be 3 to 30 letters or numbers.",
+        "description": "Safe to call again: if you already have an account you get your profile back.\nYour name and App ID don't change, but \"email verified\" is refreshed from the token.\nCall this again (with a fresh token) after you verify your email.\n\nA new account belongs to no centre. A crèche links you later, using your App ID.\n\nYour email is read from the Firebase token, not from the body.\nThe App ID is saved in small letters and must be 3 to 30 letters or numbers.",
         "requestBody": {
           "description": "The name and App ID you want.",
           "content": {
@@ -1143,7 +1975,7 @@
             }
           },
           "400": {
-            "description": "The window ends before it starts, or the date is in the past.",
+            "description": "The window ends before it starts, or has already ended.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -1720,6 +2552,56 @@
   },
   "components": {
     "schemas": {
+      "AddChildRequest": {
+        "required": [
+          "id",
+          "firstName",
+          "lastName",
+          "classGroupId",
+          "parentUserId"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Made by the phone. Reuse it when retrying, so the child is saved only once.",
+            "format": "uuid"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "1 to 100 characters."
+          },
+          "lastName": {
+            "type": "string",
+            "description": "1 to 100 characters."
+          },
+          "classGroupId": {
+            "type": "string",
+            "description": "A class at this centre.",
+            "format": "uuid"
+          },
+          "parentUserId": {
+            "type": "string",
+            "description": "Any Kito user. They become a Parent at this centre if they aren't already.",
+            "format": "uuid"
+          }
+        },
+        "description": "Add a child and their parent."
+      },
+      "AddStaffRequest": {
+        "required": [
+          "userId"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "description": "Any Kito user. They become a Practitioner (teacher) at this centre.",
+            "format": "uuid"
+          }
+        },
+        "description": "Make someone staff."
+      },
       "AttendanceEventDto": {
         "required": [
           "id",
@@ -1800,6 +2682,25 @@
         },
         "description": "The cancelled codes a teacher's phone must refuse."
       },
+      "CentreClass": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The class id.",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "The class name, like \"Sunflowers\"."
+          }
+        },
+        "description": "A class at the centre."
+      },
       "CentreSyncResponse": {
         "required": [
           "serverTime",
@@ -1830,6 +2731,71 @@
           }
         },
         "description": "Everything a teacher's phone needs to keep working without signal."
+      },
+      "CentreUser": {
+        "required": [
+          "id",
+          "displayName",
+          "appId",
+          "rolesHere",
+          "childrenHere"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Their Kito user id.",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string",
+            "description": "Their name."
+          },
+          "appId": {
+            "type": "string",
+            "description": "Their unique handle."
+          },
+          "rolesHere": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Parent, Practitioner and/or Admin at this centre. Empty if none."
+          },
+          "childrenHere": {
+            "type": "integer",
+            "description": "How many children at this centre they are a parent of.",
+            "format": "int32"
+          }
+        },
+        "description": "Someone with a Kito account. No email or phone number: staff only need the name and App ID."
+      },
+      "CentreUserPage": {
+        "required": [
+          "users",
+          "page",
+          "hasMore"
+        ],
+        "type": "object",
+        "properties": {
+          "users": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CentreUser"
+            },
+            "description": "Up to 50, sorted by name."
+          },
+          "page": {
+            "type": "integer",
+            "description": "This page's number, starting at 1.",
+            "format": "int32"
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "True if there is another page after this one."
+          }
+        },
+        "description": "One page of users."
       },
       "ChildAttendance": {
         "required": [
@@ -2123,6 +3089,73 @@
         },
         "description": "What a parent sends to create a pickup code."
       },
+      "Family": {
+        "required": [
+          "parentId",
+          "displayName",
+          "appId",
+          "children"
+        ],
+        "type": "object",
+        "properties": {
+          "parentId": {
+            "type": "string",
+            "description": "The parent's Kito user id.",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string",
+            "description": "The parent's name."
+          },
+          "appId": {
+            "type": "string",
+            "description": "The parent's App ID."
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FamilyChild"
+            },
+            "description": "Their children at this centre, sorted by first name. Can be empty."
+          }
+        },
+        "description": "A parent at the centre and their children there."
+      },
+      "FamilyChild": {
+        "required": [
+          "id",
+          "firstName",
+          "lastName",
+          "classGroupId",
+          "className"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The child's id.",
+            "format": "uuid"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "First name."
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Last name."
+          },
+          "classGroupId": {
+            "type": "string",
+            "description": "The child's class.",
+            "format": "uuid"
+          },
+          "className": {
+            "type": "string",
+            "description": "The class name."
+          }
+        },
+        "description": "A child at the centre."
+      },
       "HealthResponse": {
         "required": [
           "status"
@@ -2135,6 +3168,20 @@
           }
         },
         "description": "The answer from the health check."
+      },
+      "LinkParentRequest": {
+        "required": [
+          "parentUserId"
+        ],
+        "type": "object",
+        "properties": {
+          "parentUserId": {
+            "type": "string",
+            "description": "Any Kito user. They become a Parent at this centre if they aren't already.",
+            "format": "uuid"
+          }
+        },
+        "description": "Link another parent to a child."
       },
       "MeResponse": {
         "required": [
@@ -2523,6 +3570,10 @@
         "type": "integer",
         "description": "Where a child is today: NotHere, In or GoneHome."
       },
+      "UserFilter": {
+        "type": "integer",
+        "description": "Which users to list."
+      },
       "ValidationProblemDetails": {
         "type": "object",
         "properties": {
@@ -2594,6 +3645,10 @@
     {
       "name": "Health",
       "description": "A quick check that the API is running. No login needed."
+    },
+    {
+      "name": "Manage",
+      "description": "Practitioners and admins add children and link or remove parents. Only admins make or remove staff. Anyone else gets 404."
     },
     {
       "name": "Me",

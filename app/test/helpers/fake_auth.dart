@@ -12,6 +12,12 @@ class FakeAuthServices extends Mock implements AuthServices {
     : _user = signedIn ? _FakeUser() : null;
 
   User? _user;
+
+  /// Set to false to test an unverified email.
+  bool verified = true;
+
+  @override
+  bool get isEmailVerified => verified;
   final _changes = StreamController<User?>.broadcast();
 
   @override

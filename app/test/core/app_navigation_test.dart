@@ -4,18 +4,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kito/Features/PickupCode/presentation/views/new_pick_up_code.dart';
 import 'package:kito/Features/PickupCode/presentation/views/pick_up_code_view.dart';
 import 'package:kito/Features/account/presentation/views/account.dart';
+import 'package:kito/Features/account/presentation/views/not_linked.dart';
 import 'package:kito/Features/account/providers/active_view_controller.dart';
 import 'package:kito/Features/PickupCode/providers/my_pickup_codes_provider.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
+import 'package:kito/Features/add/presentation/views/add.dart';
+import 'package:kito/Features/add/providers/my_delegates_provider.dart';
 import 'package:kito/Features/auth/presentation/views/login.dart';
 import 'package:kito/Features/auth/presentation/views/signup.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/Features/messages/presentation/views/messages.dart';
 import 'package:kito/Features/qr/presentation/views/pickup_scanner_screen.dart';
 import 'package:kito/Features/register/presentation/views/register.dart';
+import 'package:kito/Features/register/providers/pickup_alerts_provider.dart';
 import 'package:kito/Features/register/providers/register_providers.dart';
 import 'package:kito/Features/register/providers/sync_controller.dart';
 import 'package:kito/Features/home/presentation/views/home.dart';
+import 'package:kito/Features/manage/data/manage_repository.dart';
+import 'package:kito/Features/manage/presentation/views/manage.dart';
 import 'package:kito/Features/home/presentation/widgets/child_card.dart';
 import 'package:kito/Features/home/presentation/widgets/pickup_card.dart';
 import 'package:kito/api/generated/me/models/my_membership.dart';
@@ -29,9 +35,12 @@ import '../helpers/fake_camera.dart';
 import '../helpers/fake_data.dart';
 import '../helpers/fake_view.dart';
 import '../helpers/screen.dart';
+import '../helpers/fake_manage.dart';
 
 void main() {
   late FakeAuthServices auth;
+  // What /me answers. A test can change it, then ask for /me again.
+  late List<MyMembership> roles;
 
   Future<void> pumpApp(
     WidgetTester tester, {
@@ -43,16 +52,20 @@ void main() {
     usePhone(tester);
     useFakeCamera(tester);
     auth = FakeAuthServices(signedIn: signedIn);
+    roles = memberships;
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           authServiceProvider.overrideWithValue(auth),
           activeViewStoreProvider.overrideWithValue(FakeViewStore()),
-          meProvider.overrideWith((ref) async => me(memberships)),
+          meProvider.overrideWith((ref) async => me(roles)),
+          myDelegatesProvider.overrideWith((ref) async => []),
           myPickupCodesProvider.overrideWith((ref) async => codes),
           todayChildrenProvider.overrideWith((ref, _) => Stream.value([])),
+          pickupAlertsProvider.overrideWith((ref) => Stream.value([])),
           syncInfoProvider.overrideWith((ref) => Stream.value(null)),
           syncControllerProvider.overrideWith(FakeSync.new),
+          manageRepositoryProvider.overrideWithValue(FakeManageRepository([])),
         ],
         child: const KitoApp(baseUrl: 'http://test'),
       ),
@@ -92,7 +105,7 @@ void main() {
     await tester.tap(tab('Add delegate'));
     await tester.pumpAndSettle();
     expect(selectedTab(tester), 1);
-    expect(find.text('Add'), findsOneWidget);
+    expect(find.byType(Add), findsOneWidget);
 
     await tester.tap(tab('Messages'));
     await tester.pumpAndSettle();
@@ -104,11 +117,11 @@ void main() {
     expect(find.byType(Account), findsOneWidget);
   });
 
-  testWidgets('a teacher starts on Register with three tabs', (tester) async {
+  testWidgets('a teacher starts on Register with four tabs', (tester) async {
     await pumpApp(tester, at: '/home', memberships: [teacherAt]);
 
     expect(find.byType(Register), findsOneWidget);
-    for (final label in ['Register', 'Scan', 'Account']) {
+    for (final label in ['Register', 'Scan', 'Manage', 'Account']) {
       expect(tab(label), findsOneWidget);
     }
     expect(tab('Home'), findsNothing);
@@ -116,6 +129,10 @@ void main() {
     await tester.tap(tab('Scan'));
     await tester.pumpAndSettle();
     expect(find.byType(PickupScannerScreen), findsOneWidget);
+
+    await tester.tap(tab('Manage'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Manage), findsOneWidget);
   });
 
   testWidgets('switching view goes to the first tab of the other screens', (
@@ -270,4 +287,28 @@ void main() {
       expect(find.byType(NavigationBar), findsNothing);
     });
   }
+
+  testWidgets('with no memberships, the Not linked screen shows the App ID', (
+    tester,
+  ) async {
+    await pumpApp(tester, at: '/home', memberships: []);
+
+    expect(find.byType(NotLinked), findsOneWidget);
+    expect(find.text("You're not linked to a crèche yet"), findsOneWidget);
+    expect(find.text('@thandi1'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+  });
+
+  testWidgets('Check again goes to the parent screens once a crèche adds you', (
+    tester,
+  ) async {
+    await pumpApp(tester, at: '/home', memberships: []);
+
+    roles = [parentAt]; // the crèche added a child for this user
+    await tester.tap(find.text('Check again'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NotLinked), findsNothing);
+    expect(find.byType(Home), findsOneWidget);
+  });
 }

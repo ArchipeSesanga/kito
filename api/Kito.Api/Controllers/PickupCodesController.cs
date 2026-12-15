@@ -22,7 +22,7 @@ public class PickupCodesController(PickupCodeService pickupCodes) : KitoControll
     /// </remarks>
     /// <param name="req">Which child, who collects, and when.</param>
     /// <response code="200">The new code.</response>
-    /// <response code="400">The window ends before it starts, or the date is in the past.</response>
+    /// <response code="400">The window ends before it starts, or has already ended.</response>
     /// <response code="401">No token, or the token is invalid or expired.</response>
     /// <response code="404">You are not this child's parent, or the collector is not yours.</response>
     /// <response code="409">The collector has not accepted your request yet.</response>

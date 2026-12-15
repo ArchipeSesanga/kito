@@ -48,18 +48,12 @@ class RegisterController extends _$RegisterController {
       await db
           .into(db.outboxItems)
           .insert(
-            OutboxItemsCompanion.insert(
+            attendanceOutboxItem(
               id: id,
-              kind: 'AttendanceEvent',
-              childId: Value(childId),
-              createdAt: now,
-              payloadJson: jsonEncode({
-                'id': id,
-                'childId': childId,
-                'type': type,
-                'occurredAt': now.toIso8601String(),
-                'deviceId': deviceId,
-              }),
+              childId: childId,
+              type: type,
+              at: now,
+              deviceId: deviceId,
             ),
           );
     });
@@ -69,3 +63,25 @@ class RegisterController extends _$RegisterController {
     ref.read(outboxUploaderProvider).uploadPending();
   }
 }
+
+/// A check-in or check-out waiting in the outbox, as the API expects it.
+/// Also used by a release, which checks the child out.
+OutboxItemsCompanion attendanceOutboxItem({
+  required String id,
+  required String childId,
+  required String type, // CheckIn | CheckOut
+  required DateTime at, // UTC
+  required String deviceId,
+}) => OutboxItemsCompanion.insert(
+  id: id,
+  kind: 'AttendanceEvent',
+  childId: Value(childId),
+  createdAt: at,
+  payloadJson: jsonEncode({
+    'id': id,
+    'childId': childId,
+    'type': type,
+    'occurredAt': at.toIso8601String(),
+    'deviceId': deviceId,
+  }),
+);

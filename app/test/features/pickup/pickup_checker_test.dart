@@ -6,22 +6,7 @@ import 'package:kito/Features/pickup/domain/pickup_check_result.dart';
 import 'package:kito/Features/pickup/domain/pickup_checker.dart';
 import 'package:kito/core/db/app_database.dart';
 
-// Made by the API's own PickupCodeSigner, with a key that was thrown away.
-// Valid on 14 Dec 2026 from 13:00 to 16:00 UTC.
-const _token =
-    'eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.'
-    'eyJpc3MiOiJraXRvIiwiZXhwIjoxNzk3MjY0MDAwLCJpYXQiOjE3OTcyMjgwMDAsIm5iZiI6MTc5NzI1MzIwMCwianRpIjoiMTExMTExMTEtMTExMS00MTExLTgxMTEtMTExMTExMTExMTExIiwiY2hpbGQiOiIyMjIyMjIyMi0yMjIyLTQyMjItODIyMi0yMjIyMjIyMjIyMjIiLCJjZW50cmUiOiIzMzMzMzMzMy0zMzMzLTQzMzMtODMzMy0zMzMzMzMzMzMzMzMiLCJjb2xsZWN0b3IiOiJUZXN0IENvbGxlY3RvciJ9.'
-    'Y3vhQAY4q-yIZnhjtjeuXzoY34nVky4IveisMBLJKVGiZ35v6SVpdht1c05VcyqedkMgwC29u5dVe9dXIhmmYA';
-const _publicKey = '''
------BEGIN PUBLIC KEY-----
-MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEipNt3dTIWwSc5LnnsRwFpNjf2Z8f
-LL7AY77E0cWj4W/3kWXL9UIDMezyXRcJF04Dnf96aJzWvyMUOI0UJacA6Q==
------END PUBLIC KEY-----
-''';
-
-const _codeId = '11111111-1111-4111-8111-111111111111';
-const _childId = '22222222-2222-4222-8222-222222222222';
-const _centreId = '33333333-3333-4333-8333-333333333333';
+import '../../helpers/pickup_token.dart';
 
 void main() {
   final pickupTime = DateTime.utc(2026, 12, 14, 14);
@@ -33,8 +18,8 @@ void main() {
         .into(db.children)
         .insert(
           ChildrenCompanion.insert(
-            id: _childId,
-            centreId: _centreId,
+            id: testChildId,
+            centreId: testCentreId,
             firstName: 'Amo',
             lastName: 'Test',
             classGroupId: 'g1',
@@ -50,17 +35,17 @@ void main() {
       .insertOnConflictUpdate(
         SyncInfoCompanion.insert(
           id: const Value(1), // the one row, as the real sync writes it
-          centreId: _centreId,
+          centreId: testCentreId,
           lastSyncedAt: time,
           serverTime: time,
         ),
       );
 
   Future<PickupCheckResult> check({
-    String token = _token,
+    String token = testToken,
     DateTime? at,
-    String? centreId = _centreId,
-    String? key = _publicKey,
+    String? centreId = testCentreId,
+    String? key = testPublicKey,
     bool sync = true,
   }) async {
     final now = at ?? pickupTime;
@@ -79,14 +64,14 @@ void main() {
     final result = await check();
 
     final details = (result as Valid).details;
-    expect(details.codeId, _codeId);
+    expect(details.codeId, testCodeId);
     expect(details.childName, 'Amo Test');
     expect(details.collectorName, 'Test Collector');
     expect(details.validUntil, DateTime.utc(2026, 12, 14, 16));
   });
 
   test('other text, or an edited code, is refused', () async {
-    final parts = _token.split('.');
+    final parts = testToken.split('.');
     final edited = '${parts[0]}.${parts[1]}x.${parts[2]}';
 
     expect(await check(token: 'hello'), refused(RefusedReason.invalidCode));
@@ -94,7 +79,7 @@ void main() {
   });
 
   test('a code signed with someone else\'s key is refused', () async {
-    final forged = JWT(JWT.decode(_token).payload as Map<String, dynamic>)
+    final forged = JWT(JWT.decode(testToken).payload as Map<String, dynamic>)
         .sign(SecretKey('guess'), algorithm: JWTAlgorithm.HS256);
 
     expect(await check(token: forged), refused(RefusedReason.invalidCode));
@@ -133,7 +118,7 @@ void main() {
   test('cancelled by the parent', () async {
     await db
         .into(db.cancelledCodes)
-        .insert(CancelledCodesCompanion.insert(codeId: _codeId));
+        .insert(CancelledCodesCompanion.insert(codeId: testCodeId));
 
     expect(await check(), refused(RefusedReason.cancelled));
   });
@@ -141,15 +126,21 @@ void main() {
   test('already used on this phone', () async {
     await db
         .into(db.usedCodes)
-        .insert(UsedCodesCompanion.insert(codeId: _codeId, usedAt: pickupTime));
+        .insert(
+          UsedCodesCompanion.insert(codeId: testCodeId, usedAt: pickupTime),
+        );
 
     expect(await check(), refused(RefusedReason.alreadyUsed));
   });
 
-  test('a child this phone does not know', () async {
+  test('a child this phone does not know yet can still be released', () async {
     await db.delete(db.children).go();
 
-    expect(await check(), refused(RefusedReason.notSynced));
+    final details = (await check() as Valid).details;
+
+    expect(details.childOnThisPhone, isFalse);
+    expect(details.childId, testChildId);
+    expect(details.collectorName, 'Test Collector');
   });
 
   test('without the public key nothing is accepted', () async {

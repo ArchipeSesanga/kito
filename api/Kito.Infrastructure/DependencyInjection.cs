@@ -19,6 +19,7 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork, UnitOfWork>()
             .AddScoped<IUserRepository, UserRepository>()
             .AddScoped<IChildRepository, ChildRepository>()
+            .AddScoped<IClassGroupRepository, ClassGroupRepository>()
             .AddScoped<IMembershipRepository, MembershipRepository>()
             .AddScoped<ICollectorRepository, CollectorRepository>()
             .AddScoped<IPickupCodeRepository, PickupCodeRepository>()

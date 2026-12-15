@@ -7,6 +7,29 @@ class AuthServices {
   /// Null when nobody is signed in.
   User? get currentUser => _auth.currentUser;
 
+  /// True once they have tapped the link in the verification email.
+  bool get isEmailVerified => currentUser?.emailVerified ?? false;
+
+  Future<void> sendEmailVerification() async {
+    try {
+      await currentUser?.sendEmailVerification();
+    } on FirebaseAuthException catch (e) {
+      throw _handleFirebaseError(e);
+    }
+  }
+
+  /// Fetches the latest answer from Firebase, and a new login token that
+  /// says the same, so the API believes it.
+  Future<bool> refreshEmailVerification() async {
+    try {
+      await currentUser?.reload();
+      if (isEmailVerified) await currentUser?.getIdToken(true);
+      return isEmailVerified;
+    } on FirebaseAuthException catch (e) {
+      throw _handleFirebaseError(e);
+    }
+  }
+
   /// Emits each time someone signs in or out.
   Stream<User?> userChanges() => _auth.authStateChanges();
 

@@ -18,5 +18,8 @@ public interface IPickupCodeRepository
     Task<List<PickupCode>> ListUsableForUserAsync(Guid userId, DateTimeOffset now, CancellationToken ct);
 
     /// <summary>Cancelled codes somebody could still try to use: the teacher's phone must refuse these.</summary>
+    /// <summary>Cancels the codes this parent made at this centre that could still be used. Returns how many.</summary>
+    Task<int> CancelUsableMadeByAsync(Guid userId, Guid centreId, DateTimeOffset now, CancellationToken ct);
+
     Task<List<Guid>> ListCancelledIdsAsync(Guid centreId, DateTimeOffset now, CancellationToken ct);
 }

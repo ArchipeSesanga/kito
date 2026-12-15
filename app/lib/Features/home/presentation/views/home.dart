@@ -1,19 +1,60 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kito/Features/PickupCode/providers/my_pickup_codes_provider.dart';
 import 'package:kito/Features/collectors/presentation/providers/collector_requests_provider.dart';
 import 'package:kito/Features/collectors/presentation/widgets/requests_tab.dart';
 import 'package:kito/Features/home/presentation/widgets/my_children_tab.dart';
-import 'package:kito/Features/home/presentation/widgets/requests_tab_label.dart';
+import 'package:kito/Features/home/presentation/widgets/badge_tab_label.dart';
 import 'package:kito/Features/home/presentation/widgets/to_fetch_tab.dart';
 import 'package:kito/core/app_colors.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
 
-class Home extends ConsumerWidget {
+/// How often Home asks the API for new requests and codes.
+const homeRefreshEvery = Duration(seconds: 30);
+
+class Home extends ConsumerStatefulWidget {
   const new({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<Home> createState() => _HomeState();
+}
+
+class _HomeState extends ConsumerState<Home> {
+  late final Timer _timer;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(homeRefreshEvery, (_) => _refresh());
+    // Also straight away when the person comes back to the app
+    _lifecycle = AppLifecycleListener(onResume: _refresh);
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  /// Loads both lists again. The old ones stay on screen meanwhile.
+  void _refresh() {
+    ref.invalidate(myPickupCodesProvider);
+    // Not while a request is being answered, or the answer would be lost
+    final requests = ref.read(collectorRequestsProvider).value ?? const [];
+    if (!requests.any((r) => r.isBusy)) {
+      ref.invalidate(collectorRequestsProvider);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final requests = ref.watch(collectorRequestsProvider).value?.length ?? 0;
+    final codes = ref.watch(myPickupCodesProvider).value ?? const [];
+    final toFetch = codes.where((c) => c.youCollect).length;
     return Scaffold(
       backgroundColor: AppColors.night,
       appBar: const KitoAppBar(),
@@ -29,9 +70,9 @@ class Home extends ConsumerWidget {
               unselectedLabelColor: AppColors.line,
               indicatorColor: AppColors.sparkOrange,
               tabs: [
-                const Tab(text: 'To fetch'),
+                BadgeTabLabel(text: 'To fetch', count: toFetch),
                 const Tab(text: 'My children'),
-                RequestsTabLabel(count: requests),
+                BadgeTabLabel(text: 'Requests', count: requests),
               ],
             ),
             // One page for each tab, in the same order

@@ -28,6 +28,7 @@ class RequestsTab extends ConsumerWidget {
     const textStyle = TextStyle(color: AppColors.muted);
 
     return requests.when(
+      skipError: true, // a failed reload keeps the old list
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, _) => Center(
         child: Column(

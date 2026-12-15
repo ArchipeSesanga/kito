@@ -25,6 +25,8 @@ public class PickupCodeService(
             return Error.Invalid("The pickup window must end after it starts.");
         if (req.Date < SaTime.Today(clock))
             return Error.Invalid("The pickup date can't be in the past.");
+        if (SaTime.ToUtc(req.Date, req.Until) <= clock.GetUtcNow())
+            return Error.Invalid("That time has already passed today. Choose a later end time.");
 
         // Who collects? Either the parent, or one of THEIR collectors who said yes
         string collectorName;

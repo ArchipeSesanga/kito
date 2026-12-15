@@ -23,7 +23,12 @@ public static class DevSeeder
         var teacherUid = config["DevSeed:TeacherUid"];
         if (parentUid is null || teacherUid is null) return;   // no Firebase test users set up: tables only
 
-        var centre = new Centre { Id = Guid.NewGuid(), Name = "Sunshine Crèche" };
+        // For now there is one centre, "Kito". Its id is fixed in appsettings.json (Kito:CentreId),
+        // so it is the same on every machine. The tables still allow more centres later.
+        if (!Guid.TryParse(config["Kito:CentreId"], out var centreId))
+            throw new InvalidOperationException("Kito:CentreId in appsettings.json is missing or not a valid id.");
+
+        var centre = new Centre { Id = centreId, Name = "Kito" };
         var cls = new ClassGroup { Id = Guid.NewGuid(), CentreId = centre.Id, Name = "Sunflowers" };
         var parent = new User { Id = Guid.NewGuid(), FirebaseUid = parentUid, Email = "parent@kito.test",
                                 DisplayName = "Test Parent", AppId = "testparent" };
@@ -50,6 +55,19 @@ public static class DevSeeder
             new Guardian { ChildId = child2.Id, UserId = parent.Id },
             new Membership { Id = Guid.NewGuid(), UserId = parent.Id, CentreId = centre.Id, Role = Role.Parent },
             new Membership { Id = Guid.NewGuid(), UserId = teacher.Id, CentreId = centre.Id, Role = Role.Practitioner });
+
+        // Optional: the developer's own admin account. It is both Admin and Practitioner,
+        // so it can manage the centre and also use the teacher screens.
+        var adminUid = config["DevSeed:AdminUid"];
+        if (adminUid is not null)
+        {
+            var admin = new User { Id = Guid.NewGuid(), FirebaseUid = adminUid, Email = "admin@kito.test",
+                                   DisplayName = "Test Admin", AppId = "testadmin" };
+            db.AddRange(admin,
+                new Membership { Id = Guid.NewGuid(), UserId = admin.Id, CentreId = centre.Id, Role = Role.Admin },
+                new Membership { Id = Guid.NewGuid(), UserId = admin.Id, CentreId = centre.Id, Role = Role.Practitioner });
+        }
+
         await db.SaveChangesAsync();
     }
 }

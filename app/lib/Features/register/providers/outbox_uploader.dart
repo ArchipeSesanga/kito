@@ -10,7 +10,7 @@ import 'package:kito/core/db/db_providers.dart';
 
 final outboxUploaderProvider = Provider<OutboxUploader>(OutboxUploader.new);
 
-/// Sends the check-ins and check-outs waiting in the outbox.
+/// Sends the check-ins, check-outs and releases waiting in the outbox.
 class OutboxUploader {
   OutboxUploader(this._ref);
 
@@ -41,8 +41,16 @@ class OutboxUploader {
     final dio = _ref.read(dioProvider);
     final items =
         await (db.select(db.outboxItems)
-              ..where((i) => i.kind.equals('AttendanceEvent'))
-              ..orderBy([(i) => OrderingTerm(expression: i.createdAt)]))
+              ..where((i) => i.kind.isIn(['AttendanceEvent', 'Release']))
+              // Releases first, so the API knows about a pickup before the
+              // check-out it caused. Then oldest first.
+              ..orderBy([
+                (i) => OrderingTerm(
+                  expression: i.kind.equals('Release'),
+                  mode: OrderingMode.desc,
+                ),
+                (i) => OrderingTerm(expression: i.createdAt),
+              ]))
             .get();
 
     // One at a time: the API refuses a whole list if one child in it is
@@ -50,16 +58,37 @@ class OutboxUploader {
     for (final item in items) {
       final row = db.update(db.outboxItems)..where((i) => i.id.equals(item.id));
       try {
-        // Sent as saved: the generated client expects "type" as a number,
-        // but the API wants the word ("CheckIn")
-        final response = await dio.post<Map<String, dynamic>>(
-          '/api/v1/attendance-events',
+        final isRelease = item.kind == 'Release';
+        // Sent as saved: the generated client expects some words ("CheckIn",
+        // "Saved") as numbers
+        final response = await dio.post<Object?>(
+          isRelease ? '/api/v1/releases' : '/api/v1/attendance-events',
           data: [jsonDecode(item.payloadJson)],
         );
-        if ((response.data?['accepted'] as List?)?.contains(item.id) ?? false) {
-          await (db.delete(
-            db.outboxItems,
-          )..where((i) => i.id.equals(item.id))).go();
+        final (:done, :alert) = _received(
+          response.data,
+          item.id,
+          isRelease: isRelease,
+        );
+        if (done) {
+          // Both or neither: a flagged release is never lost
+          await db.transaction(() async {
+            if (alert != null && item.childId != null) {
+              await db
+                  .into(db.pickupAlerts)
+                  .insertOnConflictUpdate(
+                    PickupAlertsCompanion.insert(
+                      releaseId: item.id,
+                      childId: item.childId!,
+                      reason: alert,
+                      createdAt: DateTime.now().toUtc(),
+                    ),
+                  );
+            }
+            await (db.delete(
+              db.outboxItems,
+            )..where((i) => i.id.equals(item.id))).go();
+          });
         }
       } on DioException catch (error) {
         final status = error.response?.statusCode;
@@ -74,5 +103,31 @@ class OutboxUploader {
         if (status == null) return;
       }
     }
+  }
+
+  /// Has the API dealt with this item, so it can leave the outbox? And
+  /// does a teacher need to look at it ("CodeAlreadyUsed" or
+  /// "CodeWasCancelled")?
+  ({bool done, String? alert}) _received(
+    Object? body,
+    String id, {
+    required bool isRelease,
+  }) {
+    if (!isRelease) {
+      final accepted =
+          body is Map && ((body['accepted'] as List?)?.contains(id) ?? false);
+      return (done: accepted, alert: null);
+    }
+    // Releases get one result each. Every outcome is final
+    final result = (body as List?)?.cast<Map>().where((r) => r['id'] == id);
+    if (result == null || result.isEmpty) return (done: false, alert: null);
+    final alert = result.first['outcome'] == 'CodeAlreadyUsed'
+        ? 'CodeAlreadyUsed'
+        : result.first['codeWasCancelled'] == true
+        ? 'CodeWasCancelled'
+        : null;
+    // The release id only: never names (POPIA)
+    if (alert != null) debugPrint('Release $id needs attention: $alert');
+    return (done: true, alert: alert);
   }
 }
