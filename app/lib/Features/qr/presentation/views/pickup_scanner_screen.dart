@@ -4,7 +4,7 @@ import 'package:kito/Features/account/providers/active_view_controller.dart';
 import 'package:kito/Features/pickup/domain/pickup_check_result.dart';
 import 'package:kito/Features/pickup/presentation/pickup_result_screen.dart';
 import 'package:kito/Features/pickup/providers/pickup_checker_provider.dart';
-import 'package:kito/Features/qr/presentation/widgets/manual_code_dialog.dart';
+// import 'package:kito/Features/qr/presentation/widgets/manual_code_dialog.dart';
 import 'package:kito/Features/qr/presentation/widgets/scan_frame.dart';
 import 'package:kito/Features/register/presentation/widgets/sync_badge.dart';
 import 'package:kito/core/app_colors.dart';
@@ -57,19 +57,20 @@ class _PickupScannerScreenState extends ConsumerState<PickupScannerScreen> {
     }
   }
 
-  Future<void> _enterCode() async {
-    if (_busy) return;
-    _busy = true;
-    final code = await showDialog<String>(
-      context: context,
-      builder: (_) => const ManualCodeDialog(),
-    );
-    if (code == null) {
-      _busy = false;
-      return;
-    }
-    await _showResult(const Refused(RefusedReason.typedCode));
-  }
+  // TODO: temporarily removed until typed backup codes (KT-...) can be checked
+  // Future<void> _enterCode() async {
+    // if (_busy) return;
+    // _busy = true;
+    // final code = await showDialog<String>(
+      // context: context,
+      // builder: (_) => const ManualCodeDialog(),
+    // );
+    // if (code == null) {
+      // _busy = false;
+      // return;
+    // }
+    // await _showResult(const Refused(RefusedReason.typedCode));
+  // }
 
   Future<void> _showResult(PickupCheckResult result) async {
     if (!mounted) return;
@@ -130,16 +131,17 @@ class _PickupScannerScreenState extends ConsumerState<PickupScannerScreen> {
                     : const SizedBox.shrink(),
               ),
             ),
-            const SizedBox(height: 16),
-            OutlinedButton(
-              onPressed: _enterCode,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.white,
-                side: const BorderSide(color: AppColors.white),
-                minimumSize: const Size.fromHeight(48),
-              ),
-              child: const Text('Enter code manually'),
-            ),
+            // TODO: temporarily removed until typed backup codes (KT-...) can be checked
+            // const SizedBox(height: 16),
+            // OutlinedButton(
+              // onPressed: _enterCode,
+              // style: OutlinedButton.styleFrom(
+                // foregroundColor: AppColors.white,
+                // side: const BorderSide(color: AppColors.white),
+                // minimumSize: const Size.fromHeight(48),
+              // ),
+              // child: const Text('Enter code manually'),
+            // ),
           ],
         ),
       ),
@@ -164,8 +166,8 @@ class _CameraProblem extends StatelessWidget {
         child: Text(
           denied
               ? 'Kito is not allowed to use the camera. Allow it in your '
-                    "phone's settings, or enter the code manually."
-              : 'The camera could not start. Enter the code manually.',
+                    "phone's settings, or phone the parent."
+              : 'The camera could not start. Phone the parent.',
           textAlign: TextAlign.center,
           style: const TextStyle(color: AppColors.white),
         ),

@@ -257,7 +257,8 @@ bottom bar. A new teacher tab also needs a `NavigationDestination` in `app_shell
 
 - **Messages** go one way: nobody can answer, and there are no push notifications yet.
 - **Scan enrolment form** on Register is a disabled button.
-- **Typed backup codes** can't be checked offline yet: the teacher must scan the QR code, or phone the parent.
+- **Typed backup codes** (KT-...) can't be checked yet, so "Enter code manually" is commented out on the Scan tab:
+  the teacher must scan the QR code, or phone the parent.
 - **The `prod` flavor** points at a placeholder address until the API is deployed.
 - **iOS flavors.** The `dev` and `prod` schemes exist only for Android.
 - **CI doesn't make the Firebase files**, so the App check on GitHub fails at `flutter analyze` (`firebase_options.dart` not found).

@@ -48,17 +48,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('shows the title, camera and manual entry button', (
+  testWidgets('shows the title and the camera', (
     tester,
   ) async {
     await pumpQr(tester);
 
     expect(find.text('Scan pickup code'), findsOneWidget);
     expect(find.byType(MobileScanner), findsOneWidget);
-    expect(
-      find.widgetWithText(OutlinedButton, 'Enter code manually'),
-      findsOneWidget,
-    );
   });
 
   testWidgets('has no camera while hidden', (tester) async {
@@ -67,7 +63,7 @@ void main() {
     expect(find.byType(MobileScanner), findsNothing);
   });
 
-  testWidgets('a denied camera shows a message and manual entry', (
+  testWidgets('a denied camera shows a message', (
     tester,
   ) async {
     await pumpQr(tester);
@@ -76,29 +72,26 @@ void main() {
       find.textContaining('not allowed to use the camera'),
       findsOneWidget,
     );
-    expect(
-      find.widgetWithText(OutlinedButton, 'Enter code manually'),
-      findsOneWidget,
-    );
   });
 
-  testWidgets('a typed code is refused: it cannot be checked yet', (
-    tester,
-  ) async {
-    await pumpQr(tester);
+  // TODO: temporarily removed until typed backup codes (KT-...) can be checked
+  // testWidgets('a typed code is refused: it cannot be checked yet', (
+    // tester,
+  // ) async {
+    // await pumpQr(tester);
 
-    await tester.tap(find.text('Enter code manually'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'kt-4f7q9x');
-    await tester.tap(find.text('Check code'));
-    await tester.pumpAndSettle();
+    // await tester.tap(find.text('Enter code manually'));
+    // await tester.pumpAndSettle();
+    // await tester.enterText(find.byType(TextField), 'kt-4f7q9x');
+    // await tester.tap(find.text('Check code'));
+    // await tester.pumpAndSettle();
 
-    expect(find.text('Do not release'), findsOneWidget);
-    expect(
-      find.textContaining('Typed codes cannot be checked'),
-      findsOneWidget,
-    );
-  });
+    // expect(find.text('Do not release'), findsOneWidget);
+    // expect(
+      // find.textContaining('Typed codes cannot be checked'),
+      // findsOneWidget,
+    // );
+  // });
 
   /// What the camera does when it reads a code.
   Future<void> scan(WidgetTester tester, String text) async {

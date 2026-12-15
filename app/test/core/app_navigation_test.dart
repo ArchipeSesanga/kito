@@ -27,6 +27,7 @@ import 'package:kito/Features/home/presentation/widgets/not_linked.dart';
 import 'package:kito/Features/home/presentation/widgets/pickup_card.dart';
 import 'package:kito/Features/home/providers/my_children_provider.dart';
 import 'package:kito/Features/pickup/presentation/pickup_result_screen.dart';
+import 'package:kito/Features/pickup/providers/pickup_checker_provider.dart';
 import 'package:kito/api/generated/me/models/my_membership.dart';
 import 'package:kito/api/generated/pickup_codes/models/my_pickup_code.dart';
 import 'package:kito/core/kito_app.dart';
@@ -63,6 +64,9 @@ void main() {
           activeViewStoreProvider.overrideWithValue(FakeViewStore()),
           meProvider.overrideWith((ref) async => me(roles)),
           myDelegatesProvider.overrideWith((ref) async => []),
+          pickupCheckerProvider.overrideWith(
+            (ref) async => throw StateError('no checker in this test'),
+          ),
           myMessagesProvider.overrideWith((ref) async => []),
           myPickupCodesProvider.overrideWith((ref) async => codes),
           myChildrenProvider.overrideWith(
@@ -117,11 +121,10 @@ void main() {
     ]) {
       await tester.tap(tab('Scan'));
       await tester.pumpAndSettle();
-      // A typed code is always refused, which opens the result screen
-      await tester.tap(find.text('Enter code manually'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'KT-4F7Q9X');
-      await tester.tap(find.text('Check code'));
+      // Any scanned code is refused here, which opens the result screen
+      tester.widget<MobileScanner>(find.byType(MobileScanner)).onDetect!(
+        BarcodeCapture(barcodes: [Barcode(rawValue: 'code $label')]),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(PickupResultScreen), findsOneWidget);
 
