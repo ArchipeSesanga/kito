@@ -11,7 +11,7 @@ What you see depends on your roles at the crèche (from `GET /api/v1/me`):
 
 | You are | You see |
 |---|---|
-| **Signed up, not linked yet** | "You're not linked to a crèche yet", with your App ID to give to the crèche |
+| **Signed up, not linked yet** | The parent screens, so you can collect children for others. **My children** shows your App ID to give to your crèche |
 | **Parent** | Home (codes to fetch, my children, requests), Add delegate, Messages (coming soon), Account |
 | **Teacher** (Practitioner) | Register, Scan, Manage, Account |
 | **Admin** | The teacher screens, plus "Make staff" and "Remove staff" in Manage |
@@ -130,9 +130,9 @@ A good first walk through:
 2. **As the parent:** on **Home**, open **My children**, tap a child and create a pickup code for yourself.
 3. **As the teacher:** open **Scan** and scan the QR code from the parent's phone. Tick "I have checked their ID"
    and tap **Confirm release**. On **Register**, the child is now "Gone home".
-4. **Sign up a new user.** They see "Not linked yet" and their App ID.
+4. **Sign up a new user.** They see Home. **My children** says they're not linked yet and shows their App ID.
 5. **As the teacher:** open **Manage**, tap the new user and choose **Add child for this user**.
-   Back on the new user's phone, tap **Check again**: they now see the parent screens.
+   Back on the new user's phone, tap **Check again**: the child appears.
 
 Steps 1 and 3 work with no signal too: try airplane mode. What was done offline uploads at the next sync.
 
@@ -182,8 +182,8 @@ assets/
 | Area | Folder |
 |---|---|
 | Login and sign up | `Features/auth` |
-| Account, switching view, "Not linked yet" | `Features/account` |
-| Parent's Home tabs | `Features/home`, `Features/collectors`, `Features/PickupCode` |
+| Account, switching view | `Features/account` |
+| Parent's Home tabs, "Not linked yet" | `Features/home`, `Features/collectors`, `Features/PickupCode` |
 | Add delegate | `Features/add` |
 | Register, sync and the outbox | `Features/register` |
 | Scanning a code | `Features/qr` (camera), `Features/pickup` (check, result, release) |

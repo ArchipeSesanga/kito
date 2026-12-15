@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/Features/PickupCode/providers/my_pickup_codes_provider.dart';
+import 'package:kito/Features/account/providers/active_view_controller.dart';
+import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/collectors/presentation/providers/collector_requests_provider.dart';
 import 'package:kito/Features/collectors/presentation/widgets/requests_tab.dart';
 import 'package:kito/Features/home/presentation/widgets/my_children_tab.dart';
@@ -45,6 +47,8 @@ class _HomeState extends ConsumerState<Home> {
   void _refresh() {
     ref.invalidate(myChildrenProvider);
     ref.invalidate(myPickupCodesProvider);
+    // A crèche may have added them since
+    if (isNotLinked(ref.read(meProvider).value)) ref.invalidate(meProvider);
     // Not while a request is being answered, or the answer would be lost
     final requests = ref.read(collectorRequestsProvider).value ?? const [];
     if (!requests.any((r) => r.isBusy)) {

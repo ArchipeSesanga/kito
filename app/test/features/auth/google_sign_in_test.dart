@@ -7,12 +7,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kito/Features/account/presentation/views/complete_profile.dart';
-import 'package:kito/Features/account/presentation/views/not_linked.dart';
 import 'package:kito/Features/account/providers/active_view_controller.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/auth/presentation/views/login.dart';
 import 'package:kito/Features/auth/presentation/widgets/auth_text_field.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
+import 'package:kito/Features/home/presentation/views/home.dart';
 import 'package:kito/core/api/api_client.dart';
 import 'package:kito/core/kito_app.dart';
 import 'package:mocktail/mocktail.dart';
@@ -53,6 +53,16 @@ void main() {
               ),
             ),
           );
+          // Home also asks for lists, which are empty here
+          if (!options.path.endsWith('/me')) {
+            return handler.resolve(
+              Response(
+                requestOptions: options,
+                statusCode: 200,
+                data: <Object?>[],
+              ),
+            );
+          }
           if (options.method == 'POST') {
             if (refusal != null) return fail(409, {'detail': refusal});
             saved.add(jsonDecode(options.data as String));
@@ -124,8 +134,7 @@ void main() {
     expect(saved, [
       {'displayName': 'Thandi Nkosi', 'appId': 'thandi1'},
     ]);
-    expect(find.byType(NotLinked), findsOneWidget);
-    expect(find.text('@thandi1'), findsOneWidget);
+    expect(find.byType(Home), findsOneWidget);
   });
 
   testWidgets('a Google user with a profile is not asked again', (
@@ -136,7 +145,7 @@ void main() {
     await tapGoogle(tester);
 
     expect(find.byType(CompleteProfile), findsNothing);
-    expect(find.byType(NotLinked), findsOneWidget);
+    expect(find.byType(Home), findsOneWidget);
   });
 
   testWidgets('a taken App ID shows the reason and can be changed', (
@@ -152,7 +161,7 @@ void main() {
 
     refusal = null;
     await save(tester);
-    expect(find.byType(NotLinked), findsOneWidget);
+    expect(find.byType(Home), findsOneWidget);
   });
 
   testWidgets('the profile screen stays away while Sign up is saving', (

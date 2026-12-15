@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kito/Features/account/providers/active_view_controller.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/home/presentation/widgets/card_list.dart';
 import 'package:kito/Features/home/presentation/widgets/child_card.dart';
+import 'package:kito/Features/home/presentation/widgets/not_linked.dart';
 import 'package:kito/Features/home/providers/my_children_provider.dart';
 import 'package:kito/core/sa_time.dart';
 
@@ -14,6 +16,8 @@ class MyChildrenTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final me = ref.watch(meProvider).value;
+    if (isNotLinked(me)) return const NotLinked();
+
     final creches = {
       for (final m in me?.memberships ?? const []) m.centreId: m.centreName,
     };

@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kito/Features/PickupCode/presentation/views/new_pick_up_code.dart';
 import 'package:kito/Features/PickupCode/presentation/views/pick_up_code_view.dart';
 import 'package:kito/Features/account/presentation/views/account.dart';
-import 'package:kito/Features/account/presentation/views/not_linked.dart';
 import 'package:kito/Features/account/providers/active_view_controller.dart';
 import 'package:kito/Features/PickupCode/providers/my_pickup_codes_provider.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
@@ -23,6 +22,7 @@ import 'package:kito/Features/home/presentation/views/home.dart';
 import 'package:kito/Features/manage/data/manage_repository.dart';
 import 'package:kito/Features/manage/presentation/views/manage.dart';
 import 'package:kito/Features/home/presentation/widgets/child_card.dart';
+import 'package:kito/Features/home/presentation/widgets/not_linked.dart';
 import 'package:kito/Features/home/presentation/widgets/pickup_card.dart';
 import 'package:kito/Features/home/providers/my_children_provider.dart';
 import 'package:kito/Features/pickup/presentation/pickup_result_screen.dart';
@@ -320,27 +320,44 @@ void main() {
     });
   }
 
-  testWidgets('with no memberships, the Not linked screen shows the App ID', (
+  testWidgets('with no crèche, Home opens and My children shows the App ID', (
     tester,
   ) async {
-    await pumpApp(tester, at: '/home', memberships: []);
+    await pumpApp(tester, at: '/login', memberships: []);
 
+    expect(find.byType(Home), findsOneWidget);
+    expect(tab('Account'), findsOneWidget);
+    expect(find.byType(NotLinked), findsNothing); // To fetch comes first
+
+    await openMyChildren(tester);
     expect(find.byType(NotLinked), findsOneWidget);
     expect(find.text("You're not linked to a crèche yet"), findsOneWidget);
     expect(find.text('@thandi1'), findsOneWidget);
-    expect(find.byType(NavigationBar), findsNothing);
   });
 
-  testWidgets('Check again goes to the parent screens once a crèche adds you', (
+  testWidgets('Check again shows the children once a crèche adds you', (
     tester,
   ) async {
     await pumpApp(tester, at: '/home', memberships: []);
+    await openMyChildren(tester);
 
     roles = [parentAt]; // the crèche added a child for this user
     await tester.tap(find.text('Check again'));
     await tester.pumpAndSettle();
 
     expect(find.byType(NotLinked), findsNothing);
-    expect(find.byType(Home), findsOneWidget);
+    expect(find.byType(ChildCard), findsOneWidget);
+  });
+
+  testWidgets('someone made a teacher moves to Register by themselves', (
+    tester,
+  ) async {
+    await pumpApp(tester, at: '/home', memberships: []);
+
+    roles = [teacherAt];
+    await tester.pump(homeRefreshEvery);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Register), findsOneWidget);
   });
 }

@@ -5,7 +5,6 @@ import 'package:kito/Features/PickupCode/presentation/views/new_pick_up_code.dar
 import 'package:kito/Features/PickupCode/presentation/views/my_code_view.dart';
 import 'package:kito/Features/account/presentation/views/account.dart';
 import 'package:kito/Features/account/presentation/views/complete_profile.dart';
-import 'package:kito/Features/account/presentation/views/not_linked.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/account/providers/active_view_controller.dart';
 import 'package:kito/Features/add/presentation/views/add.dart';
@@ -51,13 +50,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return location == '/complete-profile' ? null : '/complete-profile';
       }
 
-      // Signed up, but no crèche has added them yet. Only when the profile
-      // has loaded: offline, we keep showing what they saw last time.
-      final me = ref.read(meProvider).value;
-      final notLinked =
-          me != null && !me.memberships.any((m) => viewRoleOf(m.role) != null);
-      if (notLinked) return location == '/not-linked' ? null : '/not-linked';
-
       // Which screens to show. Not a permission check.
       final view = ref.read(activeViewControllerProvider).value;
       final teacher = view?.role == ViewRole.practitioner;
@@ -69,7 +61,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       // Each set of screens opens on its first tab
       if (onAuthScreen ||
-          location == '/not-linked' ||
           location == '/complete-profile' ||
           teacher != onTeacherScreen) {
         return teacher ? '/register' : '/home';
@@ -83,10 +74,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/complete-profile',
         builder: (context, state) => const CompleteProfile(),
-      ),
-      GoRoute(
-        path: '/not-linked',
-        builder: (context, state) => const NotLinked(),
       ),
 
       // The parent screens. One branch per tab; each keeps its own state
