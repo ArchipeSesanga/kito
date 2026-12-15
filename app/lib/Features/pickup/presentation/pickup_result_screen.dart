@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kito/Features/pickup/domain/pickup_check_result.dart';
 import 'package:kito/Features/pickup/presentation/widgets/collector_card.dart';
 import 'package:kito/Features/pickup/presentation/widgets/detail_row.dart';
 import 'package:kito/Features/pickup/presentation/widgets/result_header.dart';
 import 'package:kito/Features/pickup/providers/release_controller.dart';
 import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/router/app_shell.dart';
 import 'package:kito/core/sa_time.dart';
 import 'package:kito/core/widgets/kito_button.dart';
 
@@ -25,6 +27,8 @@ class PickupResultScreen extends ConsumerStatefulWidget {
 class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
   bool _idChecked = false;
   bool _isSaving = false;
+
+  static final _scanTab = teacherPaths.indexOf('/scan');
 
   /// Saves the release, then goes back to the scanner.
   Future<void> _release(PickupDetails details) async {
@@ -60,6 +64,15 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
     }
   }
 
+  /// Closes this screen, which covers the whole app, then shows the tab.
+  void _openTab(int index) {
+    if (_isSaving) return; // let the release finish first
+    final router = GoRouter.of(context); // before this screen is gone
+    Navigator.of(context).pop();
+    // Scan is already underneath
+    if (index != _scanTab) router.go(teacherPaths[index]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final result = widget.result;
@@ -82,7 +95,7 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
                     children: [
                       ...switch (result) {
                         Valid(:final details) => _validContent(details),
-                        Refused(:final reason) => _refusedContent(reason),
+                        Refused() => _refusedContent(result),
                       },
                       const Spacer(),
                       const SizedBox(height: 24),
@@ -127,26 +140,9 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
       bottomNavigationBar: NavigationBar(
         backgroundColor: AppColors.white,
         indicatorColor: AppColors.line,
-        selectedIndex: 1,
-        onDestinationSelected: (_) => _notBuiltYet(context, 'Not built yet'),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.how_to_reg_outlined),
-            label: 'Register',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.qr_code_scanner),
-            label: 'Scan',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.manage_accounts_outlined),
-            label: 'Manage',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            label: 'Account',
-          ),
-        ],
+        selectedIndex: _scanTab,
+        onDestinationSelected: _openTab,
+        destinations: teacherDestinations,
       ),
     );
   }
@@ -192,7 +188,7 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
     const DetailRow(label: 'Checked', value: 'On this phone, offline'),
   ];
 
-  List<Widget> _refusedContent(RefusedReason reason) => [
+  List<Widget> _refusedContent(Refused refused) => [
     ResultHeader(
       badge: Container(
         width: 72,
@@ -209,18 +205,29 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
         ),
       ),
       title: 'Do not release',
-      message: _explain(reason),
+      message: _explain(refused),
       messageStyle: const TextStyle(fontSize: 15, color: AppColors.night),
     ),
   ];
 
-  String _explain(RefusedReason reason) => switch (reason) {
+  /// "14:00", or "Wed 16 Dec at 14:00" when it is not today.
+  String _startTime(DateTime from) {
+    final now = ref.read(clockProvider)();
+    return sameSaDay(from, now)
+        ? saClock(from)
+        : '${saDate(from)} at ${saClock(from)}';
+  }
+
+  String _explain(Refused refused) => switch (refused.reason) {
     RefusedReason.notSynced =>
       'This phone has not synced recently enough. Sync on the Register tab, '
           'or phone the parent.',
     RefusedReason.invalidCode => 'This is not a genuine Kito pickup code.',
     RefusedReason.expired => 'This code has expired.',
-    RefusedReason.notYetValid => 'This code is not valid yet.',
+    RefusedReason.notYetValid => switch (refused.validFrom) {
+      final from? => 'This code is only valid from ${_startTime(from)}.',
+      null => 'This code is not valid yet.',
+    },
     RefusedReason.wrongCentre => 'This code is for a different centre.',
     RefusedReason.cancelled => 'The parent cancelled this code.',
     RefusedReason.alreadyUsed =>
@@ -231,10 +238,4 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
     RefusedReason.cannotCheck =>
       'This phone cannot check codes. Phone the parent.',
   };
-
-  void _notBuiltYet(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
 }

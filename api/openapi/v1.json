@@ -1925,6 +1925,302 @@
         ]
       }
     },
+    "/api/v1/centres/{centreId}/messages": {
+      "post": {
+        "tags": [
+          "Messages"
+        ],
+        "summary": "Send a message (staff)",
+        "description": "The person sees it as a message from Kito, without the sender's name.\n\nSafe to repeat: sending the same `id` again doesn't send a second message.",
+        "parameters": [
+          {
+            "name": "centreId",
+            "in": "path",
+            "description": "The centre you work at.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Who it is for, and the text.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendMessageRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendMessageRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendMessageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Sent."
+          },
+          "400": {
+            "description": "The text is empty or too long, or the id is empty.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or the token is invalid or expired.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "You are not a practitioner or admin at this centre, or there is no such user.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/messages": {
+      "get": {
+        "tags": [
+          "Messages"
+        ],
+        "summary": "List my messages",
+        "responses": {
+          "200": {
+            "description": "Your 100 newest messages, newest first.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyMessage"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyMessage"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyMessage"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or the token is invalid or expired.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "You have no Kito account yet.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/messages/read": {
+      "post": {
+        "tags": [
+          "Messages"
+        ],
+        "summary": "Mark my messages as read",
+        "description": "Doing it twice is fine. Messages that aren't yours are ignored.",
+        "requestBody": {
+          "description": "The messages that were shown.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadMessagesRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadMessagesRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadMessagesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Marked as read."
+          },
+          "400": {
+            "description": "More than 100 ids.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or the token is invalid or expired.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "You have no Kito account yet.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/pickup-codes": {
       "post": {
         "tags": [
@@ -3252,6 +3548,22 @@
             "type": "string",
             "description": "The centre the child attends.",
             "format": "uuid"
+          },
+          "checkedInAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the child last arrived today. Null if not yet.",
+            "format": "date-time"
+          },
+          "checkedOutAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the child left after that. Null while the child is there.",
+            "format": "date-time"
           }
         },
         "description": "One of my children."
@@ -3308,6 +3620,36 @@
           }
         },
         "description": "One role at one centre."
+      },
+      "MyMessage": {
+        "required": [
+          "id",
+          "text",
+          "sentAt",
+          "isRead"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The message id.",
+            "format": "uuid"
+          },
+          "text": {
+            "type": "string",
+            "description": "What it says."
+          },
+          "sentAt": {
+            "type": "string",
+            "description": "When it was sent, in UTC.",
+            "format": "date-time"
+          },
+          "isRead": {
+            "type": "boolean",
+            "description": "False until you mark it as read."
+          }
+        },
+        "description": "A message Kito sent me."
       },
       "MyPickupCode": {
         "required": [
@@ -3448,6 +3790,23 @@
           }
         }
       },
+      "ReadMessagesRequest": {
+        "required": [
+          "ids"
+        ],
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The messages that were shown. Ones that aren't yours are ignored."
+          }
+        },
+        "description": "Mark my messages as read."
+      },
       "ReleaseDto": {
         "required": [
           "id",
@@ -3516,6 +3875,31 @@
           }
         },
         "description": "The result for one release."
+      },
+      "SendMessageRequest": {
+        "required": [
+          "id",
+          "toUserId",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Made by the phone. Reuse it when retrying, so the message is sent only once.",
+            "format": "uuid"
+          },
+          "toUserId": {
+            "type": "string",
+            "description": "Any Kito user.",
+            "format": "uuid"
+          },
+          "text": {
+            "type": "string",
+            "description": "1 to 1000 characters."
+          }
+        },
+        "description": "Send a message from Kito to one person."
       },
       "SyncChild": {
         "required": [
@@ -3653,6 +4037,10 @@
     {
       "name": "Me",
       "description": "Your own account: create it on first login, then read your profile."
+    },
+    {
+      "name": "Messages",
+      "description": "Staff send a message to one person, who reads it in the app. Nobody can answer yet."
     },
     {
       "name": "PickupCodes",

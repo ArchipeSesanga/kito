@@ -64,6 +64,9 @@ class OutboxUploader {
         final response = await dio.post<Object?>(
           isRelease ? '/api/v1/releases' : '/api/v1/attendance-events',
           data: [jsonDecode(item.payloadJson)],
+          // Dio can't work this out for a list, and the API refuses the
+          // request without it
+          options: Options(contentType: Headers.jsonContentType),
         );
         final (:done, :alert) = _received(
           response.data,

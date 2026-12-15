@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -65,6 +66,36 @@ void main() {
     expect(find.byType(KitoAppBar), findsOneWidget);
     expect(find.text('Thandi Nkosi'), findsOneWidget);
   });
+
+  for (final (type, message) in [
+    (DioExceptionType.connectionError, "Can't connect to the server"),
+    (DioExceptionType.connectionTimeout, "Can't connect to the server"),
+    (DioExceptionType.badResponse, 'Could not load your profile'),
+  ]) {
+    testWidgets('${type.name} says "$message"', (tester) async {
+      usePhone(tester);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            authServiceProvider.overrideWithValue(
+              FakeAuthServices(signedIn: true),
+            ),
+            activeViewStoreProvider.overrideWithValue(FakeViewStore()),
+            meProvider.overrideWithValue(
+              AsyncError(
+                DioException(requestOptions: RequestOptions(), type: type),
+                StackTrace.empty,
+              ),
+            ),
+          ],
+          child: const MaterialApp(home: Account()),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text(message), findsOneWidget);
+    });
+  }
 
   testWidgets('a verified email shows no reminder', (tester) async {
     await pumpAccount(tester);

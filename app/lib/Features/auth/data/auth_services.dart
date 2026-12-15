@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthServices {
   final _auth = FirebaseAuth.instance;
@@ -57,6 +58,40 @@ class AuthServices {
     }
   }
 
+  // Google must be set up once before it is used. The IDs come from the
+  // Firebase config files, so there are none here.
+  Future<void>? _googleReady;
+
+  Future<GoogleSignIn> _google() async {
+    try {
+      await (_googleReady ??= GoogleSignIn.instance.initialize());
+    } catch (_) {
+      _googleReady = null; // try again next time
+      rethrow;
+    }
+    return GoogleSignIn.instance;
+  }
+
+  /// Opens Google's account picker, then signs in to Firebase with the answer.
+  /// The first time, this also creates the login. Returns null when the person
+  /// closes the picker.
+  Future<UserCredential?> signInWithGoogle() async {
+    try {
+      final account = await (await _google()).authenticate();
+      return await _auth.signInWithCredential(
+        GoogleAuthProvider.credential(idToken: account.authentication.idToken),
+      );
+    } on GoogleSignInException catch (e) {
+      // Android can also say "canceled" when a fingerprint is missing in
+      // Firebase, so keep the reason in the log
+      debugPrint('Google sign-in: ${e.code.name} ${e.description}');
+      if (e.code == GoogleSignInExceptionCode.canceled) return null;
+      throw Exception('Could not sign in with Google. Please try again.');
+    } on FirebaseAuthException catch (e) {
+      throw _handleFirebaseError(e);
+    }
+  }
+
   Exception _handleFirebaseError(FirebaseAuthException e) {
     debugPrint('Firebase error code: ${e.code}');
     switch (e.code) {
@@ -81,7 +116,7 @@ class AuthServices {
       case 'weak-password':
         return Exception('Password should be at least 6 characters.');
       case 'operation-not-allowed':
-        return Exception('Email/password sign-in is not enabled.');
+        return Exception('This way of signing in is not enabled.');
       default:
         return Exception('Something went wrong. Please try again.');
     }
@@ -89,5 +124,12 @@ class AuthServices {
 
   Future<void> signOut() async {
     await _auth.signOut();
+    // Also forget the Google account, so the next person on this phone can
+    // choose their own
+    try {
+      await (await _google()).signOut();
+    } catch (e) {
+      debugPrint('Google sign-out failed: ${e.runtimeType}');
+    }
   }
 }

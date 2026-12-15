@@ -162,6 +162,67 @@ void main() {
     expect(find.text('Remove from Kito'), findsNothing);
   });
 
+  Future<void> writeMessage(WidgetTester tester, String text) async {
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
+      ),
+      text,
+    );
+    await tapText(tester, 'Send');
+  }
+
+  testWidgets('Send a message sends the text to that user', (tester) async {
+    await pumpManage(tester);
+    await tapText(tester, 'Thandi Nkosi');
+    await tapText(tester, 'Send a message');
+
+    await tapText(tester, 'Send');
+    expect(find.text('Write a message first.'), findsOneWidget);
+    expect(api.sent, isEmpty);
+
+    await writeMessage(tester, ' Closed on Friday ');
+
+    expect(api.sent.single.toUserId, 'u1');
+    expect(api.sent.single.text, 'Closed on Friday');
+    expect(find.text('Message sent to Thandi Nkosi'), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('Send a message'), findsNothing); // the sheet closed too
+  });
+
+  testWidgets('a message that fails keeps its text, and its id on a retry', (
+    tester,
+  ) async {
+    await pumpManage(tester);
+    await tapText(tester, 'Thandi Nkosi');
+    await tapText(tester, 'Send a message');
+
+    api.offline = true;
+    await writeMessage(tester, 'Hello');
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.text('Hello'), findsOneWidget);
+
+    await tapText(tester, 'Send');
+    expect(api.sent[1].id, api.sent[0].id);
+
+    // Other words are another message
+    api.offline = false;
+    await writeMessage(tester, 'Hello again');
+    expect(api.sent[2].id, isNot(api.sent[0].id));
+    expect(find.byType(AlertDialog), findsNothing);
+  });
+
+  testWidgets('a teacher who is not a parent has no Messages tab, so no Send', (
+    tester,
+  ) async {
+    await pumpManage(tester);
+    await tapText(tester, 'Sipho Dlamini');
+
+    expect(find.text('Add child for this user'), findsOneWidget);
+    expect(find.text('Send a message'), findsNothing);
+  });
+
   testWidgets('the Add flow calls the API once with the right body, then '
       'syncs', (tester) async {
     await pumpManage(tester);

@@ -11,6 +11,7 @@ import 'exports.dart'
         HealthClient,
         ManageClient,
         MeClient,
+        MessagesClient,
         PickupCodesClient,
         ReleasesClient,
         SyncClient;
@@ -39,6 +40,7 @@ final class ApiClient {
   late final clients.HealthClient health = clients.HealthClient(_client);
   late final clients.ManageClient manage = clients.ManageClient(_client);
   late final clients.MeClient me = clients.MeClient(_client);
+  late final clients.MessagesClient messages = clients.MessagesClient(_client);
   late final clients.PickupCodesClient pickupCodes = clients.PickupCodesClient(
     _client,
   );

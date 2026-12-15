@@ -24,7 +24,8 @@ public static class DependencyInjection
             .AddScoped<ICollectorRepository, CollectorRepository>()
             .AddScoped<IPickupCodeRepository, PickupCodeRepository>()
             .AddScoped<IAttendanceRepository, AttendanceRepository>()
-            .AddScoped<IReleaseRepository, ReleaseRepository>();
+            .AddScoped<IReleaseRepository, ReleaseRepository>()
+            .AddScoped<IMessageRepository, MessageRepository>();
 
         services.AddSingleton<IPickupCodeSigner, PickupCodeSigner>();
 

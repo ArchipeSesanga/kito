@@ -74,7 +74,9 @@ class PickupChecker {
 
     // 3. Right place and time?
     if (centre != centreId) return const Refused(RefusedReason.wrongCentre);
-    if (time.isBefore(from)) return const Refused(RefusedReason.notYetValid);
+    if (time.isBefore(from)) {
+      return Refused(RefusedReason.notYetValid, validFrom: from);
+    }
     if (!time.isBefore(until)) return const Refused(RefusedReason.expired);
 
     // 4. Cancelled, or already used on this phone?

@@ -29,6 +29,10 @@ class _FakeServer implements HttpClientAdapter {
     if (body == null) throw const FormatException('offline');
     var answer = body!;
     if (options.method == 'POST') {
+      // Like the real API: only JSON is accepted
+      if (options.contentType != Headers.jsonContentType) {
+        return ResponseBody.fromString('', 415);
+      }
       final events = (options.data as List).cast<Map>();
       uploaded.addAll(events);
       answer = {

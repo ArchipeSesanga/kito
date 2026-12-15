@@ -40,6 +40,9 @@ enum RefusedReason {
 }
 
 class Refused extends PickupCheckResult {
-  const Refused(this.reason);
+  const Refused(this.reason, {this.validFrom});
   final RefusedReason reason;
+
+  /// When the code starts to work (UTC). Only set for [RefusedReason.notYetValid].
+  final DateTime? validFrom;
 }

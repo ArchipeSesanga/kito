@@ -22,6 +22,7 @@ public class KitoDbContext(DbContextOptions<KitoDbContext> options) : DbContext(
     public DbSet<AttendanceEvent> AttendanceEvents => Set<AttendanceEvent>();
     public DbSet<Release> Releases => Set<Release>();
     public DbSet<FeeCharge> FeeCharges => Set<FeeCharge>();
+    public DbSet<Message> Messages => Set<Message>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -49,6 +50,11 @@ public class KitoDbContext(DbContextOptions<KitoDbContext> options) : DbContext(
         // The id comes from the phone, never from the database
         b.Entity<AttendanceEvent>().Property(e => e.Id).ValueGeneratedNever();
         b.Entity<Release>().Property(r => r.Id).ValueGeneratedNever();
+        b.Entity<Message>().Property(m => m.Id).ValueGeneratedNever();
+
+        // Finds one person's newest messages quickly
+        b.Entity<Message>().HasIndex(m => new { m.RecipientUserId, m.SentAt });
+        b.Entity<Message>().Property(m => m.Text).HasMaxLength(1000);
 
         // A pickup code can be used for only ONE release, ever
         b.Entity<Release>().HasIndex(r => r.PickupCodeId).IsUnique();

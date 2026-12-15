@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kito/Features/profile_picture/presentation/widgets/my_avatar.dart';
 import 'package:kito/core/app_colors.dart';
 
 /// The top bar of every signed-in screen: Kito logo and the user's avatar.
@@ -28,13 +29,7 @@ class KitoAppBar extends StatelessWidget implements PreferredSizeWidget {
       actions: const [
         Padding(
           padding: EdgeInsets.only(right: 16),
-          // Will contain the user's profile picture
-          child: CircleAvatar(
-            radius: 20,
-            backgroundColor: AppColors.gatePurple,
-            foregroundColor: AppColors.white,
-            child: Icon(Icons.person),
-          ),
+          child: MyAvatar(radius: 20, placeholder: Icon(Icons.person)),
         ),
       ],
     );

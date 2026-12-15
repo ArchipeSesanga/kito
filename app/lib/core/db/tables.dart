@@ -20,7 +20,7 @@ class Children extends Table {
 // so if it's uploaded twice the server keeps only one.
 class OutboxItems extends Table {
   TextColumn get id => text()();
-  TextColumn get kind => text()(); // AttendanceEvent | Release
+  TextColumn get kind => text()(); // AttendanceEvent | Release | ProfilePicture
   TextColumn get childId => text().nullable()(); // who it is about
   TextColumn get payloadJson => text()();
   DateTimeColumn get createdAt => dateTime()();
@@ -51,6 +51,17 @@ class PickupAlerts extends Table {
 
   @override
   Set<Column> get primaryKey => {releaseId};
+}
+
+// The signed-in user's own picture, so it shows without signal. Kept here and
+// not as a file, so it is encrypted and logging out deletes it.
+@DataClassName('CachedPicture')
+class ProfilePictures extends Table {
+  TextColumn get uid => text()(); // the Firebase user
+  BlobColumn get bytes => blob()(); // a small JPEG
+
+  @override
+  Set<Column> get primaryKey => {uid};
 }
 
 // Codes the parent cancelled, downloaded at sync.

@@ -12,6 +12,7 @@ public static class DependencyInjection
         .AddScoped<CollectorService>()
         .AddScoped<ManageService>()
         .AddScoped<MeService>()
+        .AddScoped<MessageService>()
         .AddScoped<PickupCodeService>()
         .AddScoped<ReleaseService>()
         .AddScoped<SyncService>();

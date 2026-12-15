@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kito/Features/PickupCode/presentation/views/new_pick_up_code.dart';
 import 'package:kito/Features/PickupCode/presentation/views/pick_up_code_view.dart';
 import 'package:kito/Features/account/presentation/views/account.dart';
-import 'package:kito/Features/account/presentation/views/not_linked.dart';
 import 'package:kito/Features/account/providers/active_view_controller.dart';
 import 'package:kito/Features/PickupCode/providers/my_pickup_codes_provider.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
@@ -14,6 +13,7 @@ import 'package:kito/Features/auth/presentation/views/login.dart';
 import 'package:kito/Features/auth/presentation/views/signup.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/Features/messages/presentation/views/messages.dart';
+import 'package:kito/Features/messages/providers/my_messages_provider.dart';
 import 'package:kito/Features/qr/presentation/views/pickup_scanner_screen.dart';
 import 'package:kito/Features/register/presentation/views/register.dart';
 import 'package:kito/Features/register/providers/pickup_alerts_provider.dart';
@@ -23,7 +23,10 @@ import 'package:kito/Features/home/presentation/views/home.dart';
 import 'package:kito/Features/manage/data/manage_repository.dart';
 import 'package:kito/Features/manage/presentation/views/manage.dart';
 import 'package:kito/Features/home/presentation/widgets/child_card.dart';
+import 'package:kito/Features/home/presentation/widgets/not_linked.dart';
 import 'package:kito/Features/home/presentation/widgets/pickup_card.dart';
+import 'package:kito/Features/home/providers/my_children_provider.dart';
+import 'package:kito/Features/pickup/presentation/pickup_result_screen.dart';
 import 'package:kito/api/generated/me/models/my_membership.dart';
 import 'package:kito/api/generated/pickup_codes/models/my_pickup_code.dart';
 import 'package:kito/core/kito_app.dart';
@@ -60,7 +63,11 @@ void main() {
           activeViewStoreProvider.overrideWithValue(FakeViewStore()),
           meProvider.overrideWith((ref) async => me(roles)),
           myDelegatesProvider.overrideWith((ref) async => []),
+          myMessagesProvider.overrideWith((ref) async => []),
           myPickupCodesProvider.overrideWith((ref) async => codes),
+          myChildrenProvider.overrideWith(
+            (ref) async => me([parentAt]).children,
+          ),
           todayChildrenProvider.overrideWith((ref, _) => Stream.value([])),
           pickupAlertsProvider.overrideWith((ref) => Stream.value([])),
           syncInfoProvider.overrideWith((ref) => Stream.value(null)),
@@ -97,6 +104,33 @@ void main() {
     }
     expect(selectedTab(tester), 0);
     expect(find.byType(Home), findsOneWidget);
+  });
+
+  testWidgets('the tabs work on the pickup result screen', (tester) async {
+    await pumpApp(tester, at: '/scan', memberships: const [teacherAt]);
+
+    for (final (label, index) in [
+      ('Register', 0),
+      ('Scan', 1),
+      ('Manage', 2),
+      ('Account', 3),
+    ]) {
+      await tester.tap(tab('Scan'));
+      await tester.pumpAndSettle();
+      // A typed code is always refused, which opens the result screen
+      await tester.tap(find.text('Enter code manually'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'KT-4F7Q9X');
+      await tester.tap(find.text('Check code'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PickupResultScreen), findsOneWidget);
+
+      await tester.tap(tab(label));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PickupResultScreen), findsNothing);
+      expect(selectedTab(tester), index, reason: label);
+    }
   });
 
   testWidgets('each parent tab opens its screen', (tester) async {
@@ -288,27 +322,44 @@ void main() {
     });
   }
 
-  testWidgets('with no memberships, the Not linked screen shows the App ID', (
+  testWidgets('with no crèche, Home opens and My children shows the App ID', (
     tester,
   ) async {
-    await pumpApp(tester, at: '/home', memberships: []);
+    await pumpApp(tester, at: '/login', memberships: []);
 
+    expect(find.byType(Home), findsOneWidget);
+    expect(tab('Account'), findsOneWidget);
+    expect(find.byType(NotLinked), findsNothing); // To fetch comes first
+
+    await openMyChildren(tester);
     expect(find.byType(NotLinked), findsOneWidget);
     expect(find.text("You're not linked to a crèche yet"), findsOneWidget);
     expect(find.text('@thandi1'), findsOneWidget);
-    expect(find.byType(NavigationBar), findsNothing);
   });
 
-  testWidgets('Check again goes to the parent screens once a crèche adds you', (
+  testWidgets('Check again shows the children once a crèche adds you', (
     tester,
   ) async {
     await pumpApp(tester, at: '/home', memberships: []);
+    await openMyChildren(tester);
 
     roles = [parentAt]; // the crèche added a child for this user
     await tester.tap(find.text('Check again'));
     await tester.pumpAndSettle();
 
     expect(find.byType(NotLinked), findsNothing);
-    expect(find.byType(Home), findsOneWidget);
+    expect(find.byType(ChildCard), findsOneWidget);
+  });
+
+  testWidgets('someone made a teacher moves to Register by themselves', (
+    tester,
+  ) async {
+    await pumpApp(tester, at: '/home', memberships: []);
+
+    roles = [teacherAt];
+    await tester.pump(homeRefreshEvery);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Register), findsOneWidget);
   });
 }

@@ -1,6 +1,7 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
+import 'package:kito/api/generated/me/models/me_response.dart';
 import 'package:kito/api/generated/me/models/my_membership.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -20,6 +21,11 @@ ViewRole? viewRoleOf(String apiRole) => switch (apiRole) {
   'Practitioner' => ViewRole.practitioner,
   _ => null,
 };
+
+/// True when no crèche has added this person yet. They can still collect
+/// children for others. False while the profile has not loaded.
+bool isNotLinked(MeResponse? me) =>
+    me != null && !me.memberships.any((m) => viewRoleOf(m.role) != null);
 
 /// Where the choice is remembered. An interface, so tests can use a fake.
 abstract interface class ActiveViewStore {

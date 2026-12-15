@@ -13,4 +13,13 @@ public static class ChildDay
         if (last is null) return (TodayStatus.NotHere, null);
         return (last.Arrived ? TodayStatus.In : TodayStatus.GoneHome, last.At);
     }
+
+    // A child who comes back has not left yet, so an earlier departure no longer counts
+    public static (DateTimeOffset? In, DateTimeOffset? Out) Times(IEnumerable<Movement> movements)
+    {
+        var all = movements.ToList();
+        var arrived = all.Where(m => m.Arrived).Max(m => (DateTimeOffset?)m.At);
+        var left = all.Where(m => !m.Arrived && (arrived is null || m.At >= arrived)).Max(m => (DateTimeOffset?)m.At);
+        return (arrived, left);
+    }
 }

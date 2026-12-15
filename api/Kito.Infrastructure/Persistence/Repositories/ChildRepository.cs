@@ -25,7 +25,7 @@ public class ChildRepository(KitoDbContext db) : IChildRepository
 
     public Task<List<MyChild>> ListForGuardianAsync(Guid userId, CancellationToken ct) =>
         db.Guardians.Where(g => g.UserId == userId)
-            .Select(g => new MyChild(g.Child.Id, g.Child.FirstName, g.Child.CentreId))
+            .Select(g => new MyChild(g.Child.Id, g.Child.FirstName, g.Child.CentreId, null, null))
             .ToListAsync(ct);
 
     public Task<List<RosterChild>> ListByCentreAsync(Guid centreId, CancellationToken ct) =>

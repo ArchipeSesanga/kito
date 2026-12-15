@@ -105,6 +105,32 @@ public class SyncEndpointTests(KitoApiFactory factory) : IClassFixture<KitoApiFa
     }
 
     [Fact]
+    public async Task A_parent_sees_when_their_child_arrived_and_left_today()
+    {
+        var s = await Seed();
+        var midnight = SaTime.ToUtc(SaTime.Today(TimeProvider.System), TimeOnly.MinValue);
+        async Task<MyChild> MyChildNow() => Assert.Single(
+            (await As(s.Parent.FirebaseUid).GetFromJsonAsync<MeResponse>("/api/v1/me"))!.Children);
+
+        await Save(Event(s, s.Child.Id, AttendanceType.CheckIn, midnight.AddMinutes(-1))); // yesterday
+        Assert.Null((await MyChildNow()).CheckedInAt);
+
+        await Save(Event(s, s.Child.Id, AttendanceType.CheckIn, midnight.AddMinutes(1)));
+        var here = await MyChildNow();
+        Assert.Equal(midnight.AddMinutes(1), here.CheckedInAt);
+        Assert.Null(here.CheckedOutAt);
+
+        await Save(Event(s, s.Child.Id, AttendanceType.CheckOut, midnight.AddMinutes(2)));
+        Assert.Equal(midnight.AddMinutes(2), (await MyChildNow()).CheckedOutAt);
+
+        // Came back: here again, so no longer checked out
+        await Save(Event(s, s.Child.Id, AttendanceType.CheckIn, midnight.AddMinutes(3)));
+        var back = await MyChildNow();
+        Assert.Equal(midnight.AddMinutes(3), back.CheckedInAt);
+        Assert.Null(back.CheckedOutAt);
+    }
+
+    [Fact]
     public async Task Only_cancelled_codes_that_are_still_valid_are_listed()
     {
         var s = await Seed();

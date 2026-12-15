@@ -11,6 +11,12 @@ class MyChild {
 
     /// The centre the child attends.
     required this.centreId,
+
+    /// When the child last arrived today. Null if not yet.
+    this.checkedInAt,
+
+    /// When the child left after that. Null while the child is there.
+    this.checkedOutAt,
     this.additionalProperties = const {},
   });
 
@@ -18,6 +24,16 @@ class MyChild {
     id: json["id"] as String,
     firstName: json["firstName"] as String,
     centreId: json["centreId"] as String,
+    checkedInAt: json.containsKey("checkedInAt")
+        ? json["checkedInAt"] == null
+              ? null
+              : DateTime.parse(json["checkedInAt"] as String).toUtc()
+        : null,
+    checkedOutAt: json.containsKey("checkedOutAt")
+        ? json["checkedOutAt"] == null
+              ? null
+              : DateTime.parse(json["checkedOutAt"] as String).toUtc()
+        : null,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -33,7 +49,19 @@ class MyChild {
   /// The centre the child attends.
   final String centreId;
 
-  static const _knownKeys = <String>{"id", "firstName", "centreId"};
+  /// When the child last arrived today. Null if not yet.
+  final DateTime? checkedInAt;
+
+  /// When the child left after that. Null while the child is there.
+  final DateTime? checkedOutAt;
+
+  static const _knownKeys = <String>{
+    "id",
+    "firstName",
+    "centreId",
+    "checkedInAt",
+    "checkedOutAt",
+  };
 
   final Map<String, Object?> additionalProperties;
 
@@ -43,5 +71,9 @@ class MyChild {
     "id": this.id,
     "firstName": this.firstName,
     "centreId": this.centreId,
+    if (this.checkedInAt != null)
+      "checkedInAt": this.checkedInAt?.toUtc().toIso8601String(),
+    if (this.checkedOutAt != null)
+      "checkedOutAt": this.checkedOutAt?.toUtc().toIso8601String(),
   };
 }
