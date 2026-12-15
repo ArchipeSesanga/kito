@@ -16,7 +16,7 @@ Future<void> main() async {
 
   final baseUrl = currentFlavor == 'dev'
       ? 'http://localhost:5017'
-      : 'https://productionAPI.com'; // replace once the API is deployed
+      : 'https://kito-api-archipe-a7htbyajcpgpb9db.southafricanorth-01.azurewebsites.net'; // the API on Azure
 
   runApp(
     // Riverpod needs this around the whole app.

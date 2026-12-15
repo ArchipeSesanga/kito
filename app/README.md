@@ -115,7 +115,49 @@ and shows as "Kito Dev" on the phone.
 | Device | What to do |
 |---|---|
 | Android emulator or Android phone on USB | Run `adb reverse tcp:5017 tcp:5017` once each time the device starts, so `localhost` on the phone reaches your computer. |
-| iPhone or iPhone simulator | Not set up yet. The Xcode project has no `dev` scheme, so `--flavor dev` fails, and without a flavor the app uses the placeholder production address in [lib/main.dart](lib/main.dart). |
+| iPhone or iPhone simulator | Not set up yet. The Xcode project has no `dev` scheme, so `--flavor dev` fails, and without a flavor the app uses the live Azure API set in [lib/main.dart](lib/main.dart). |
+
+## Run the production app
+
+The `prod` flavor talks to the live API on Azure and shows as "Kito" on the phone, next to "Kito Dev".
+It needs no local API and no `adb reverse`. **What you change here is real data.**
+
+| | `dev` | `prod` |
+|---|---|---|
+| API | `http://localhost:5017` | The Azure address in [lib/main.dart](lib/main.dart) |
+| Database | Docker on your computer, with sample data | Neon, with no sample data |
+| Android app ID | `com.kito.kito.dev` | `com.kito.kito` |
+| Pickup code key | Matches your local API | Matches the API on Azure |
+| Firebase project | `kito-dev-2d11e` | `kito-dev-2d11e` (the same one, for now) |
+
+**1. Check the API is up.** This should answer `{"status":"ok"}` (it does not check the database):
+
+```bash
+curl https://kito-api-archipe-a7htbyajcpgpb9db.southafricanorth-01.azurewebsites.net/api/v1/health
+```
+
+**2. Use the production public key.** Both flavors read the same file, `assets/keys/pickup_public.pem`, so swap it
+before you build. It must match the private key set on Azure as `PickupCodes__PrivateKeyPem`. From the `app/` folder:
+
+```bash
+cp <path to the production public key> assets/keys/pickup_public.pem
+```
+
+To go back to local development, see [assets/keys/README.md](assets/keys/README.md).
+With the wrong key, every scanned code is refused.
+
+**3. Run it, or build an APK to share:**
+
+```bash
+flutter run --flavor prod
+flutter build apk --flavor prod --release   # makes build/app/outputs/flutter-apk/app-prod-release.apk
+```
+
+In VS Code, pick **Kito prod** in the Run and Debug panel. The release build is signed with the keystore named in
+`android/key.properties`. Neither file is in git, so ask a teammate for them.
+
+**The API deploys itself:** a push to `main` that changes `api/` runs the tests, then deploys to Azure
+(see [api.yml](../.github/workflows/api.yml)). New database migrations are **not** applied for you: run them on Neon by hand.
 
 ## Try it
 
@@ -259,7 +301,7 @@ bottom bar. A new teacher tab also needs a `NavigationDestination` in `app_shell
 - **Scan enrolment form** on Register is a disabled button.
 - **Typed backup codes** (KT-...) can't be checked yet, so "Enter code manually" is commented out on the Scan tab:
   the teacher must scan the QR code, or phone the parent.
-- **The `prod` flavor** points at a placeholder address until the API is deployed.
+- **The `prod` flavor** uses the live API on Azure, but still logs in through the dev Firebase project (`kito-dev-2d11e`).
 - **iOS flavors.** The `dev` and `prod` schemes exist only for Android.
 - **CI doesn't make the Firebase files**, so the App check on GitHub fails at `flutter analyze` (`firebase_options.dart` not found).
   It needs them added as GitHub secrets and written to disk before that step.
