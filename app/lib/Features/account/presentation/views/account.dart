@@ -19,6 +19,7 @@ class Account extends ConsumerWidget {
   // "ref" is how we reach providers, such as the auth service.
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final loggingOut = ref.watch(logOutProvider);
     final state = ref.watch(meProvider);
     final me = state.value;
     final active = ref.watch(activeViewControllerProvider).value;
@@ -120,7 +121,9 @@ class Account extends ConsumerWidget {
           ],
           const SizedBox(height: 32),
           OutlinedButton.icon(
-            onPressed: () => logOut(ref),
+            onPressed: loggingOut
+                ? null // null disables the button
+                : () => ref.read(logOutProvider.notifier).logOut(),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.night, // text and icon
               side: const BorderSide(color: AppColors.night), // border

@@ -50,6 +50,7 @@ class _NotLinkedState extends ConsumerState<NotLinked> {
 
   @override
   Widget build(BuildContext context) {
+    final loggingOut = ref.watch(logOutProvider);
     final appId = ref.watch(meProvider).value?.appId;
 
     return Scaffold(
@@ -125,7 +126,9 @@ class _NotLinkedState extends ConsumerState<NotLinked> {
             ),
             const SizedBox(height: 12),
             OutlinedButton.icon(
-              onPressed: () => logOut(ref),
+              onPressed: loggingOut
+                  ? null // null disables the button
+                  : () => ref.read(logOutProvider.notifier).logOut(),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.night,
                 side: const BorderSide(color: AppColors.night),
