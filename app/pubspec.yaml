@@ -59,6 +59,7 @@ dependencies:
   
 
 dev_dependencies:
+  sentry_dart_plugin: ^3.7.0
   flutter_test:
     sdk: flutter
   swagger_parser: ^2.4.0
@@ -99,3 +100,9 @@ hooks:
   user_defines:
     sqlite3:
       source: sqlite3mc
+
+sentry:
+  upload_debug_symbols: true
+  upload_source_maps: true
+  project: kito-app
+  org: piosdev
