@@ -5,9 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/core/api/api_client.dart';
 import 'package:kito/core/kito_app.dart';
 import 'package:kito/firebase_options.dart';
-import 'package:kito/monitoring/sentry_scrubber.dart';
+import 'package:kito/core/monitoring/sentry_scrubber.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
-import 'package:kito/monitoring/sensitive_names.dart';
+import 'package:kito/core/monitoring/sensitive_names.dart';
 
 /// Where crash reports are sent. Not a password: it can only SEND reports.
 const _sentryDsn =
