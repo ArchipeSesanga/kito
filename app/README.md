@@ -5,6 +5,30 @@ The phone app for Kito, which crèches use to record who arrived, who left, and 
 Built with Flutter, Riverpod (with code generation), Drift (an encrypted database on the phone) and Firebase Auth.
 It talks to the [Kito API](../api/README.md).
 
+## Log in to the demo
+
+These steps are for the **Kito** app (the `prod` flavor), which uses the live demo API.
+To install it, see [Run the production app](#run-the-production-app).
+
+**As a teacher:** tap **Login** on the first screen and use the demo account:
+
+| Email | Password |
+|---|---|
+| `teacher@kito.test` | `Pass123!` |
+
+You then see the teacher screens: Register, Scan, Manage and Account.
+Everyone shares this account, so please don't enter real names or details.
+
+**As a normal user:** create your own account.
+
+1. Tap **Sign up** on the first screen.
+2. Fill in your full name, an App ID (a unique handle, like `thandi1`), your email and a password.
+   You can also use **Continue with Google**.
+3. Tap **Sign up**. You see the parent screens, and **My children** shows your App ID.
+
+To see a child on your account, log in as the teacher, open **Manage**, tap the new user and choose
+**Add child for this user**. Then log back in to your own account.
+
 ## Who sees what
 
 What you see depends on your roles at the crèche (from `GET /api/v1/me`):
