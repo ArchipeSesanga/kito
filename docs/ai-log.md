@@ -95,3 +95,30 @@ white (too hard to read).
 **Problem:** we renamed "delegate" to "collector" in the API, and parents can show
 codes too. "QrScreen" alone would be confused with the teacher's scanner.
 **What I did:** `PickupCodeScreen` for the collector, `PickupScannerScreen` for the teacher.
+
+## Flutter: Sentry, release and app icon (Tuesday–Wednesday)
+
+### What I asked for
+- Help adding Sentry by hand, so I understand each part.
+- A way to replace the Flutter logo with the Kito icon.
+- How to share the APK through Firebase App Distribution.
+
+### What I kept
+- **A `beforeSend` scrubber** that turns the event into JSON, swaps known child
+  names for `[child]`, keeps only the user id, and drops the request. If anything
+  fails, the event is dropped instead of sent. Losing one crash report is
+  better than leaking a child's name (POPIA).
+- **Sentry settings that send less:** `sendDefaultPii = false`, no screenshots,
+  no view hierarchy, tracing off.
+
+### Rejected or corrected
+
+#### 8. Sentry code pointed to files that did not exist yet
+**Suggestion:** `main.dart` called `scrubSentryEvent(...)` and imported it from
+`lib/core/monitoring/`.
+**Problem:** the build failed: "scrubSentryEvent isn't defined". The files had never
+been created, and my project has no `core/` folder.
+**What I did:** created `lib/monitoring/sensitive_names.dart` and
+`lib/monitoring/sentry_scrubber.dart` and fixed the import paths. Lesson: check
+that every file the AI imports really exists in *my* project structure.
+
