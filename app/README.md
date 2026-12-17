@@ -227,6 +227,7 @@ lib/
     router/              Which screen shows for which address, and the bottom bars
     api/                 The HTTP client (adds the Firebase token), and reading its errors
     db/                  The phone's database: tables, encryption, and wiping it on log out
+    language/            Choosing English or French, and remembering it
     theme/               The brand colours. Use these, never hex codes in widgets
     outbox/              What is waiting to upload, and sending it when there is signal
     helpers/             South African dates and times, ids made on the phone, the device id
@@ -236,6 +237,7 @@ lib/
     <feature>/domain/          Rules with no Flutter in them (like the pickup code check)
     <feature>/providers/       Riverpod providers and controllers
     <feature>/presentation/    Screens (views/) and their pieces (widgets/)
+  i18n/                  All the app's text, in English and French
   api/generated/         The API client, made from api/openapi/v1.json. Don't edit by hand
 test/
   helpers/               Fakes for login, the camera, the API and sample data. Reuse these
@@ -300,6 +302,16 @@ see `register_providers.dart`.
 
 **Change a table** in `lib/core/db/tables.dart`: raise `schemaVersion` in `app_database.dart` and add a step to
 `migration`, so phones that already have the database get the change. Then run `build_runner`.
+
+**Add or change text:** never type it in a widget. Add it to both `lib/i18n/strings.i18n.json` (English) and
+`lib/i18n/strings_fr.i18n.json` (French), then make the code again and commit it with the JSON:
+
+```bash
+dart run slang
+```
+
+Use it as `t.<group>.<name>`. In a `build` method, start with `final t = context.t;` so the screen changes when
+the language does. Values like names and times are passed in: `"Until {time}"` becomes `t.home.until(time: ...)`.
 
 **Add a screen:** add a route in `lib/core/router/app_router.dart`. A route inside a tab's branch keeps the
 bottom bar. A new teacher tab also needs a `NavigationDestination` in `app_shell.dart`, and its address in
