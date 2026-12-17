@@ -45,6 +45,33 @@ class _AddState extends ConsumerState<Add> {
 
   void _refresh() => ref.invalidate(myDelegatesProvider);
 
+  /// Null if the search failed (a message is already shown).
+  Future<CollectorLookupResponse?> _lookup(String query) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      return await ApiClient(ref.read(dioProvider)).collectors
+          .postApiV1CollectorsLookup(
+            body: CollectorLookupRequest(query: query),
+          );
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      final data = e.response?.data;
+      debugPrint(
+        'Lookup failed: $status ${e.type} $data',
+      ); // ids only, no names
+      final message = switch (status) {
+        429 => 'Too many searches. Wait a minute and try again.',
+        404 => 'Only parents can add delegates.',
+        401 => 'Please log in again.',
+        _ when data is Map && data['detail'] != null => '${data['detail']}',
+        null => 'No connection to Kito. Check your internet.',
+        _ => 'Could not search right now',
+      };
+      messenger.showSnackBar(SnackBar(content: Text(message)));
+      return null;
+    }
+  }
+
   /// True if the API accepted the invite.
   Future<bool> _invite(CreateCollectorRequest body) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -90,7 +117,7 @@ class _AddState extends ConsumerState<Add> {
             style: mutedStyle,
           ),
           const SizedBox(height: 16),
-          InviteForm(onInvite: _invite),
+          InviteForm(onLookup: _lookup, onInvite: _invite),
           const SizedBox(height: 24),
           const Text('My delegates', style: headingStyle),
           const SizedBox(height: 8),
