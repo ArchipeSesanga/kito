@@ -48,6 +48,10 @@ class _SignupState extends ConsumerState<Signup> {
     final appId = _appIdController.text.trim();
 
     // Check what we can before asking Firebase
+    if (name.isEmpty || appId.isEmpty) {
+      show('Please enter your name and an App ID.');
+      return;
+    }
     if (email.isEmpty || password.isEmpty) {
       show('Please enter your email and password.');
       return;
