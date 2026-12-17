@@ -1,0 +1,14 @@
+# Makes lib/i18n/strings*.g.dart from the JSON files: dart run slang
+# CI does not run this, so commit the result too.
+base_locale: en
+# Every text must exist in every language, or the app does not build
+fallback_strategy: none
+input_directory: lib/i18n
+input_file_pattern: .i18n.json
+output_directory: lib/i18n
+output_file_name: strings.g.dart
+string_interpolation: braces
+# Both languages are ready at startup, so switching is instant
+lazy: false
+# No date in the generated files, so they only change when the texts do
+timestamp: false

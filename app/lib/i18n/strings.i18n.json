@@ -1,0 +1,42 @@
+{
+  "common": {
+    "add": "Add",
+    "cancel": "Cancel",
+    "save": "Save",
+    "remove": "Remove",
+    "tryAgain": "Try again",
+    "inProgress": "{label} in progress",
+    "needsSignal": "This needs signal",
+    "cantConnect": "Can't connect to the server",
+    "noConnection": "No connection to Kito. Check your internet.",
+    "tooManyTries": "Too many tries. Wait a minute and try again.",
+    "logInAgain": "Please log in again.",
+    "somethingWrong": "Something went wrong. Try again.",
+    "weekdays": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat",
+      "Sun"
+    ],
+    "months": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec"
+    ]
+  },
+  "account": {
+    "language": "Language"
+  }
+}
