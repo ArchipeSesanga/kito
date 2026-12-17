@@ -224,6 +224,10 @@
     "alertOther": "La crèche doit vérifier cette récupération.",
     "dismiss": "Fermer"
   },
+  "messages": {
+    "none": "Aucun message pour l'instant",
+    "couldNotLoad": "Impossible de charger vos messages"
+  },
   "account": {
     "language": "Langue"
   }

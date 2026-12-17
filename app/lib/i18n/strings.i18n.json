@@ -224,6 +224,10 @@
     "alertOther": "The crèche should check this pickup.",
     "dismiss": "Dismiss"
   },
+  "messages": {
+    "none": "No messages yet",
+    "couldNotLoad": "Could not load your messages"
+  },
   "account": {
     "language": "Language"
   }

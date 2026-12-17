@@ -51,6 +51,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$pickup$en pickup = Translations$pickup$en._(_root);
 	late final Translations$qr$en qr = Translations$qr$en._(_root);
 	late final Translations$register$en register = Translations$register$en._(_root);
+	late final Translations$messages$en messages = Translations$messages$en._(_root);
 	late final Translations$account$en account = Translations$account$en._(_root);
 }
 
@@ -640,6 +641,21 @@ class Translations$register$en {
 	String get dismiss => 'Dismiss';
 }
 
+// Path: messages
+class Translations$messages$en {
+	Translations$messages$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'No messages yet'
+	String get none => 'No messages yet';
+
+	/// en: 'Could not load your messages'
+	String get couldNotLoad => 'Could not load your messages';
+}
+
 // Path: account
 class Translations$account$en {
 	Translations$account$en._(this._root);
@@ -941,6 +957,8 @@ extension on Translations {
 			'register.alertCancelled' => 'The parent had cancelled this code.',
 			'register.alertOther' => 'The crèche should check this pickup.',
 			'register.dismiss' => 'Dismiss',
+			'messages.none' => 'No messages yet',
+			'messages.couldNotLoad' => 'Could not load your messages',
 			'account.language' => 'Language',
 			_ => null,
 		};

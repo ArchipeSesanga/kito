@@ -48,6 +48,7 @@ class TranslationsFr with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$pickup$fr pickup = _Translations$pickup$fr._(_root);
 	@override late final _Translations$qr$fr qr = _Translations$qr$fr._(_root);
 	@override late final _Translations$register$fr register = _Translations$register$fr._(_root);
+	@override late final _Translations$messages$fr messages = _Translations$messages$fr._(_root);
 	@override late final _Translations$account$fr account = _Translations$account$fr._(_root);
 }
 
@@ -322,6 +323,17 @@ class _Translations$register$fr implements Translations$register$en {
 	@override String get dismiss => 'Fermer';
 }
 
+// Path: messages
+class _Translations$messages$fr implements Translations$messages$en {
+	_Translations$messages$fr._(this._root);
+
+	final TranslationsFr _root; // ignore: unused_field
+
+	// Translations
+	@override String get none => 'Aucun message pour l\'instant';
+	@override String get couldNotLoad => 'Impossible de charger vos messages';
+}
+
 // Path: account
 class _Translations$account$fr implements Translations$account$en {
 	_Translations$account$fr._(this._root);
@@ -577,6 +589,8 @@ extension on TranslationsFr {
 			'register.alertCancelled' => 'Le parent avait annulé ce code.',
 			'register.alertOther' => 'La crèche doit vérifier cette récupération.',
 			'register.dismiss' => 'Fermer',
+			'messages.none' => 'Aucun message pour l\'instant',
+			'messages.couldNotLoad' => 'Impossible de charger vos messages',
 			'account.language' => 'Langue',
 			_ => null,
 		};

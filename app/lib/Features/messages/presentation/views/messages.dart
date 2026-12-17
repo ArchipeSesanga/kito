@@ -7,6 +7,7 @@ import 'package:kito/Features/messages/providers/my_messages_provider.dart';
 import 'package:kito/api/generated/api_client.dart';
 import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// Messages from Kito to me. There is no answering yet.
 class Messages extends ConsumerStatefulWidget {
@@ -72,13 +73,14 @@ class _MessagesState extends ConsumerState<Messages> {
   }
 
   Widget _list(List<MyMessage>? messages, Object? error) {
+    final t = context.t;
     final String? note;
     if (messages == null) {
       note = isNoSignal(error!)
-          ? "Can't connect to the server"
-          : 'Could not load your messages';
+          ? t.common.cantConnect
+          : t.messages.couldNotLoad;
     } else {
-      note = messages.isEmpty ? 'No messages yet' : null;
+      note = messages.isEmpty ? t.messages.none : null;
     }
     return ListView(
       // So pull to refresh works even when the list is short
