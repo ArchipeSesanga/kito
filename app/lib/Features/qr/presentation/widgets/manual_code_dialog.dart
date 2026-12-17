@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// Asks for the backup code. Returns it, or null when cancelled.
 class ManualCodeDialog extends StatefulWidget {
@@ -25,29 +26,27 @@ class _ManualCodeDialogState extends State<ManualCodeDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final buttons = TextButton.styleFrom(foregroundColor: AppColors.gatePurple);
+    final t = context.t;
+    final buttons = TextButton.styleFrom(foregroundColor: gatePurple);
 
     return AlertDialog(
-      backgroundColor: AppColors.white,
+      backgroundColor: white,
       scrollable: true,
-      title: const Text(
-        'Enter code manually',
-        style: TextStyle(color: AppColors.night),
-      ),
+      title: Text(t.qr.enterManually, style: const TextStyle(color: night)),
       content: TextField(
         controller: _controller,
         autofocus: true,
         autocorrect: false,
         textCapitalization: TextCapitalization.characters,
-        cursorColor: AppColors.gatePurple,
-        style: const TextStyle(color: AppColors.night),
-        decoration: const InputDecoration(
-          labelText: 'Backup code',
-          labelStyle: TextStyle(color: AppColors.muted),
+        cursorColor: gatePurple,
+        style: const TextStyle(color: night),
+        decoration: InputDecoration(
+          labelText: t.pickupCode.backupCode,
+          labelStyle: const TextStyle(color: mutedColor),
           hintText: 'KT-4F7Q9X',
-          hintStyle: TextStyle(color: AppColors.muted),
-          focusedBorder: UnderlineInputBorder(
-            borderSide: BorderSide(color: AppColors.gatePurple, width: 2),
+          hintStyle: const TextStyle(color: mutedColor),
+          focusedBorder: const UnderlineInputBorder(
+            borderSide: BorderSide(color: gatePurple, width: 2),
           ),
         ),
         onSubmitted: (_) => _submit(),
@@ -56,12 +55,12 @@ class _ManualCodeDialogState extends State<ManualCodeDialog> {
         TextButton(
           onPressed: () => Navigator.pop(context),
           style: buttons,
-          child: const Text('Cancel'),
+          child: Text(t.common.cancel),
         ),
         TextButton(
           onPressed: _submit,
           style: buttons,
-          child: const Text('Check code'),
+          child: Text(t.qr.checkCode),
         ),
       ],
     );

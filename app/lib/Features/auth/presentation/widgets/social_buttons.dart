@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// The "or" divider with the Google and Apple buttons.
 class SocialButtons extends ConsumerStatefulWidget {
@@ -31,32 +32,33 @@ class _SocialButtonsState extends ConsumerState<SocialButtons> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 20),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 20),
           child: Row(
             children: [
-              Expanded(child: Divider(color: AppColors.line)),
+              const Expanded(child: Divider(color: lineColor)),
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12),
-                child: Text('or', style: TextStyle(color: AppColors.white)),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text(t.auth.or, style: const TextStyle(color: white)),
               ),
-              Expanded(child: Divider(color: AppColors.line)),
+              const Expanded(child: Divider(color: lineColor)),
             ],
           ),
         ),
         OutlinedButton.icon(
           onPressed: _isLoading ? null : _continueWithGoogle,
           style: OutlinedButton.styleFrom(
-            backgroundColor: AppColors.white,
-            foregroundColor: AppColors.night,
-            side: const BorderSide(color: AppColors.line),
+            backgroundColor: white,
+            foregroundColor: night,
+            side: const BorderSide(color: lineColor),
             minimumSize: const Size.fromHeight(52),
           ),
           icon: Image.asset('assets/google/google_g.png', height: 22),
-          label: const Text('Continue with Google'),
+          label: Text(t.auth.continueWithGoogle),
         ),
         const SizedBox(height: 16),
         OutlinedButton.icon(
@@ -65,12 +67,12 @@ class _SocialButtonsState extends ConsumerState<SocialButtons> {
           },
           style: OutlinedButton.styleFrom(
             backgroundColor: Colors.black,
-            foregroundColor: AppColors.white,
+            foregroundColor: white,
             side: BorderSide.none,
             minimumSize: const Size.fromHeight(52),
           ),
           icon: const Icon(Icons.apple, size: 26),
-          label: const Text('Continue with Apple'),
+          label: Text(t.auth.continueWithApple),
         ),
       ],
     );

@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:kito/Features/manage/presentation/widgets/initials_avatar.dart';
+import 'package:kito/core/widgets/initials_avatar.dart';
 import 'package:kito/Features/manage/presentation/widgets/user_picker.dart';
 import 'package:kito/Features/manage/providers/manage_providers.dart';
 import 'package:kito/api/generated/api_client.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/widgets/kito_button.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// Parents at the centre, each with their children underneath.
 class FamiliesTab extends ConsumerWidget {
@@ -24,7 +25,7 @@ class FamiliesTab extends ConsumerWidget {
     final parent = await showModalBottomSheet<CentreUser>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.white,
+      backgroundColor: white,
       builder: (context) => Padding(
         // Moves up above the keyboard
         padding: EdgeInsets.only(
@@ -36,9 +37,9 @@ class FamiliesTab extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Link another parent to ${child.firstName}',
+                t.manage.linkParentTo(name: child.firstName),
                 style: const TextStyle(
-                  color: AppColors.night,
+                  color: night,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
@@ -58,7 +59,7 @@ class FamiliesTab extends ConsumerWidget {
     try {
       await ref.manage((api) => api.linkParent(centreId, child.id, parent.id));
       refreshManage(ref, centreId);
-      messenger.showSnackBar(const SnackBar(content: Text('Parent linked')));
+      messenger.showSnackBar(SnackBar(content: Text(t.manage.parentLinked)));
     } catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(manageErrorText(error))));
     }
@@ -66,11 +67,12 @@ class FamiliesTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t;
     final online = ref.watch(manageSignalProvider);
     final families = ref.watch(familiesProvider(centreId));
 
     return RefreshIndicator(
-      color: AppColors.gatePurple,
+      color: gatePurple,
       onRefresh: () async =>
           ref.refresh(familiesProvider(centreId).future).ignore(),
       child: ListView(
@@ -78,16 +80,16 @@ class FamiliesTab extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           KitoButton(
-            label: 'Add parent & child',
+            label: t.manage.addParentAndChild,
             onPressed: online ? () => context.push('/manage/add') : null,
           ),
           const SizedBox(height: 16),
           ...switch (families) {
             AsyncValue(:final value?) when value.isEmpty => [
-              const Text(
-                'No families yet.',
+              Text(
+                t.manage.noFamilies,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.muted),
+                style: const TextStyle(color: mutedColor),
               ),
             ],
             AsyncValue(:final value?) => [
@@ -111,7 +113,7 @@ class FamiliesTab extends ConsumerWidget {
               Text(
                 manageErrorText(error),
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.muted),
+                style: const TextStyle(color: mutedColor),
               ),
             ],
             _ => [const Center(child: CircularProgressIndicator())],
@@ -138,16 +140,15 @@ class _FamilyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final buttonStyle = TextButton.styleFrom(
-      foregroundColor: AppColors.gatePurple,
-    );
+    final t = context.t;
+    final buttonStyle = TextButton.styleFrom(foregroundColor: gatePurple);
     return Card(
-      color: AppColors.white,
+      color: white,
       surfaceTintColor: Colors.transparent,
       margin: const EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.line),
+        side: const BorderSide(color: lineColor),
       ),
       child: Padding(
         padding: const EdgeInsets.only(bottom: 8),
@@ -159,7 +160,7 @@ class _FamilyCard extends StatelessWidget {
               title: Text(
                 family.displayName,
                 style: const TextStyle(
-                  color: AppColors.night,
+                  color: night,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -172,12 +173,12 @@ class _FamilyCard extends StatelessWidget {
                 title: Text('${child.firstName} ${child.lastName}'),
                 subtitle: Text(
                   child.className,
-                  style: const TextStyle(color: AppColors.muted),
+                  style: const TextStyle(color: mutedColor),
                 ),
                 trailing: TextButton(
                   onPressed: online ? () => onLinkParent(child) : null,
                   style: buttonStyle,
-                  child: const Text('Link another parent'),
+                  child: Text(t.manage.linkAnotherParent),
                 ),
               ),
             Align(
@@ -188,7 +189,7 @@ class _FamilyCard extends StatelessWidget {
                   onPressed: online ? onAddChild : null,
                   style: buttonStyle,
                   icon: const Icon(Icons.add),
-                  label: const Text('Add another child'),
+                  label: Text(t.manage.addAnotherChild),
                 ),
               ),
             ),

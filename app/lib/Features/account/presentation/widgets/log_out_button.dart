@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/Features/account/providers/log_out.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// Logs out. Asks first when something recorded here has not been sent yet,
 /// because logging out deletes it.
@@ -10,6 +11,7 @@ class LogOutButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t;
     final loggingOut = ref.watch(logOutProvider);
 
     return OutlinedButton.icon(
@@ -17,14 +19,14 @@ class LogOutButton extends ConsumerWidget {
           ? null // null disables the button
           : () => _logOut(context, ref),
       style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.white, // text and icon
-        side: const BorderSide(color: AppColors.danger), // border
-        backgroundColor: AppColors.sparkOrange,
+        foregroundColor: white, // text and icon
+        side: const BorderSide(color: dangerColor), // border
+        backgroundColor: sparkOrange,
         minimumSize: const Size.fromHeight(52), // full width
       ),
       icon: const Icon(Icons.logout),
       // Sending the last records can take a few seconds
-      label: Text(loggingOut ? 'Logging out…' : 'Log out'),
+      label: Text(loggingOut ? t.account.loggingOut : t.account.logOut),
     );
   }
 
@@ -38,22 +40,17 @@ class LogOutButton extends ConsumerWidget {
     final sure = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Not everything has been sent'),
-        content: Text(
-          'Check-ins, check-outs or pickups for '
-          '${unsent == 1 ? '1 child' : '$unsent children'} are only on this '
-          'phone. If you log out now, they will be lost.\n\n'
-          'Connect to the internet and try again.',
-        ),
+        title: Text(t.account.unsentTitle),
+        content: Text(t.account.unsent(n: unsent)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Stay logged in'),
+            child: Text(t.account.stayLoggedIn),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
-            child: const Text('Log out anyway'),
+            style: TextButton.styleFrom(foregroundColor: dangerColor),
+            child: Text(t.account.logOutAnyway),
           ),
         ],
       ),

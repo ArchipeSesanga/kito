@@ -10,11 +10,12 @@ import 'package:kito/Features/account/presentation/views/complete_profile.dart';
 import 'package:kito/Features/account/providers/active_view_controller.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/auth/presentation/views/login.dart';
-import 'package:kito/Features/auth/presentation/widgets/auth_text_field.dart';
+import 'package:kito/core/widgets/auth_text_field.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/Features/home/presentation/views/home.dart';
 import 'package:kito/core/api/api_client.dart';
 import 'package:kito/core/kito_app.dart';
+import 'package:kito/i18n/strings.g.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/fake_auth.dart';
@@ -96,7 +97,9 @@ void main() {
           activeViewStoreProvider.overrideWithValue(FakeViewStore()),
           dioProvider.overrideWithValue(fakeApi()),
         ],
-        child: const KitoApp(baseUrl: 'http://test'),
+        child: TranslationProvider(
+          child: const KitoApp(baseUrl: 'http://test'),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -156,7 +159,7 @@ void main() {
     await tapGoogle(tester);
     await save(tester);
 
-    expect(find.text('Choose a different App ID.'), findsOneWidget);
+    expect(find.text(t.auth.profileTaken), findsOneWidget);
     expect(find.byType(CompleteProfile), findsOneWidget);
 
     refusal = null;

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/core/router/app_router.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// Switches off Android's back button and back gesture.
 class _IgnoreAndroidBack extends RootBackButtonDispatcher {
@@ -23,6 +25,10 @@ class KitoApp extends ConsumerWidget {
 
     return MaterialApp.router(
       title: 'Kito',
+      locale: TranslationProvider.of(context).flutterLocale,
+      supportedLocales: AppLocaleUtils.supportedLocales,
+      // Flutter's own texts too, like the date picker
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       // The router's parts are passed one by one, instead of as routerConfig,
       // so that our own back button handling can be used
       routeInformationProvider: router.routeInformationProvider,

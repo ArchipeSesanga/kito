@@ -225,17 +225,19 @@ lib/
   core/
     kito_app.dart        The app itself (and switching off Android's back button)
     router/              Which screen shows for which address, and the bottom bars
-    api/                 The HTTP client: adds the Firebase token to every request
+    api/                 The HTTP client (adds the Firebase token), and reading its errors
     db/                  The phone's database: tables, encryption, and wiping it on log out
-    app_colors.dart      The brand colours. Use these, never hex codes in widgets
-    sa_time.dart         South African dates and times for the screen
-    helpers/             Ids made on the phone, the device id
-    widgets/             Shared widgets: the app bar, the main button
+    language/            Choosing English or French, and remembering it
+    theme/               The brand colours. Use these, never hex codes in widgets
+    outbox/              What is waiting to upload, and sending it when there is signal
+    helpers/             South African dates and times, ids made on the phone, the device id
+    widgets/             Shared widgets: the app bar, the main button, text fields, initials
   Features/              One folder per area, each split into:
-    <feature>/data/            Talking to the API (repositories)
+    <feature>/data/            Talking to the API and the phone's database (repositories)
     <feature>/domain/          Rules with no Flutter in them (like the pickup code check)
     <feature>/providers/       Riverpod providers and controllers
     <feature>/presentation/    Screens (views/) and their pieces (widgets/)
+  i18n/                  All the app's text, in English and French
   api/generated/         The API client, made from api/openapi/v1.json. Don't edit by hand
 test/
   helpers/               Fakes for login, the camera, the API and sample data. Reuse these
@@ -252,7 +254,8 @@ assets/
 | Parent's Home tabs, "Not linked yet" | `Features/home`, `Features/collectors`, `Features/PickupCode` |
 | Add delegate | `Features/add` |
 | Messages from Kito | `Features/messages` (staff write them in `Features/manage`) |
-| Register, sync and the outbox | `Features/register` |
+| Register and sync | `Features/register` |
+| The outbox | `core/outbox` |
 | Scanning a code | `Features/qr` (camera), `Features/pickup` (check, result, release) |
 | Manage (users and families) | `Features/manage` |
 
@@ -260,10 +263,14 @@ assets/
 
 - **The screens are not the security.** The active view and admin-only buttons only hide things.
   The API decides who may do what.
+- **Only repositories touch the API and the database.** Screens and providers go through the one in the feature's
+  `data/`. Screens read errors with `core/api/api_error.dart`.
+- **Read the repository before you wait for the network.** It holds the database of the person who is signed in
+  now, so a late answer can't be saved for the next one.
 - **No names, emails or tokens in logs.** Only ids, and the error's type. This is children's data (POPIA).
-- **Store times in UTC, show them in South African time** (`saClock`, `saDate` in `core/sa_time.dart`).
+- **Store times in UTC, show them in South African time** (`saClock`, `saDate` in `core/helpers/sa_time.dart`).
 - **Ids for uploads are made on the phone** (`newId()`), and kept when retrying.
-- **Colours come from `AppColors`.** Orange (`sparkOrange`) is for shapes and badges, never for text on white.
+- **Colours come from `core/theme/app_colors.dart`.** Orange (`sparkOrange`) is for shapes and badges, never for text on white.
 - **Comments in plain English**, so anyone on the team can follow the code.
 
 ## Common tasks
@@ -287,7 +294,7 @@ dart run swagger_parser
 ```
 
 The generated client expects enums (like `"CheckIn"` or `"Staff"`) as numbers, but the API sends words.
-Where that matters, the app reads the answer by hand: see `sync_controller.dart` and `manage_repository.dart`.
+Where that matters, the app reads the answer by hand: see `sync_repository.dart` and `manage_repository.dart`.
 
 **Add a provider:** write it with `@riverpod` and a `part '<file>.g.dart';` line, then run `build_runner`.
 Providers that return Drift rows are written by hand (the generator can't read Drift's types):
@@ -295,6 +302,16 @@ see `register_providers.dart`.
 
 **Change a table** in `lib/core/db/tables.dart`: raise `schemaVersion` in `app_database.dart` and add a step to
 `migration`, so phones that already have the database get the change. Then run `build_runner`.
+
+**Add or change text:** never type it in a widget. Add it to both `lib/i18n/strings.i18n.json` (English) and
+`lib/i18n/strings_fr.i18n.json` (French), then make the code again and commit it with the JSON:
+
+```bash
+dart run slang
+```
+
+Use it as `t.<group>.<name>`. In a `build` method, start with `final t = context.t;` so the screen changes when
+the language does. Values like names and times are passed in: `"Until {time}"` becomes `t.home.until(time: ...)`.
 
 **Add a screen:** add a route in `lib/core/router/app_router.dart`. A route inside a tab's branch keeps the
 bottom bar. A new teacher tab also needs a `NavigationDestination` in `app_shell.dart`, and its address in

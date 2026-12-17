@@ -32,6 +32,7 @@ import 'package:kito/api/generated/me/models/my_membership.dart';
 import 'package:kito/api/generated/pickup_codes/models/my_pickup_code.dart';
 import 'package:kito/core/kito_app.dart';
 import 'package:kito/core/router/app_router.dart';
+import 'package:kito/i18n/strings.g.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../helpers/fake_auth.dart';
@@ -78,7 +79,9 @@ void main() {
           syncControllerProvider.overrideWith(FakeSync.new),
           manageRepositoryProvider.overrideWithValue(FakeManageRepository([])),
         ],
-        child: const KitoApp(baseUrl: 'http://test'),
+        child: TranslationProvider(
+          child: const KitoApp(baseUrl: 'http://test'),
+        ),
       ),
     );
     ProviderScope.containerOf(tester.element(find.byType(KitoApp)))
@@ -108,6 +111,29 @@ void main() {
     }
     expect(selectedTab(tester), 0);
     expect(find.byType(Home), findsOneWidget);
+  });
+
+  testWidgets('choosing Français changes every tab straight away', (
+    tester,
+  ) async {
+    await pumpApp(tester); // Home is open, and stays alive behind Account
+    await tester.tap(tab('Account'));
+    await tester.pumpAndSettle();
+
+    final picker = find.byType(DropdownButton<AppLocale>);
+    await tester.ensureVisible(picker);
+    await tester.tap(picker);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Français').last);
+    await tester.pumpAndSettle();
+
+    expect(tab('Compte'), findsOneWidget);
+    expect(find.text('Se déconnecter'), findsOneWidget);
+
+    await tester.tap(tab('Accueil'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mes enfants'), findsOneWidget);
+    expect(find.text('My children'), findsNothing);
   });
 
   testWidgets('the tabs work on the pickup result screen', (tester) async {

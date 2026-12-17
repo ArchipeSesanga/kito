@@ -11,8 +11,9 @@ import 'package:kito/Features/home/presentation/widgets/my_children_tab.dart';
 import 'package:kito/Features/home/presentation/widgets/badge_tab_label.dart';
 import 'package:kito/Features/home/presentation/widgets/to_fetch_tab.dart';
 import 'package:kito/Features/home/providers/my_children_provider.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// How often Home asks the API for new requests and codes.
 const homeRefreshEvery = Duration(seconds: 30);
@@ -58,11 +59,12 @@ class _HomeState extends ConsumerState<Home> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     final requests = ref.watch(collectorRequestsProvider).value?.length ?? 0;
     final codes = ref.watch(myPickupCodesProvider).value ?? const [];
     final toFetch = codes.where((c) => c.youCollect).length;
     return Scaffold(
-      backgroundColor: AppColors.night,
+      backgroundColor: night,
       appBar: const KitoAppBar(),
       body: DefaultTabController(
         length: 3,
@@ -72,13 +74,13 @@ class _HomeState extends ConsumerState<Home> {
               // Scrolls, so labels aren't cut off with large text
               isScrollable: true,
               tabAlignment: TabAlignment.center,
-              labelColor: AppColors.white,
-              unselectedLabelColor: AppColors.line,
-              indicatorColor: AppColors.sparkOrange,
+              labelColor: white,
+              unselectedLabelColor: lineColor,
+              indicatorColor: sparkOrange,
               tabs: [
-                BadgeTabLabel(text: 'To fetch', count: toFetch),
-                const Tab(text: 'My children'),
-                BadgeTabLabel(text: 'Requests', count: requests),
+                BadgeTabLabel(text: t.home.toFetch, count: toFetch),
+                Tab(text: t.home.myChildren),
+                BadgeTabLabel(text: t.home.requests, count: requests),
               ],
             ),
             // One page for each tab, in the same order

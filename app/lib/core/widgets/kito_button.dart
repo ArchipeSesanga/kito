@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// The main Kito button: full width, purple with white text by default.
 class KitoButton extends StatelessWidget {
@@ -7,8 +8,8 @@ class KitoButton extends StatelessWidget {
     super.key,
     required this.label,
     required this.onPressed,
-    this.backgroundColor = AppColors.gatePurple,
-    this.foregroundColor = AppColors.white,
+    this.backgroundColor = gatePurple,
+    this.foregroundColor = white,
     this.isLoading = false,
   });
 
@@ -25,6 +26,7 @@ class KitoButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     return ElevatedButton(
       onPressed: isLoading ? null : onPressed,
       style: ElevatedButton.styleFrom(
@@ -41,7 +43,7 @@ class KitoButton extends StatelessWidget {
                 strokeWidth: 2.5,
                 color: foregroundColor,
                 // Read out by screen readers
-                semanticsLabel: '$label in progress',
+                semanticsLabel: t.common.inProgress(label: label),
               ),
             )
           : Text(label),

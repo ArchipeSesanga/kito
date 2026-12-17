@@ -1,15 +1,17 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kito/Features/PickupCode/data/pickup_code_repository.dart';
 import 'package:kito/Features/PickupCode/presentation/views/pick_up_code_view.dart';
 import 'package:kito/Features/PickupCode/providers/my_pickup_codes_provider.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
+import 'package:kito/Features/add/providers/my_delegates_provider.dart';
 import 'package:kito/api/generated/api_client.dart';
-import 'package:kito/core/api/api_client.dart';
-import 'package:kito/core/app_colors.dart';
-import 'package:kito/core/sa_time.dart';
+import 'package:kito/core/api/api_error.dart';
+import 'package:kito/core/theme/app_colors.dart';
+import 'package:kito/core/helpers/sa_time.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
 import 'package:kito/core/widgets/kito_button.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// Asks who collects, and when.
 ///
@@ -39,6 +41,9 @@ class _NewPickupCodeState extends ConsumerState<NewPickupCode> {
   @override
   void initState() {
     super.initState();
+    //request new delegate list every time the screen opens
+    ref.invalidate(myDelegatesProvider);
+
     // Today in South Africa, whatever the phone's time zone says
     final now = toSaTime(ref.read(clockProvider)());
     _today = DateTime(now.year, now.month, now.day);
@@ -67,47 +72,46 @@ class _NewPickupCodeState extends ConsumerState<NewPickupCode> {
   /// show the new code.
   Future<void> _create() async {
     // Turns a time into minutes since midnight, so two times can be compared
-    int minutes(TimeOfDay t) => t.hour * 60 + t.minute;
+    int minutes(TimeOfDay time) => time.hour * 60 + time.minute;
     // Shows the small message bar. Fetched now, before any waiting
     final messenger = ScaffoldMessenger.of(context);
     if (minutes(_until) <= minutes(_from)) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('The window must end after it starts.')),
+        SnackBar(content: Text(t.pickupCode.endAfterStart)),
       );
       return;
     }
 
-    // The API wants text such as "09:05", so add the leading zero
-    // South Africa is 2 hours ahead of UTC, all year
-    final end = DateTime.utc(
+    final end = fromSaTime(
       _date.year,
       _date.month,
       _date.day,
-      _until.hour - 2,
+      _until.hour,
       _until.minute,
     );
     if (!end.isAfter(ref.read(clockProvider)())) {
       messenger.showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'That time has already passed today. Choose a later end time.',
+            t.pickupCode.timePassed,
           ),
         ),
       );
       return;
     }
 
+    // The API wants text such as "09:05", so add the leading zero
     String two(int n) => n.toString().padLeft(2, '0');
-    String clock(TimeOfDay t) => '${two(t.hour)}:${two(t.minute)}';
+    String clock(TimeOfDay time) => '${two(time.hour)}:${two(time.minute)}';
 
     setState(() => _isLoading = true); // stops a second tap making a second code
     // try: the normal path. catch: the API failed. finally: runs either way
     try {
       // ref.read gets a value once. Use it in taps, and ref.watch in build
-      final code = await ApiClient(ref.read(dioProvider))
-          .pickupCodes
-          .postApiV1PickupCodes(
-            body: CreatePickupCodeRequest(
+      final code = await ref
+          .read(pickupCodeRepositoryProvider)
+          .create(
+            CreatePickupCodeRequest(
               childId: widget.childId,
               collectorId: _collectorId,
               date: '${_date.year}-${two(_date.month)}-${two(_date.day)}',
@@ -139,12 +143,19 @@ class _NewPickupCodeState extends ConsumerState<NewPickupCode> {
           ),
         ),
       );
-    } on DioException catch (e) {
-      final data = e.response?.data;
+    } on ApiError catch (e) {
       messenger.showSnackBar(
         SnackBar(
           content: Text(
-            data is Map ? '${data['detail']}' : 'Could not create the code',
+            apiErrorText(
+              e,
+              messages: {
+                400: t.pickupCode.checkTimes,
+                404: t.pickupCode.notFound,
+                409: t.pickupCode.notAccepted,
+              },
+              fallback: t.pickupCode.createFailed,
+            ),
           ),
         ),
       );
@@ -156,24 +167,25 @@ class _NewPickupCodeState extends ConsumerState<NewPickupCode> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     // Only people who are allowed to receive a code: they accepted the
     // request, or they have no Kito account and get it by email
     final collectors = [
       for (final c
-          in ref.watch(meProvider).value?.collectors ?? const <MyCollector>[])
+          in ref.watch(myDelegatesProvider).value ?? const <MyCollector>[])
         if (c.status == 'Accepted' || c.status == 'EmailOnly') c,
     ];
 
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: white,
       appBar: const KitoAppBar(),
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          const Text(
-            'New pickup code',
-            style: TextStyle(
-              color: AppColors.night,
+          Text(
+            t.pickupCode.newCode,
+            style: const TextStyle(
+              color: night,
               fontSize: 22,
               fontWeight: FontWeight.bold,
             ),
@@ -182,9 +194,9 @@ class _NewPickupCodeState extends ConsumerState<NewPickupCode> {
           // The list of who can collect. "Me" comes first
           DropdownButtonFormField<String?>(
             initialValue: _collectorId,
-            decoration: const InputDecoration(labelText: 'Who is collecting?'),
+            decoration: InputDecoration(labelText: t.pickupCode.whoCollects),
             items: [
-              const DropdownMenuItem(value: null, child: Text('Me')),
+              DropdownMenuItem(value: null, child: Text(t.pickupCode.me)),
               for (final c in collectors)
                 DropdownMenuItem(
                   value: c.id,
@@ -195,13 +207,13 @@ class _NewPickupCodeState extends ConsumerState<NewPickupCode> {
           ),
           // Three tappable rows. Each shows the choice and opens a picker
           ListTile(
-            title: const Text('Day'),
+            title: Text(t.pickupCode.day),
             subtitle: Text(MaterialLocalizations.of(context).formatMediumDate(_date)),
             trailing: const Icon(Icons.calendar_today),
             onTap: _pickDate,
           ),
           ListTile(
-            title: const Text('From'),
+            title: Text(t.pickupCode.from),
             subtitle: Text(_from.format(context)),
             trailing: const Icon(Icons.schedule),
             onTap: () async {
@@ -210,7 +222,7 @@ class _NewPickupCodeState extends ConsumerState<NewPickupCode> {
             },
           ),
           ListTile(
-            title: const Text('Until'),
+            title: Text(t.pickupCode.until),
             subtitle: Text(_until.format(context)),
             trailing: const Icon(Icons.schedule),
             onTap: () async {
@@ -220,7 +232,7 @@ class _NewPickupCodeState extends ConsumerState<NewPickupCode> {
           ),
           const SizedBox(height: 24),
           // Shows a spinner while _isLoading is true
-         KitoButton(label: 'Create code', isLoading: _isLoading, onPressed: _create),
+         KitoButton(label: t.pickupCode.create, isLoading: _isLoading, onPressed: _create),
         ],
       ),
     );

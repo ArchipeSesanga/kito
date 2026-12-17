@@ -6,13 +6,11 @@ import 'package:kito/Features/pickup/presentation/widgets/collector_card.dart';
 import 'package:kito/Features/pickup/presentation/widgets/detail_row.dart';
 import 'package:kito/Features/pickup/presentation/widgets/result_header.dart';
 import 'package:kito/Features/pickup/providers/release_controller.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/router/app_shell.dart';
-import 'package:kito/core/sa_time.dart';
+import 'package:kito/core/helpers/sa_time.dart';
 import 'package:kito/core/widgets/kito_button.dart';
-
-/// Shown when the child is not in this phone's register yet.
-const outOfDateWarning = 'Synced children list is out of date: please sync';
+import 'package:kito/i18n/strings.g.dart';
 
 /// What the teacher sees after a pickup code has been checked.
 class PickupResultScreen extends ConsumerStatefulWidget {
@@ -49,17 +47,17 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
           );
       if (!mounted) return;
       show(switch ((saved, details.childOnThisPhone)) {
-        (false, _) => 'This code has already been used on this phone.',
-        (true, true) => 'Released to ${details.collectorName}',
+        (false, _) => t.pickup.reasons.alreadyUsed,
+        (true, true) => t.pickup.released(name: details.collectorName),
         (true, false) =>
-          'Released to ${details.collectorName}. '
-              '$outOfDateWarning',
+          '${t.pickup.released(name: details.collectorName)}. '
+              '${t.pickup.outOfDate}',
       });
       navigator.pop(); // back to the scanner
     } catch (error) {
       debugPrint('Release failed: ${error.runtimeType}'); // no details
       if (!mounted) return;
-      show('The release was not saved. Try again.');
+      show(t.pickup.notSaved);
       setState(() => _isSaving = false);
     }
   }
@@ -75,11 +73,12 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     final result = widget.result;
     final isValid = result is Valid;
 
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: white,
       body: SafeArea(
         // Fills the screen so the buttons sit at the bottom, and scrolls
         // when the content is taller than the screen
@@ -106,12 +105,12 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
                               setState(() => _idChecked = on ?? false),
                           controlAffinity: ListTileControlAffinity.leading,
                           contentPadding: EdgeInsets.zero,
-                          activeColor: AppColors.gatePurple,
-                          title: const Text('I have checked their ID'),
+                          activeColor: gatePurple,
+                          title: Text(t.pickup.idChecked),
                         ),
                         const SizedBox(height: 8),
                         KitoButton(
-                          label: 'Confirm release',
+                          label: t.pickup.confirmRelease,
                           isLoading: _isSaving,
                           // Off until the ID has been checked
                           onPressed: _idChecked
@@ -123,11 +122,13 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
                       OutlinedButton(
                         onPressed: () => Navigator.pop(context),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.night,
-                          side: const BorderSide(color: AppColors.night),
+                          foregroundColor: night,
+                          side: const BorderSide(color: night),
                           minimumSize: const Size.fromHeight(52),
                         ),
-                        child: Text(isValid ? 'Cancel' : 'Scan again'),
+                        child: Text(
+                          isValid ? t.common.cancel : t.pickup.scanAgain,
+                        ),
                       ),
                     ],
                   ),
@@ -138,54 +139,54 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
         ),
       ),
       bottomNavigationBar: NavigationBar(
-        backgroundColor: AppColors.white,
-        indicatorColor: AppColors.line,
+        backgroundColor: white,
+        indicatorColor: lineColor,
         selectedIndex: _scanTab,
         onDestinationSelected: _openTab,
-        destinations: teacherDestinations,
+        destinations: teacherDestinations(t),
       ),
     );
   }
 
   List<Widget> _validContent(PickupDetails details) => [
-    const ResultHeader(
+    ResultHeader(
       badge: CircleAvatar(
         radius: 36,
-        backgroundColor: AppColors.success,
+        backgroundColor: successColor,
         child: Icon(
           Icons.check,
           size: 40,
-          color: AppColors.white,
-          semanticLabel: 'Valid',
+          color: white,
+          semanticLabel: t.pickup.valid,
         ),
       ),
-      title: 'Code is valid',
-      message: 'Check their ID matches this name before releasing',
-      messageStyle: TextStyle(fontSize: 14, color: AppColors.muted),
+      title: t.pickup.validTitle,
+      message: t.pickup.checkId,
+      messageStyle: const TextStyle(fontSize: 14, color: mutedColor),
     ),
     const SizedBox(height: 24),
-    CollectorCard(
-      name: details.collectorName,
-      role: 'Named on the pickup code',
-    ),
+    CollectorCard(name: details.collectorName, role: t.pickup.namedOnCode),
     const SizedBox(height: 16),
-    DetailRow(label: 'Child', value: details.childName),
+    DetailRow(
+      label: t.pickup.child,
+      value: details.childName ?? t.pickup.childNotOnPhone,
+    ),
     if (!details.childOnThisPhone)
-      const Padding(
-        padding: EdgeInsets.symmetric(vertical: 8),
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
         child: Text(
-          outOfDateWarning,
-          style: TextStyle(
-            color: AppColors.danger,
+          t.pickup.outOfDate,
+          style: const TextStyle(
+            color: dangerColor,
             fontWeight: FontWeight.bold,
           ),
         ),
       ),
     DetailRow(
-      label: 'Valid',
-      value: 'Today until ${saClock(details.validUntil)}',
+      label: t.pickup.valid,
+      value: t.pickup.todayUntil(time: saClock(details.validUntil)),
     ),
-    const DetailRow(label: 'Checked', value: 'On this phone, offline'),
+    DetailRow(label: t.pickup.checked, value: t.pickup.onThisPhone),
   ];
 
   List<Widget> _refusedContent(Refused refused) => [
@@ -195,18 +196,18 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
         height: 72,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: AppColors.danger, width: 4),
+          border: Border.all(color: dangerColor, width: 4),
         ),
-        child: const Icon(
+        child: Icon(
           Icons.close,
           size: 40,
-          color: AppColors.danger,
-          semanticLabel: 'Refused',
+          color: dangerColor,
+          semanticLabel: t.pickup.refused,
         ),
       ),
-      title: 'Do not release',
+      title: t.pickup.doNotRelease,
       message: _explain(refused),
-      messageStyle: const TextStyle(fontSize: 15, color: AppColors.night),
+      messageStyle: const TextStyle(fontSize: 15, color: night),
     ),
   ];
 
@@ -215,27 +216,21 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
     final now = ref.read(clockProvider)();
     return sameSaDay(from, now)
         ? saClock(from)
-        : '${saDate(from)} at ${saClock(from)}';
+        : t.pickup.dateAtTime(date: saDate(from), time: saClock(from));
   }
 
   String _explain(Refused refused) => switch (refused.reason) {
-    RefusedReason.notSynced =>
-      'This phone has not synced recently enough. Sync on the Register tab, '
-          'or phone the parent.',
-    RefusedReason.invalidCode => 'This is not a genuine Kito pickup code.',
-    RefusedReason.expired => 'This code has expired.',
+    RefusedReason.notSynced => t.pickup.reasons.notSynced,
+    RefusedReason.invalidCode => t.pickup.reasons.invalidCode,
+    RefusedReason.expired => t.pickup.reasons.expired,
     RefusedReason.notYetValid => switch (refused.validFrom) {
-      final from? => 'This code is only valid from ${_startTime(from)}.',
-      null => 'This code is not valid yet.',
+      final from? => t.pickup.reasons.validFrom(start: _startTime(from)),
+      null => t.pickup.reasons.notYetValid,
     },
-    RefusedReason.wrongCentre => 'This code is for a different centre.',
-    RefusedReason.cancelled => 'The parent cancelled this code.',
-    RefusedReason.alreadyUsed =>
-      'This code has already been used on this phone.',
-    RefusedReason.typedCode =>
-      'Typed codes cannot be checked yet. Scan the QR code, or phone the '
-          'parent.',
-    RefusedReason.cannotCheck =>
-      'This phone cannot check codes. Phone the parent.',
+    RefusedReason.wrongCentre => t.pickup.reasons.wrongCentre,
+    RefusedReason.cancelled => t.pickup.reasons.cancelled,
+    RefusedReason.alreadyUsed => t.pickup.reasons.alreadyUsed,
+    RefusedReason.typedCode => t.pickup.reasons.typedCode,
+    RefusedReason.cannotCheck => t.pickup.reasons.cannotCheck,
   };
 }

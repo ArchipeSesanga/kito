@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -5,20 +6,22 @@ import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kito/Features/register/providers/outbox_uploader.dart';
 import 'package:kito/Features/register/providers/register_controller.dart';
 import 'package:kito/Features/register/providers/register_providers.dart';
 import 'package:kito/Features/register/providers/sync_controller.dart';
 import 'package:kito/core/api/api_client.dart';
 import 'package:kito/core/db/app_database.dart';
+import 'package:kito/core/db/day_status.dart';
 import 'package:kito/core/db/db_providers.dart';
 import 'package:kito/core/helpers/device_id.dart';
-import 'package:kito/core/sa_time.dart';
+import 'package:kito/core/helpers/sa_time.dart';
+import 'package:kito/core/outbox/outbox_uploader.dart';
 
 /// Answers every request with the same JSON.
 class _FakeServer implements HttpClientAdapter {
   Map<String, Object?>? body; // the sync answer. Null means "no signal"
   final uploaded = <Map>[]; // attendance events received
+  Future<void>? wait; // if set, the answer comes only after this
 
   @override
   Future<ResponseBody> fetch(
@@ -26,6 +29,7 @@ class _FakeServer implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
+    await wait;
     if (body == null) throw const FormatException('offline');
     var answer = body!;
     if (options.method == 'POST') {
@@ -144,6 +148,30 @@ void main() {
     expect((await amo()).todayStatus, DayStatus.isIn);
     expect(container.read(syncControllerProvider), isTrue);
   });
+
+  test(
+    'a sync that ends after logging out is not saved for the next user',
+    () async {
+      final answer = Completer<void>();
+      server
+        ..body = serverHas(DayStatus.isIn)
+        ..wait = answer.future;
+      final syncing = sync();
+      await pumpEventQueue(); // now waiting for the server
+
+      // Logging out closes this database, and the next login gets a new one
+      final old = db;
+      db = AppDatabase(NativeDatabase.memory());
+      await old.close();
+      container.invalidate(appDatabaseProvider);
+      container.read(appDatabaseProvider);
+      answer.complete();
+      await syncing;
+
+      expect(await db.select(db.children).get(), isEmpty);
+      expect(await db.select(db.syncInfo).get(), isEmpty);
+    },
+  );
 
   test('check in and check out update the local status', () async {
     server.body = serverHas(DayStatus.notHere);

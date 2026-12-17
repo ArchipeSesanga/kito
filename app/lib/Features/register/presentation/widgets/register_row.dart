@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:kito/Features/register/providers/register_providers.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/db/day_status.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/db/app_database.dart';
-import 'package:kito/core/sa_time.dart';
+import 'package:kito/core/helpers/sa_time.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// One child in the register, with the button that fits their status.
 class RegisterRow extends StatelessWidget {
@@ -22,9 +23,11 @@ class RegisterRow extends StatelessWidget {
   String get _statusLine {
     final time = child.lastEventAt == null ? '' : saClock(child.lastEventAt!);
     return switch (child.todayStatus) {
-      DayStatus.isIn => time.isEmpty ? 'In' : 'In since $time',
-      DayStatus.goneHome => time.isEmpty ? 'Left today' : 'Left at $time',
-      _ => 'Not here yet',
+      DayStatus.isIn =>
+        time.isEmpty ? t.register.here : t.register.hereSince(time: time),
+      DayStatus.goneHome =>
+        time.isEmpty ? t.register.leftToday : t.register.leftAt(time: time),
+      _ => t.register.notHere,
     };
   }
 
@@ -32,24 +35,24 @@ class RegisterRow extends StatelessWidget {
     DayStatus.isIn => OutlinedButton(
       onPressed: onCheckOut,
       style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.night,
-        side: const BorderSide(color: AppColors.night),
+        foregroundColor: night,
+        side: const BorderSide(color: night),
         minimumSize: _buttonSize,
       ),
-      child: const Text('Check out'),
+      child: Text(t.register.checkOut),
     ),
-    DayStatus.goneHome => const Text(
-      'Gone home',
-      style: TextStyle(color: AppColors.muted),
+    DayStatus.goneHome => Text(
+      t.register.goneHome,
+      style: const TextStyle(color: mutedColor),
     ),
     _ => FilledButton(
       onPressed: onCheckIn,
       style: FilledButton.styleFrom(
-        backgroundColor: AppColors.gatePurple,
-        foregroundColor: AppColors.white,
+        backgroundColor: gatePurple,
+        foregroundColor: white,
         minimumSize: _buttonSize,
       ),
-      child: const Text('Check in'),
+      child: Text(t.register.checkIn),
     ),
   };
 
@@ -63,8 +66,8 @@ class RegisterRow extends StatelessWidget {
         children: [
           ExcludeSemantics(
             child: CircleAvatar(
-              backgroundColor: AppColors.line,
-              foregroundColor: AppColors.night,
+              backgroundColor: lineColor,
+              foregroundColor: night,
               child: Text(child.firstName.characters.take(1).toString()),
             ),
           ),
@@ -76,13 +79,13 @@ class RegisterRow extends StatelessWidget {
                 Text(
                   name,
                   style: const TextStyle(
-                    color: AppColors.night,
+                    color: night,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 Text(
                   _statusLine,
-                  style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                  style: const TextStyle(color: mutedColor, fontSize: 13),
                 ),
               ],
             ),

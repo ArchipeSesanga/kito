@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 
 /// A check-in or check-out time with its icon.
 class CheckTime extends StatelessWidget {
@@ -11,7 +11,7 @@ class CheckTime extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = time == null ? AppColors.muted : AppColors.success;
+    final color = time == null ? mutedColor : successColor;
 
     return Row(
       children: [
@@ -22,7 +22,7 @@ class CheckTime extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: const TextStyle(color: AppColors.muted)),
+              Text(label, style: const TextStyle(color: mutedColor)),
               Text(
                 time ?? '--:--',
                 style: TextStyle(

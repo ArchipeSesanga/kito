@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// The code to type in if the QR code can't be scanned.
 class BackupCode extends StatelessWidget {
@@ -9,13 +10,17 @@ class BackupCode extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     return Column(
       children: [
-        const Text('Backup code', style: TextStyle(color: AppColors.muted)),
+        Text(
+          t.pickupCode.backupCode,
+          style: const TextStyle(color: mutedColor),
+        ),
         SelectableText(
           code,
           style: const TextStyle(
-            color: AppColors.night,
+            color: night,
             fontSize: 32,
             fontWeight: FontWeight.bold,
             letterSpacing: 6,

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:kito/Features/auth/presentation/widgets/auth_text_field.dart';
+import 'package:kito/core/widgets/auth_text_field.dart';
 import 'package:kito/Features/auth/presentation/widgets/social_buttons.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/widgets/kito_button.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 class Login extends ConsumerStatefulWidget {
   const new({super.key});
@@ -66,8 +67,9 @@ class _LoginState extends ConsumerState<Login> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     return Scaffold(
-      backgroundColor: AppColors.night,
+      backgroundColor: night,
       // Fills the screen, and still scrolls when the keyboard is open
       body: CustomScrollView(
         slivers: [
@@ -85,7 +87,7 @@ class _LoginState extends ConsumerState<Login> {
                 Expanded(
                   child: Container(
                     decoration: const BoxDecoration(
-                      color: AppColors.muted,
+                      color: mutedColor,
                       borderRadius: BorderRadius.only(
                         topLeft: Radius.circular(30),
                         topRight: Radius.circular(30),
@@ -97,18 +99,18 @@ class _LoginState extends ConsumerState<Login> {
                       children: [
                          AuthTextField(
                           controller: _emailController,
-                          hintText: 'Email',
+                          hintText: t.auth.email,
                           keyboardType: TextInputType.emailAddress,
                         ),
                         const SizedBox(height: 16),
                         AuthTextField(
                           controller: _passwordController,
-                          hintText: 'Password',
+                          hintText: t.auth.password,
                           obscureText: true,
                         ),
                         const SizedBox(height: 24),
                         KitoButton(
-                          label: 'Login',
+                          label: t.auth.login,
                           isLoading: _isLoading,
                           onPressed: _login,
                         ),
@@ -117,9 +119,9 @@ class _LoginState extends ConsumerState<Login> {
                         TextButton(
                           onPressed: () => context.go('/signup'),
                           style: TextButton.styleFrom(
-                            foregroundColor: AppColors.white,
+                            foregroundColor: white,
                           ),
-                          child: const Text("Don't have an account? Sign up"),
+                          child: Text(t.auth.goToSignUp),
                         ),
                       ],
                     ),

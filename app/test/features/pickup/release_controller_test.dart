@@ -5,16 +5,17 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kito/Features/pickup/data/pickup_repository.dart';
 import 'package:kito/Features/pickup/domain/pickup_check_result.dart';
 import 'package:kito/Features/pickup/domain/pickup_checker.dart';
 import 'package:kito/Features/pickup/providers/release_controller.dart';
 import 'package:kito/Features/register/presentation/widgets/pickup_alerts_banner.dart';
-import 'package:kito/Features/register/providers/outbox_uploader.dart';
 import 'package:kito/core/api/api_client.dart';
 import 'package:kito/core/db/app_database.dart';
 import 'package:kito/core/db/db_providers.dart';
 import 'package:kito/core/helpers/device_id.dart';
-import 'package:kito/core/sa_time.dart';
+import 'package:kito/core/helpers/sa_time.dart';
+import 'package:kito/core/outbox/outbox_uploader.dart';
 
 import '../../helpers/fake_data.dart';
 import '../../helpers/pickup_token.dart';
@@ -238,7 +239,7 @@ void main() {
           ),
         );
     final checker = PickupChecker(
-      db: db,
+      records: PickupRepository(db),
       publicKeyPem: testPublicKey,
       now: () => pickupTime,
     );

@@ -4,16 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kito/Features/account/providers/active_view_controller.dart';
-import 'package:kito/Features/manage/presentation/widgets/initials_avatar.dart';
+import 'package:kito/core/widgets/initials_avatar.dart';
 import 'package:kito/Features/manage/presentation/widgets/needs_signal_banner.dart';
 import 'package:kito/Features/manage/presentation/widgets/user_picker.dart';
 import 'package:kito/Features/manage/providers/manage_providers.dart';
 import 'package:kito/Features/register/providers/sync_controller.dart';
 import 'package:kito/api/generated/api_client.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/helpers/ids.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
 import 'package:kito/core/widgets/kito_button.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// The parent a child is added for.
 typedef ChosenParent = ({String id, String displayName, String appId});
@@ -77,7 +78,7 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
       refreshManage(ref, centreId);
       // So the new child is in the register. Not awaited: it can take a while
       unawaited(ref.read(syncControllerProvider.notifier).sync(centreId));
-      messenger.showSnackBar(const SnackBar(content: Text('Child added')));
+      messenger.showSnackBar(SnackBar(content: Text(t.manage.childAdded)));
       if (mounted) context.pop();
     } catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(manageErrorText(error))));
@@ -87,6 +88,7 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     final centreId = ref.watch(activeViewControllerProvider).value?.centreId;
     if (centreId == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
@@ -103,13 +105,13 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
         _classId != null;
 
     const heading = TextStyle(
-      color: AppColors.night,
+      color: night,
       fontSize: 18,
       fontWeight: FontWeight.bold,
     );
 
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: white,
       appBar: const KitoAppBar(),
       body: Column(
         children: [
@@ -118,16 +120,16 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                const Text(
-                  'Add parent & child',
-                  style: TextStyle(
-                    color: AppColors.night,
+                Text(
+                  t.manage.addParentAndChild,
+                  style: const TextStyle(
+                    color: night,
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text('1. Parent', style: heading),
+                Text(t.manage.stepParent, style: heading),
                 const SizedBox(height: 8),
                 if (_parent case final parent?)
                   ListTile(
@@ -139,7 +141,7 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
                     trailing: widget.parent == null
                         ? TextButton(
                             onPressed: () => setState(() => _parent = null),
-                            child: const Text('Change'),
+                            child: Text(t.manage.change),
                           )
                         : null,
                   )
@@ -155,31 +157,31 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
                     ),
                   ),
                 const SizedBox(height: 24),
-                const Text('2. Child', style: heading),
+                Text(t.manage.stepChild, style: heading),
                 const SizedBox(height: 8),
                 TextField(
                   controller: _firstName,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    labelText: 'First name',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: t.manage.firstName,
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _lastName,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    labelText: 'Last name',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: t.manage.lastName,
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: _classId,
-                  decoration: const InputDecoration(
-                    labelText: 'Class',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: t.manage.className,
+                    border: const OutlineInputBorder(),
                   ),
                   items: [
                     for (final c in classes ?? const <CentreClass>[])
@@ -189,7 +191,7 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
                 ),
                 const SizedBox(height: 24),
                 KitoButton(
-                  label: 'Add',
+                  label: t.common.add,
                   isLoading: _saving,
                   onPressed: ready && online ? () => _add(centreId) : null,
                 ),

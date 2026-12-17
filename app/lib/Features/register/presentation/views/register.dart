@@ -8,10 +8,11 @@ import 'package:kito/Features/register/presentation/widgets/sync_badge.dart';
 import 'package:kito/Features/register/providers/register_controller.dart';
 import 'package:kito/Features/register/providers/register_providers.dart';
 import 'package:kito/Features/register/providers/sync_controller.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/db/app_database.dart';
-import 'package:kito/core/sa_time.dart';
+import 'package:kito/core/helpers/sa_time.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 //TODO: later it must become Attendance 
 /// The teacher's home: who is here today.
@@ -60,6 +61,7 @@ class _RegisterState extends ConsumerState<Register> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     final centreId = ref.watch(activeViewControllerProvider).value?.centreId;
 
     // "Screen open": the tab is showing and we know which centre
@@ -88,14 +90,14 @@ class _RegisterState extends ConsumerState<Register> {
     // The API doesn't say which class is the teacher's, so name it only
     // when the whole list is one class
     final classNames = {for (final c in children) c.className};
-    final className = classNames.length == 1 ? classNames.first : 'All classes';
+    final className = classNames.length == 1 ? classNames.first : t.register.allClasses;
 
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: white,
       appBar: const KitoAppBar(),
       body: RefreshIndicator(
-        color: AppColors.gatePurple,
-        backgroundColor: AppColors.white,
+        color: gatePurple,
+        backgroundColor: white,
         onRefresh: () async {
           if (centreId != null) await _sync(centreId);
         },
@@ -112,10 +114,10 @@ class _RegisterState extends ConsumerState<Register> {
               children: [
                 Semantics(
                   header: true,
-                  child: const Text(
-                    'Register',
-                    style: TextStyle(
-                      color: AppColors.night,
+                  child: Text(
+                    t.register.title,
+                    style: const TextStyle(
+                      color: night,
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
                     ),
@@ -139,7 +141,7 @@ class _RegisterState extends ConsumerState<Register> {
               children: [
                 Text(
                   '$className · ${saDate(ref.watch(clockProvider)())}',
-                  style: const TextStyle(color: AppColors.muted),
+                  style: const TextStyle(color: mutedColor),
                 ),
                 SyncBadge(centreId: centreId),
               ],
@@ -159,21 +161,21 @@ class _RegisterState extends ConsumerState<Register> {
 
             //Body
             if (children.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 32),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 32),
                 child: Text(
-                  'No children synced yet. Pull down to sync.',
+                  t.register.noneSynced,
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.muted),
+                  style: const TextStyle(color: mutedColor),
                 ),
               )
             else if (shown.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 32),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 32),
                 child: Text(
-                  'No children match these filters.',
+                  t.register.noMatch,
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.muted),
+                  style: const TextStyle(color: mutedColor),
                 ),
               )
             else
@@ -189,7 +191,7 @@ class _RegisterState extends ConsumerState<Register> {
                       child: Text(
                         child.className,
                         style: const TextStyle(
-                          color: AppColors.gatePurple,
+                          color: gatePurple,
                           fontWeight: FontWeight.bold,
                         ),
                       ),

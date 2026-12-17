@@ -1,17 +1,17 @@
 import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
 import 'package:kito/Features/pickup/domain/pickup_check_result.dart';
-import 'package:kito/core/db/app_database.dart';
+import 'package:kito/Features/pickup/domain/pickup_records.dart';
 
 /// Checks a scanned pickup code using only what is on the phone, so it works
 /// with no signal. Anything doubtful is refused (docs/decisions/0003 and 0004).
 class PickupChecker {
   PickupChecker({
-    required this.db,
+    required this.records,
     required this.publicKeyPem,
     required this.now,
   });
 
-  final AppDatabase db;
+  final PickupRecords records;
 
   /// The public half of the API's signing key. Null if the app has none.
   final String? publicKeyPem;
@@ -33,10 +33,10 @@ class PickupChecker {
     }
 
     // 1. Is the list of cancelled codes fresh enough to trust?
-    final sync = await db.select(db.syncInfo).getSingleOrNull();
+    final sync = await records.lastSync();
     if (sync == null ||
         sync.centreId != centreId ||
-        time.difference(sync.lastSyncedAt) > _maxSyncAge) {
+        time.difference(sync.at) > _maxSyncAge) {
       return const Refused(RefusedReason.notSynced);
     }
 
@@ -80,33 +80,26 @@ class PickupChecker {
     if (!time.isBefore(until)) return const Refused(RefusedReason.expired);
 
     // 4. Cancelled, or already used on this phone?
-    final cancelled = await (db.select(
-      db.cancelledCodes,
-    )..where((c) => c.codeId.equals(codeId))).getSingleOrNull();
-    if (cancelled != null) return const Refused(RefusedReason.cancelled);
-
-    final used = await (db.select(
-      db.usedCodes,
-    )..where((c) => c.codeId.equals(codeId))).getSingleOrNull();
-    if (used != null) return const Refused(RefusedReason.alreadyUsed);
+    if (await records.isCancelled(codeId)) {
+      return const Refused(RefusedReason.cancelled);
+    }
+    if (await records.isUsed(codeId)) {
+      return const Refused(RefusedReason.alreadyUsed);
+    }
 
     // The code itself is genuine. If this phone doesn't know the child yet
     // (added after the last sync), it can still be released: the teacher is
     // told to sync.
-    final child = await (db.select(
-      db.children,
-    )..where((c) => c.id.equals(childId))).getSingleOrNull();
+    final childName = await records.childName(childId);
 
     return Valid(
       PickupDetails(
         codeId: codeId,
         childId: childId,
-        childName: child == null
-            ? 'Not on this phone yet'
-            : '${child.firstName} ${child.lastName}',
+        childName: childName,
         collectorName: collectorName,
         validUntil: until,
-        childOnThisPhone: child != null,
+        childOnThisPhone: childName != null,
       ),
     );
   }

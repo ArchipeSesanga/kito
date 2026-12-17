@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kito/Features/account/data/profile_repository.dart';
 import 'package:kito/Features/account/presentation/widgets/account_card.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
-import 'package:kito/api/generated/api_client.dart';
-import 'package:kito/core/api/api_client.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/widgets/kito_button.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// Asks the person to verify their email. Until they do, other parents can't
 /// find them to add as a delegate. Shows nothing once they have.
@@ -51,7 +51,7 @@ class _VerifyEmailCardState extends ConsumerState<VerifyEmailCard> {
     setState(() => _isSending = true);
     try {
       await ref.read(authServiceProvider).sendEmailVerification();
-      if (mounted) _show('Email sent. Tap the link in it, then come back.');
+      if (mounted) _show(t.account.verificationSent);
     } catch (e) {
       if (mounted) _show('$e'.replaceFirst('Exception: ', ''));
     } finally {
@@ -68,7 +68,7 @@ class _VerifyEmailCardState extends ConsumerState<VerifyEmailCard> {
           .refreshEmailVerification();
       if (!mounted) return;
       if (!verified) {
-        if (!quiet) _show('Not verified yet. Tap the link in the email first.');
+        if (!quiet) _show(t.account.notVerified);
         return;
       }
       await _tellKito();
@@ -82,12 +82,9 @@ class _VerifyEmailCardState extends ConsumerState<VerifyEmailCard> {
   /// For an account that exists, nothing else changes.
   Future<void> _tellKito() async {
     try {
-      await ApiClient(ref.read(dioProvider)).me.postApiV1Me(
-        body: CreateMeRequest(
-          displayName: widget.displayName,
-          appId: widget.appId,
-        ),
-      );
+      await ref
+          .read(profileRepositoryProvider)
+          .save(displayName: widget.displayName, appId: widget.appId);
     } catch (_) {
       // No signal: it is sent again the next time this screen is opened
     }
@@ -95,6 +92,7 @@ class _VerifyEmailCardState extends ConsumerState<VerifyEmailCard> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     if (ref.watch(authServiceProvider).isEmailVerified) {
       return const SizedBox.shrink();
     }
@@ -102,24 +100,23 @@ class _VerifyEmailCardState extends ConsumerState<VerifyEmailCard> {
     return Padding(
       padding: const EdgeInsets.only(top: 16),
       child: AccountCard(
-        title: 'Verify your email',
+        title: t.account.verifyTitle,
         children: [
           const SizedBox(height: 4),
-          const Text(
-            'Other parents can only add you as a delegate once your email is '
-            'verified.',
-            style: TextStyle(color: AppColors.muted),
+          Text(
+            t.account.verifyExplain,
+            style: const TextStyle(color: mutedColor),
           ),
           const SizedBox(height: 16),
           KitoButton(
-            label: 'Send verification email',
+            label: t.account.sendVerification,
             isLoading: _isSending,
             onPressed: _send,
           ),
           TextButton(
             onPressed: _check,
-            style: TextButton.styleFrom(foregroundColor: AppColors.gatePurple),
-            child: const Text("I've verified my email"),
+            style: TextButton.styleFrom(foregroundColor: gatePurple),
+            child: Text(t.account.haveVerified),
           ),
         ],
       ),

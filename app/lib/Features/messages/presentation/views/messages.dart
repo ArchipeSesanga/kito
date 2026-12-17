@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kito/Features/manage/providers/manage_providers.dart';
+import 'package:kito/core/api/api_error.dart';
 import 'package:kito/Features/messages/data/message_repository.dart';
 import 'package:kito/Features/messages/presentation/widgets/message_card.dart';
 import 'package:kito/Features/messages/providers/my_messages_provider.dart';
 import 'package:kito/api/generated/api_client.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// Messages from Kito to me. There is no answering yet.
 class Messages extends ConsumerStatefulWidget {
@@ -51,13 +52,13 @@ class _MessagesState extends ConsumerState<Messages> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.night,
+      backgroundColor: night,
       appBar: const KitoAppBar(),
       body: messages == null && !state.hasError
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
-              color: AppColors.gatePurple,
-              backgroundColor: AppColors.white,
+              color: gatePurple,
+              backgroundColor: white,
               onRefresh: () async {
                 ref.invalidate(myMessagesProvider);
                 try {
@@ -72,13 +73,14 @@ class _MessagesState extends ConsumerState<Messages> {
   }
 
   Widget _list(List<MyMessage>? messages, Object? error) {
+    final t = context.t;
     final String? note;
     if (messages == null) {
       note = isNoSignal(error!)
-          ? "Can't connect to the server"
-          : 'Could not load your messages';
+          ? t.common.cantConnect
+          : t.messages.couldNotLoad;
     } else {
-      note = messages.isEmpty ? 'No messages yet' : null;
+      note = messages.isEmpty ? t.messages.none : null;
     }
     return ListView(
       // So pull to refresh works even when the list is short
@@ -91,7 +93,7 @@ class _MessagesState extends ConsumerState<Messages> {
             child: Text(
               note,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.white),
+              style: const TextStyle(color: white),
             ),
           ),
         for (final message in messages ?? const <MyMessage>[])

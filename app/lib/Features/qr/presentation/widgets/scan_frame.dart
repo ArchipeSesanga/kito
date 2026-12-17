@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 
 /// A square for the camera, with a white mark in each corner.
 class ScanFrame extends StatelessWidget {
@@ -9,7 +9,7 @@ class ScanFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const side = BorderSide(color: AppColors.white, width: 4);
+    const side = BorderSide(color: white, width: 4);
 
     Widget corner(Alignment at) => Align(
       alignment: at,

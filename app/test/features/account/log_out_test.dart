@@ -14,12 +14,14 @@ import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/Features/profile_picture/data/picture_storage.dart';
 import 'package:kito/Features/profile_picture/providers/my_picture_provider.dart';
 import 'package:kito/Features/register/providers/pickup_alerts_provider.dart';
-import 'package:kito/Features/register/providers/register_controller.dart';
+import 'package:kito/core/outbox/outbox_items.dart';
 import 'package:kito/Features/register/providers/register_providers.dart';
 import 'package:kito/core/api/api_client.dart';
 import 'package:kito/core/db/app_database.dart';
 import 'package:kito/core/db/db_key_store.dart';
 import 'package:kito/core/db/db_providers.dart';
+import 'package:kito/core/language/language_settings.dart';
+import 'package:kito/i18n/strings.g.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/fake_auth.dart';
@@ -123,6 +125,18 @@ void main() {
 
     LogOutController controller() => container.read(logOutProvider.notifier);
 
+    test('keeps the chosen language', () async {
+      await changeLanguage(AppLocale.fr);
+
+      expect(await controller().logOut(), 0);
+
+      verify(auth.signOut).called(1);
+      // As if the app was opened again
+      LocaleSettings.setLocaleSync(AppLocale.en);
+      await loadSavedLanguage();
+      expect(LocaleSettings.currentLocale, AppLocale.fr);
+    });
+
     test('works once while the Register tab is hidden', () async {
       // What Register listens to, paused like a hidden tab
       final streams = [
@@ -161,9 +175,7 @@ void main() {
         overrides: [
           authServiceProvider.overrideWithValue(auth),
           dbKeyStoreProvider.overrideWithValue(keys),
-          activeViewStoreProvider.overrideWithValue(
-            FakeViewStore('parent|c1'),
-          ),
+          activeViewStoreProvider.overrideWithValue(FakeViewStore('parent|c1')),
           appDatabaseProvider.overrideWith((ref) => db),
           pictureStorageProvider.overrideWithValue(storage),
         ],
@@ -205,7 +217,9 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [logOutProvider.overrideWith(() => controller)],
-          child: const MaterialApp(home: Scaffold(body: LogOutButton())),
+          child: TranslationProvider(
+            child: const MaterialApp(home: Scaffold(body: LogOutButton())),
+          ),
         ),
       );
       await tester.tap(find.text('Log out'));

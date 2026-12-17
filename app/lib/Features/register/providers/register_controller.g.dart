@@ -51,7 +51,7 @@ final class RegisterControllerProvider
 }
 
 String _$registerControllerHash() =>
-    r'b71fff536eaee1056cdcd79643a98cf61cb54bd5';
+    r'f384182eabce85f5d04b80c2c8c5a00fbb793933';
 
 /// Records arrivals and departures.
 /// Each tap updates the child on the phone AND adds an outbox item,

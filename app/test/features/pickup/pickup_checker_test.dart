@@ -2,6 +2,7 @@ import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kito/Features/pickup/data/pickup_repository.dart';
 import 'package:kito/Features/pickup/domain/pickup_check_result.dart';
 import 'package:kito/Features/pickup/domain/pickup_checker.dart';
 import 'package:kito/core/db/app_database.dart';
@@ -51,7 +52,7 @@ void main() {
     final now = at ?? pickupTime;
     if (sync) await syncedAt(now.subtract(const Duration(minutes: 10)));
     return PickupChecker(
-      db: db,
+      records: PickupRepository(db),
       publicKeyPem: key,
       now: () => now,
     ).check(token, centreId: centreId);

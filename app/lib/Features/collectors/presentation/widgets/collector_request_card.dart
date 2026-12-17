@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kito/Features/collectors/presentation/widgets/sent_label.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// A request to approve or decline: either to be someone's trusted collector,
 /// or, when [childName] is given, to collect their child. Makes no API calls.
@@ -50,22 +51,26 @@ class _CollectorRequestCardState extends State<CollectorRequestCard> {
       dimension: 20,
       child: CircularProgressIndicator(
         strokeWidth: 2,
-        color: AppColors.gatePurple,
-        semanticsLabel: '$text in progress',
+        color: gatePurple,
+        semanticsLabel: t.common.inProgress(label: text),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     const minSize = Size.fromHeight(46);
     final child = widget.childName;
     final message = child == null
-        ? 'wants to add you as a trusted collector'
-        : 'asks you to collect $child';
+        ? t.collectors.wantsToAddYou
+        : t.collectors.asksToCollect(child: child);
     final semanticsLabel = child == null
-        ? 'Request from ${widget.requesterName} to be a trusted collector'
-        : 'Request from ${widget.requesterName} to collect $child';
+        ? t.collectors.trustedRequestLabel(name: widget.requesterName)
+        : t.collectors.collectRequestLabel(
+            name: widget.requesterName,
+            child: child,
+          );
 
     return Semantics(
       container: true,
@@ -74,9 +79,9 @@ class _CollectorRequestCardState extends State<CollectorRequestCard> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.line),
+          border: Border.all(color: lineColor),
         ),
         child: Column(
           children: [
@@ -84,8 +89,8 @@ class _CollectorRequestCardState extends State<CollectorRequestCard> {
               children: [
                 const CircleAvatar(
                   radius: 26,
-                  backgroundColor: AppColors.mist,
-                  foregroundColor: AppColors.muted,
+                  backgroundColor: mist,
+                  foregroundColor: mutedColor,
                   child: Icon(Icons.person),
                 ),
                 const SizedBox(width: 12),
@@ -105,15 +110,12 @@ class _CollectorRequestCardState extends State<CollectorRequestCard> {
                             TextSpan(text: ' $message'),
                           ],
                         ),
-                        style: const TextStyle(color: AppColors.night),
+                        style: const TextStyle(color: night),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         sentLabel(widget.sentAt, DateTime.now()),
-                        style: const TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 12,
-                        ),
+                        style: const TextStyle(color: mutedColor, fontSize: 12),
                       ),
                     ],
                   ),
@@ -127,13 +129,13 @@ class _CollectorRequestCardState extends State<CollectorRequestCard> {
                   child: FilledButton(
                     onPressed: _press(widget.onApprove, approve: true),
                     style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.gatePurple,
-                      foregroundColor: AppColors.white,
+                      backgroundColor: gatePurple,
+                      foregroundColor: white,
                       minimumSize: minSize,
                       shape: const StadiumBorder(),
                     ),
                     child: _label(
-                      'Approve',
+                      t.collectors.approve,
                       spinning: widget.isBusy && _approvePressed,
                     ),
                   ),
@@ -143,13 +145,13 @@ class _CollectorRequestCardState extends State<CollectorRequestCard> {
                   child: OutlinedButton(
                     onPressed: _press(widget.onDecline, approve: false),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.night,
-                      side: const BorderSide(color: AppColors.night),
+                      foregroundColor: night,
+                      side: const BorderSide(color: night),
                       minimumSize: minSize,
                       shape: const StadiumBorder(),
                     ),
                     child: _label(
-                      'Decline',
+                      t.collectors.decline,
                       spinning: widget.isBusy && !_approvePressed,
                     ),
                   ),

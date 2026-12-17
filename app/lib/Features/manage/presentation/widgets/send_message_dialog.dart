@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/Features/manage/providers/manage_providers.dart';
 import 'package:kito/api/generated/api_client.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/helpers/ids.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// Writes a message to one user. Closes with true once it has been sent. If
 /// sending fails it stays open, so the text is not lost.
@@ -34,7 +35,7 @@ class _SendMessageDialogState extends ConsumerState<SendMessageDialog> {
   Future<void> _send() async {
     final text = _controller.text.trim();
     if (text.isEmpty) {
-      setState(() => _error = 'Write a message first.');
+      setState(() => _error = t.manage.writeFirst);
       return;
     }
     final last = _lastTry;
@@ -62,9 +63,10 @@ class _SendMessageDialogState extends ConsumerState<SendMessageDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     return AlertDialog(
       scrollable: true, // room for the keyboard and large text
-      title: Text('Message to ${widget.user.displayName}'),
+      title: Text(t.manage.messageTo(name: widget.user.displayName)),
       content: TextField(
         controller: _controller,
         autofocus: true,
@@ -74,7 +76,7 @@ class _SendMessageDialogState extends ConsumerState<SendMessageDialog> {
         maxLength: 1000, // the API's limit
         textCapitalization: TextCapitalization.sentences,
         decoration: InputDecoration(
-          hintText: 'They will see this as a message from Kito',
+          hintText: t.manage.messageHint,
           hintMaxLines: 3,
           errorText: _error,
           errorMaxLines: 3,
@@ -84,12 +86,12 @@ class _SendMessageDialogState extends ConsumerState<SendMessageDialog> {
       actions: [
         TextButton(
           onPressed: _isSending ? null : () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(t.common.cancel),
         ),
         TextButton(
           onPressed: _isSending ? null : _send,
-          style: TextButton.styleFrom(foregroundColor: AppColors.gatePurple),
-          child: Text(_isSending ? 'Sending…' : 'Send'),
+          style: TextButton.styleFrom(foregroundColor: gatePurple),
+          child: Text(_isSending ? t.manage.sending : t.manage.send),
         ),
       ],
     );

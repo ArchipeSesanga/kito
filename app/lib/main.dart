@@ -4,7 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/core/api/api_client.dart';
 import 'package:kito/core/kito_app.dart';
+import 'package:kito/core/language/language_settings.dart';
 import 'package:kito/firebase_options.dart';
+import 'package:kito/i18n/strings.g.dart';
 import 'package:kito/core/monitoring/sentry_scrubber.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:kito/core/monitoring/sensitive_names.dart';
@@ -16,6 +18,9 @@ const _sentryDsn =
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  // English or French, before the first screen is drawn
+  await loadSavedLanguage();
 
   // 'dev' or 'prod', from the --flavor flag
   const currentFlavor = appFlavor;
@@ -44,7 +49,8 @@ Future<void> main() async {
         // Riverpod needs this around the whole app.
         child: ProviderScope(
           overrides: [apiBaseUrlProvider.overrideWithValue(baseUrl)],
-          child: KitoApp(baseUrl: baseUrl),
+          // Rebuilds the screens when the language changes
+          child: TranslationProvider(child: KitoApp(baseUrl: baseUrl)),
         ),
       ),
     ),

@@ -7,9 +7,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kito/Features/auth/presentation/views/signup.dart';
-import 'package:kito/Features/auth/presentation/widgets/auth_text_field.dart';
+import 'package:kito/core/widgets/auth_text_field.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/core/api/api_client.dart';
+import 'package:kito/i18n/strings.g.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/fake_auth.dart';
@@ -52,6 +53,8 @@ void main() {
 
   Future<void> submit(
     WidgetTester tester, {
+    String name = ' Thandi Nkosi ',
+    String appId = 'thandi1',
     String email = 'parent@example.com',
     String password = 'secret123',
     String confirm = 'secret123',
@@ -63,12 +66,12 @@ void main() {
           authServiceProvider.overrideWithValue(auth),
           dioProvider.overrideWithValue(fakeApi()),
         ],
-        child: const MaterialApp(home: Signup()),
+        child: TranslationProvider(child: const MaterialApp(home: Signup())),
       ),
     );
     for (final (hint, text) in [
-      ('Full name', ' Thandi Nkosi '),
-      ('App ID (e.g. thandi1)', 'thandi1'),
+      ('Full name', name),
+      ('App ID (e.g. thandi1)', appId),
       ('Email', email),
       ('Password', password),
       ('Confirm password', confirm),
@@ -122,6 +125,21 @@ void main() {
     expect(find.text('Please enter your email and password.'), findsOneWidget);
     verifyNever(() => auth.signUpWithEmail(any(), any()));
   });
+
+  for (final (missing, name, appId) in [
+    ('name', ' ', 'thandi1'),
+    ('App ID', 'Thandi Nkosi', ' '),
+  ]) {
+    testWidgets('stops when the $missing is empty', (tester) async {
+      await submit(tester, name: name, appId: appId);
+
+      expect(
+        find.text('Please enter your name and an App ID.'),
+        findsOneWidget,
+      );
+      verifyNever(() => auth.signUpWithEmail(any(), any()));
+    });
+  }
 
   testWidgets('shows the error from the service', (tester) async {
     when(() => auth.signUpWithEmail(any(), any()))

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 import 'fake_auth.dart';
 
@@ -20,14 +21,14 @@ Future<void> pumpScreen(WidgetTester tester, Widget screen) {
     screen is ProviderScope
         ? ProviderScope(
             overrides: screen.overrides,
-            child: MaterialApp(home: screen.child),
+            child: TranslationProvider(child: MaterialApp(home: screen.child)),
           )
         : ProviderScope(
             // Nobody is signed in, and there is no Firebase
             overrides: [
               authServiceProvider.overrideWithValue(FakeAuthServices()),
             ],
-            child: MaterialApp(home: screen),
+            child: TranslationProvider(child: MaterialApp(home: screen)),
           ),
   );
 }

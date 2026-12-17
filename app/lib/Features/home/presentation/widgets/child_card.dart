@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kito/Features/home/presentation/widgets/check_time.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// One of my children: a purple header, today's times, and a way to make a
 /// pickup code.
@@ -24,8 +25,9 @@ class ChildCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     return Card(
-      color: AppColors.white,
+      color: white,
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       clipBehavior: Clip.antiAlias, // keeps the header inside the corners
@@ -34,25 +36,25 @@ class ChildCard extends StatelessWidget {
         child: Column(
           children: [
             Ink(
-              color: AppColors.gatePurple,
+              color: gatePurple,
               child: ListTile(
                 leading: CircleAvatar(
                   radius: 26,
-                  backgroundColor: AppColors.white,
-                  foregroundColor: AppColors.gatePurple,
+                  backgroundColor: white,
+                  foregroundColor: gatePurple,
                   child: Text(name.isEmpty ? '?' : name[0].toUpperCase()),
                 ),
                 title: Text(
                   name,
                   style: const TextStyle(
-                    color: AppColors.white,
+                    color: white,
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 subtitle: Text(
                   crecheName,
-                  style: const TextStyle(color: AppColors.white),
+                  style: const TextStyle(color: white),
                 ),
               ),
             ),
@@ -63,33 +65,33 @@ class ChildCard extends StatelessWidget {
                   Expanded(
                     child: CheckTime(
                       icon: Icons.login,
-                      label: 'Checked in',
+                      label: t.home.checkedIn,
                       time: checkedIn,
                     ),
                   ),
                   Expanded(
                     child: CheckTime(
                       icon: Icons.logout,
-                      label: 'Checked out',
+                      label: t.home.checkedOut,
                       time: checkedOut,
                     ),
                   ),
                 ],
               ),
             ),
-            const Divider(color: AppColors.line, height: 1),
-            const Padding(
-              padding: EdgeInsets.all(12),
+            const Divider(color: lineColor, height: 1),
+            Padding(
+              padding: const EdgeInsets.all(12),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.qr_code_2, color: AppColors.gatePurple),
-                  SizedBox(width: 8),
+                  const Icon(Icons.qr_code_2, color: gatePurple),
+                  const SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      'New pickup code',
-                      style: TextStyle(
-                        color: AppColors.gatePurple,
+                      t.pickupCode.newCode,
+                      style: const TextStyle(
+                        color: gatePurple,
                         fontWeight: FontWeight.bold,
                       ),
                     ),

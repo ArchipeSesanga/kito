@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// White rounded text field used on the login and sign up screens.
 /// A hidden field gets an eye button that shows what was typed.
@@ -26,6 +27,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     return TextField(
       controller: widget.controller,
       keyboardType: widget.keyboardType,
@@ -35,8 +37,8 @@ class _AuthTextFieldState extends State<AuthTextField> {
         suffixIcon: widget.obscureText
             ? IconButton(
                 // Also read out by screen readers
-                tooltip: _hidden ? 'Show password' : 'Hide password',
-                color: AppColors.muted,
+                tooltip: _hidden ? t.auth.showPassword : t.auth.hidePassword,
+                color: mutedColor,
                 icon: Icon(
                   _hidden
                       ? Icons.visibility_outlined
@@ -46,7 +48,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
               )
             : null,
         filled: true,
-        fillColor: AppColors.white,
+        fillColor: white,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,

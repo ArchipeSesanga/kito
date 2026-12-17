@@ -4,7 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kito/Features/pickup/domain/pickup_check_result.dart';
 import 'package:kito/Features/pickup/presentation/pickup_result_screen.dart';
 import 'package:kito/Features/pickup/providers/release_controller.dart';
-import 'package:kito/core/sa_time.dart';
+import 'package:kito/core/helpers/sa_time.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 import '../../helpers/screen.dart';
 
@@ -32,7 +33,7 @@ void main() {
       releaseControllerProvider.overrideWithValue(releases),
       clockProvider.overrideWithValue(() => DateTime.utc(2026, 12, 14, 10)),
     ],
-    child: MaterialApp(home: home),
+    child: TranslationProvider(child: MaterialApp(home: home)),
   );
 
   final valid = Valid(
@@ -118,7 +119,7 @@ void main() {
       ),
     );
     await openResult(tester, unknown);
-    expect(find.text(outOfDateWarning), findsOneWidget);
+    expect(find.text(t.pickup.outOfDate), findsOneWidget);
 
     await tester.tap(find.text('I have checked their ID'));
     await tester.pump();
@@ -127,7 +128,7 @@ void main() {
 
     expect(releases.released, [('code-1', 'child-1', true)]);
     expect(
-      find.text('Released to Test Collector. $outOfDateWarning'),
+      find.text('Released to Test Collector. ${t.pickup.outOfDate}'),
       findsOneWidget,
     );
   });

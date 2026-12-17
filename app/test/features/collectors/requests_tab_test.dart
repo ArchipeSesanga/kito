@@ -6,9 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kito/Features/collectors/data/collector_repository.dart';
 import 'package:kito/Features/collectors/data/collector_request.dart';
-import 'package:kito/Features/collectors/presentation/providers/collector_requests_provider.dart';
 import 'package:kito/Features/collectors/presentation/widgets/collector_request_card.dart';
 import 'package:kito/Features/collectors/presentation/widgets/requests_tab.dart';
+import 'package:kito/i18n/strings.g.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/screen.dart';
@@ -34,7 +34,9 @@ void main() {
     return tester.pumpWidget(
       ProviderScope(
         overrides: [collectorRepositoryProvider.overrideWithValue(repository)],
-        child: const MaterialApp(home: Scaffold(body: RequestsTab())),
+        child: TranslationProvider(
+          child: const MaterialApp(home: Scaffold(body: RequestsTab())),
+        ),
       ),
     );
   }
@@ -62,7 +64,7 @@ void main() {
         .thenAnswer((_) async => throw Exception('offline'));
     await pumpTab(tester);
     await tester.pumpAndSettle();
-    expect(find.text(genericError), findsOneWidget);
+    expect(find.text(t.common.somethingWrong), findsOneWidget);
 
     returns([request]);
     await tester.tap(find.text('Try again'));
@@ -106,7 +108,7 @@ void main() {
     expect(find.byType(CollectorRequestCard), findsNothing);
   });
 
-  testWidgets('a failed answer keeps the card and shows the API message', (
+  testWidgets('a failed answer keeps the card and says why', (
     tester,
   ) async {
     final options = RequestOptions();
@@ -116,6 +118,7 @@ void main() {
         requestOptions: options,
         response: Response<Map<String, dynamic>>(
           requestOptions: options,
+          statusCode: 409,
           data: {'title': 'You already declined it.'},
         ),
       ),
@@ -126,7 +129,7 @@ void main() {
     await tester.tap(find.text('Approve'));
     await tester.pumpAndSettle();
 
-    expect(find.text('You already declined it.'), findsOneWidget);
+    expect(find.text(t.collectors.alreadyAnswered), findsOneWidget);
     expect(find.byType(CollectorRequestCard), findsOneWidget);
   });
 }

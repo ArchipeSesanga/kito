@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kito/Features/profile_picture/presentation/widgets/edit_my_avatar.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 
 /// My picture (tap to change it), name, @appId and email.
 class ProfileHeader extends StatelessWidget {
@@ -17,7 +17,7 @@ class ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const muted = TextStyle(color: AppColors.muted);
+    const muted = TextStyle(color: mutedColor);
 
     return Column(
       children: [
@@ -32,7 +32,7 @@ class ProfileHeader extends StatelessWidget {
           displayName,
           textAlign: TextAlign.center,
           style: const TextStyle(
-            color: AppColors.night,
+            color: night,
             fontSize: 20,
             fontWeight: FontWeight.bold,
           ),

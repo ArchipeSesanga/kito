@@ -15,6 +15,7 @@ import 'package:kito/core/db/app_database.dart';
 import 'package:kito/core/db/db_key_store.dart';
 import 'package:kito/core/db/db_providers.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
+import 'package:kito/i18n/strings.g.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/fake_auth.dart';
@@ -54,7 +55,7 @@ void main() {
             ),
           ),
         ],
-        child: const MaterialApp(home: Account()),
+        child: TranslationProvider(child: const MaterialApp(home: Account())),
       ),
     );
   }
@@ -88,7 +89,7 @@ void main() {
               ),
             ),
           ],
-          child: const MaterialApp(home: Account()),
+          child: TranslationProvider(child: const MaterialApp(home: Account())),
         ),
       );
       await tester.pump();

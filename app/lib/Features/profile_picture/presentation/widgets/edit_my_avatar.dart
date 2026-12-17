@@ -5,7 +5,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:kito/Features/profile_picture/domain/prepare_picture.dart';
 import 'package:kito/Features/profile_picture/presentation/widgets/my_avatar.dart';
 import 'package:kito/Features/profile_picture/providers/my_picture_provider.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// Opens the camera or the gallery. A provider, so tests can use a fake.
 final imagePickerProvider = Provider<ImagePicker>((ref) => ImagePicker());
@@ -55,14 +56,11 @@ class _EditMyAvatarState extends ConsumerState<EditMyAvatar> {
 
       // On another isolate, so the screen doesn't freeze
       final jpeg = await compute(preparePicture, await photo.readAsBytes());
-      if (jpeg == null) return show('That picture could not be used.');
+      if (jpeg == null) return show(t.profilePicture.notUsable);
       await controller.change(jpeg);
     } catch (error) {
       debugPrint('Picture not changed: ${error.runtimeType}');
-      show(
-        'Your picture was not changed. Check that Kito may use your camera '
-        'and photos.',
-      );
+      show(t.profilePicture.notChanged);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -73,7 +71,7 @@ class _EditMyAvatarState extends ConsumerState<EditMyAvatar> {
 
     return showModalBottomSheet<_Choice>(
       context: context,
-      backgroundColor: AppColors.white,
+      backgroundColor: white,
       useRootNavigator: true, // above the bottom bar
       builder: (context) => SafeArea(
         child: SingleChildScrollView(
@@ -81,20 +79,20 @@ class _EditMyAvatarState extends ConsumerState<EditMyAvatar> {
             children: [
               ListTile(
                 leading: const Icon(Icons.photo_camera_outlined),
-                title: const Text('Take a photo'),
+                title: Text(t.profilePicture.takePhoto),
                 onTap: () => Navigator.pop(context, _Choice.camera),
               ),
               ListTile(
                 leading: const Icon(Icons.photo_library_outlined),
-                title: const Text('Choose from gallery'),
+                title: Text(t.profilePicture.fromGallery),
                 onTap: () => Navigator.pop(context, _Choice.gallery),
               ),
               if (hasPicture)
                 ListTile(
                   leading: const Icon(Icons.delete_outline),
-                  iconColor: AppColors.danger,
-                  textColor: AppColors.danger,
-                  title: const Text('Remove picture'),
+                  iconColor: dangerColor,
+                  textColor: dangerColor,
+                  title: Text(t.profilePicture.remove),
                   onTap: () => Navigator.pop(context, _Choice.remove),
                 ),
             ],
@@ -106,9 +104,10 @@ class _EditMyAvatarState extends ConsumerState<EditMyAvatar> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     return Semantics(
       button: true,
-      label: 'Change your picture',
+      label: t.profilePicture.change,
       excludeSemantics: true,
       onTap: _edit,
       child: InkWell(
@@ -122,14 +121,14 @@ class _EditMyAvatarState extends ConsumerState<EditMyAvatar> {
               bottom: 0,
               child: CircleAvatar(
                 radius: 14,
-                backgroundColor: AppColors.night,
-                foregroundColor: AppColors.white,
+                backgroundColor: night,
+                foregroundColor: white,
                 child: _busy
                     ? const SizedBox.square(
                         dimension: 14,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: AppColors.white,
+                          color: white,
                         ),
                       )
                     : const Icon(Icons.photo_camera, size: 16),
