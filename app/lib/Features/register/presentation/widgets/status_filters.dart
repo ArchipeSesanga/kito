@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kito/Features/register/providers/register_providers.dart';
+import 'package:kito/core/db/day_status.dart';
 import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/db/app_database.dart';
 

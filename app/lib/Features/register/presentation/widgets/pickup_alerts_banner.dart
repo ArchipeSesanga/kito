@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kito/Features/register/data/register_repository.dart';
 import 'package:kito/Features/register/providers/pickup_alerts_provider.dart';
 import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/db/app_database.dart';
-import 'package:kito/core/db/db_providers.dart';
 
 /// Shown on the Register when an uploaded release was flagged by the API.
 /// The release is kept: the child has already left. Staff should follow up.
@@ -61,10 +61,9 @@ class PickupAlertsBanner extends ConsumerWidget {
               title: Text(names[alert.childId] ?? 'A child not on this phone'),
               subtitle: Text(reasonText(alert.reason)),
               trailing: TextButton(
-                onPressed: () => dismissPickupAlert(
-                  ref.read(appDatabaseProvider),
-                  alert.releaseId,
-                ),
+                onPressed: () => ref
+                    .read(registerRepositoryProvider)
+                    .dismissAlert(alert.releaseId),
                 style: TextButton.styleFrom(foregroundColor: gatePurple),
                 child: const Text('Dismiss'),
               ),

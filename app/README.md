@@ -232,7 +232,7 @@ lib/
     helpers/             South African dates and times, ids made on the phone, the device id
     widgets/             Shared widgets: the app bar, the main button, text fields, initials
   Features/              One folder per area, each split into:
-    <feature>/data/            Talking to the API (repositories)
+    <feature>/data/            Talking to the API and the phone's database (repositories)
     <feature>/domain/          Rules with no Flutter in them (like the pickup code check)
     <feature>/providers/       Riverpod providers and controllers
     <feature>/presentation/    Screens (views/) and their pieces (widgets/)
@@ -261,8 +261,10 @@ assets/
 
 - **The screens are not the security.** The active view and admin-only buttons only hide things.
   The API decides who may do what.
-- **Screens don't call the API themselves.** They go through a repository in the feature's `data/`, and read
-  errors with `core/api/api_error.dart`.
+- **Only repositories touch the API and the database.** Screens and providers go through the one in the feature's
+  `data/`. Screens read errors with `core/api/api_error.dart`.
+- **Read the repository before you wait for the network.** It holds the database of the person who is signed in
+  now, so a late answer can't be saved for the next one.
 - **No names, emails or tokens in logs.** Only ids, and the error's type. This is children's data (POPIA).
 - **Store times in UTC, show them in South African time** (`saClock`, `saDate` in `core/helpers/sa_time.dart`).
 - **Ids for uploads are made on the phone** (`newId()`), and kept when retrying.
@@ -290,7 +292,7 @@ dart run swagger_parser
 ```
 
 The generated client expects enums (like `"CheckIn"` or `"Staff"`) as numbers, but the API sends words.
-Where that matters, the app reads the answer by hand: see `sync_controller.dart` and `manage_repository.dart`.
+Where that matters, the app reads the answer by hand: see `sync_repository.dart` and `manage_repository.dart`.
 
 **Add a provider:** write it with `@riverpod` and a `part '<file>.g.dart';` line, then run `build_runner`.
 Providers that return Drift rows are written by hand (the generator can't read Drift's types):

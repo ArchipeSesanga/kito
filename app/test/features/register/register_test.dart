@@ -7,6 +7,7 @@ import 'package:kito/Features/register/providers/pickup_alerts_provider.dart';
 import 'package:kito/Features/register/providers/register_providers.dart';
 import 'package:kito/Features/register/providers/sync_controller.dart';
 import 'package:kito/core/db/app_database.dart';
+import 'package:kito/core/db/day_status.dart';
 import 'package:kito/core/helpers/sa_time.dart';
 
 import '../../helpers/fake_data.dart';

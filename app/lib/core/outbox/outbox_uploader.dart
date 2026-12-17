@@ -1,13 +1,11 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
-import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/core/api/api_client.dart';
-import 'package:kito/core/db/app_database.dart';
-import 'package:kito/core/db/db_providers.dart';
 import 'package:kito/core/outbox/outbox_items.dart';
+import 'package:kito/core/outbox/outbox_repository.dart';
 
 final outboxUploaderProvider = Provider<OutboxUploader>(OutboxUploader.new);
 
@@ -38,28 +36,13 @@ class OutboxUploader {
   }
 
   Future<void> _sendAll() async {
-    final db = _ref.read(appDatabaseProvider);
+    final outbox = _ref.read(outboxRepositoryProvider);
     final dio = _ref.read(dioProvider);
-    final items =
-        await (db.select(db.outboxItems)
-              ..where(
-                (i) => i.kind.isIn([OutboxKind.attendance, OutboxKind.release]),
-              )
-              // Releases first, so the API knows about a pickup before the
-              // check-out it caused. Then oldest first.
-              ..orderBy([
-                (i) => OrderingTerm(
-                  expression: i.kind.equals(OutboxKind.release),
-                  mode: OrderingMode.desc,
-                ),
-                (i) => OrderingTerm(expression: i.createdAt),
-              ]))
-            .get();
+    final items = await outbox.toUpload();
 
     // One at a time: the API refuses a whole list if one child in it is
     // wrong, which would block everything behind it
     for (final item in items) {
-      final row = db.update(db.outboxItems)..where((i) => i.id.equals(item.id));
       try {
         final isRelease = item.kind == OutboxKind.release;
         // Sent as saved: the generated client expects some words ("CheckIn",
@@ -76,34 +59,13 @@ class OutboxUploader {
           item.id,
           isRelease: isRelease,
         );
-        if (done) {
-          // Both or neither: a flagged release is never lost
-          await db.transaction(() async {
-            if (alert != null && item.childId != null) {
-              await db
-                  .into(db.pickupAlerts)
-                  .insertOnConflictUpdate(
-                    PickupAlertsCompanion.insert(
-                      releaseId: item.id,
-                      childId: item.childId!,
-                      reason: alert,
-                      createdAt: DateTime.now().toUtc(),
-                    ),
-                  );
-            }
-            await (db.delete(
-              db.outboxItems,
-            )..where((i) => i.id.equals(item.id))).go();
-          });
-        }
+        if (done) await outbox.markSent(item, alert: alert);
       } on DioException catch (error) {
         final status = error.response?.statusCode;
-        await row.write(
-          OutboxItemsCompanion(
-            attempts: Value(item.attempts + 1),
-            // No message text: it could hold children's details
-            lastError: Value(status == null ? 'No connection' : 'HTTP $status'),
-          ),
+        // No message text: it could hold children's details
+        await outbox.markFailed(
+          item,
+          status == null ? 'No connection' : 'HTTP $status',
         );
         // No answer at all means no signal, so the rest would fail too
         if (status == null) return;

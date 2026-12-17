@@ -2,13 +2,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/Features/account/providers/active_view_controller.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
+import 'package:kito/Features/profile_picture/data/saved_picture_repository.dart';
 import 'package:kito/Features/profile_picture/providers/my_picture_provider.dart';
-import 'package:kito/core/outbox/outbox_uploader.dart';
 import 'package:kito/Features/register/providers/pickup_alerts_provider.dart';
 import 'package:kito/Features/register/providers/register_providers.dart';
 import 'package:kito/core/db/db_providers.dart';
 import 'package:kito/core/db/local_database.dart';
-import 'package:kito/core/outbox/outbox_items.dart';
+import 'package:kito/core/outbox/outbox_repository.dart';
+import 'package:kito/core/outbox/outbox_uploader.dart';
 
 /// How long logging out waits for the last uploads.
 const uploadBeforeLogOut = Duration(seconds: 15);
@@ -65,13 +66,14 @@ class LogOutController extends Notifier<bool> {
   Future<int> _uploadWaiting() async {
     try {
       await _uploadPicture();
-      if (await _childrenWaiting() == 0) return 0;
+      final outbox = ref.read(outboxRepositoryProvider);
+      if (await outbox.childrenWaiting() == 0) return 0;
       // Not forever: on a slow connection, warn instead
       await ref
           .read(outboxUploaderProvider)
           .uploadPending()
           .timeout(uploadBeforeLogOut, onTimeout: () {});
-      return await _childrenWaiting();
+      return await outbox.childrenWaiting();
     } catch (error) {
       // A database that can't be read must not keep someone signed in
       debugPrint('Could not check the outbox: ${error.runtimeType}');
@@ -82,23 +84,11 @@ class LogOutController extends Notifier<bool> {
   /// One last try. A picture that can't be sent is not worth a warning: the
   /// user still has the photo.
   Future<void> _uploadPicture() async {
-    final db = ref.read(appDatabaseProvider);
-    final waiting = await (db.select(
-      db.outboxItems,
-    )..where((i) => i.kind.equals(OutboxKind.profilePicture))).get();
-    if (waiting.isEmpty) return;
+    final pictures = ref.read(savedPictureRepositoryProvider);
+    if (await pictures.waitingId() == null) return;
     await ref
         .read(myPictureProvider.notifier)
         .uploadWaiting()
         .timeout(uploadBeforeLogOut, onTimeout: () {});
-  }
-
-  // Children, not items: one pickup puts two items in the outbox
-  Future<int> _childrenWaiting() async {
-    final db = ref.read(appDatabaseProvider);
-    final items = await (db.select(
-      db.outboxItems,
-    )..where((i) => i.kind.isNotValue(OutboxKind.profilePicture))).get();
-    return {for (final item in items) item.childId}.length;
   }
 }

@@ -1,12 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kito/Features/pickup/data/pickup_repository.dart';
 import 'package:kito/Features/pickup/domain/pickup_checker.dart';
-import 'package:kito/core/db/db_providers.dart';
 import 'package:kito/core/helpers/sa_time.dart';
 
 /// The checker, with the public key loaded from the app's assets.
 final pickupCheckerProvider = FutureProvider<PickupChecker>((ref) async {
-  final db = ref.watch(appDatabaseProvider);
+  final records = ref.watch(pickupRepositoryProvider);
   final now = ref.watch(clockProvider);
 
   String? key;
@@ -16,5 +16,5 @@ final pickupCheckerProvider = FutureProvider<PickupChecker>((ref) async {
     key = null; // no key: every code is refused
   }
 
-  return PickupChecker(db: db, publicKeyPem: key, now: now);
+  return PickupChecker(records: records, publicKeyPem: key, now: now);
 });

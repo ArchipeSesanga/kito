@@ -1,16 +1,8 @@
-import 'dart:convert';
-
-import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kito/core/outbox/outbox_uploader.dart';
-import 'package:kito/Features/register/providers/register_providers.dart';
-import 'package:kito/api/generated/releases/models/release_dto.dart';
-import 'package:kito/core/db/app_database.dart';
-import 'package:kito/core/db/db_providers.dart';
+import 'package:kito/Features/pickup/data/pickup_repository.dart';
 import 'package:kito/core/helpers/device_id.dart';
-import 'package:kito/core/helpers/ids.dart';
 import 'package:kito/core/helpers/sa_time.dart';
-import 'package:kito/core/outbox/outbox_items.dart';
+import 'package:kito/core/outbox/outbox_uploader.dart';
 
 final releaseControllerProvider = Provider<ReleaseController>(
   ReleaseController.new,
@@ -29,70 +21,17 @@ class ReleaseController {
     required String childId,
     required bool idChecked,
   }) async {
-    final db = _ref.read(appDatabaseProvider);
+    final repository = _ref.read(pickupRepositoryProvider);
     final deviceId = await _ref.read(deviceIdProvider.future);
     final now = _ref.read(clockProvider)().toUtc();
-    // Made on the phone, so a retried upload is saved once
-    final releaseId = newId();
-    final checkOutId = newId();
 
-    // All four, or none: the code is used, the child has gone home, and
-    // both uploads are waiting. If any step fails, nothing is saved.
-    final saved = await db.transaction(() async {
-      // 1. Used on this phone already? Then nothing happens
-      final used = await (db.select(
-        db.usedCodes,
-      )..where((c) => c.codeId.equals(codeId))).getSingleOrNull();
-      if (used != null) return false;
-      await db
-          .into(db.usedCodes)
-          .insert(UsedCodesCompanion.insert(codeId: codeId, usedAt: now));
-
-      // 2. The register shows the child has gone home. If the child is not
-      // on this phone yet, there is no row to change: the next sync adds it.
-      await (db.update(db.children)..where((c) => c.id.equals(childId))).write(
-        ChildrenCompanion(
-          todayStatus: const Value(DayStatus.goneHome),
-          lastEventAt: Value(now),
-        ),
-      );
-
-      // 3. The release, for the API
-      await db
-          .into(db.outboxItems)
-          .insert(
-            OutboxItemsCompanion.insert(
-              id: releaseId,
-              kind: OutboxKind.release,
-              childId: Value(childId),
-              createdAt: now,
-              payloadJson: jsonEncode(
-                ReleaseDto(
-                  id: releaseId,
-                  pickupCodeId: codeId,
-                  releasedAt: now,
-                  verifiedOffline: true, // the phone checks codes itself
-                  idChecked: idChecked,
-                  deviceId: deviceId,
-                ).toJson(),
-              ),
-            ),
-          );
-
-      // 4. And the check-out it means
-      await db
-          .into(db.outboxItems)
-          .insert(
-            attendanceOutboxItem(
-              id: checkOutId,
-              childId: childId,
-              type: 'CheckOut',
-              at: now,
-              deviceId: deviceId,
-            ),
-          );
-      return true;
-    });
+    final saved = await repository.release(
+      codeId: codeId,
+      childId: childId,
+      idChecked: idChecked,
+      at: now,
+      deviceId: deviceId,
+    );
     if (!saved) return false;
 
     // Not awaited: the teacher shouldn't wait for the network
