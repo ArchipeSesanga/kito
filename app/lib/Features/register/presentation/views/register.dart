@@ -12,6 +12,7 @@ import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/db/app_database.dart';
 import 'package:kito/core/helpers/sa_time.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 //TODO: later it must become Attendance 
 /// The teacher's home: who is here today.
@@ -60,6 +61,7 @@ class _RegisterState extends ConsumerState<Register> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     final centreId = ref.watch(activeViewControllerProvider).value?.centreId;
 
     // "Screen open": the tab is showing and we know which centre
@@ -88,7 +90,7 @@ class _RegisterState extends ConsumerState<Register> {
     // The API doesn't say which class is the teacher's, so name it only
     // when the whole list is one class
     final classNames = {for (final c in children) c.className};
-    final className = classNames.length == 1 ? classNames.first : 'All classes';
+    final className = classNames.length == 1 ? classNames.first : t.register.allClasses;
 
     return Scaffold(
       backgroundColor: white,
@@ -112,9 +114,9 @@ class _RegisterState extends ConsumerState<Register> {
               children: [
                 Semantics(
                   header: true,
-                  child: const Text(
-                    'Register',
-                    style: TextStyle(
+                  child: Text(
+                    t.register.title,
+                    style: const TextStyle(
                       color: night,
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
@@ -159,21 +161,21 @@ class _RegisterState extends ConsumerState<Register> {
 
             //Body
             if (children.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 32),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 32),
                 child: Text(
-                  'No children synced yet. Pull down to sync.',
+                  t.register.noneSynced,
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: mutedColor),
+                  style: const TextStyle(color: mutedColor),
                 ),
               )
             else if (shown.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 32),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 32),
                 child: Text(
-                  'No children match these filters.',
+                  t.register.noMatch,
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: mutedColor),
+                  style: const TextStyle(color: mutedColor),
                 ),
               )
             else

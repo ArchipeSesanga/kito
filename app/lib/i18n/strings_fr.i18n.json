@@ -200,6 +200,30 @@
     "enterManually": "Saisir le code à la main",
     "checkCode": "Vérifier le code"
   },
+  "register": {
+    "title": "Présences",
+    "allClasses": "Toutes les classes",
+    "noneSynced": "Aucun enfant synchronisé. Tirez vers le bas pour synchroniser.",
+    "noMatch": "Aucun enfant ne correspond à ces filtres.",
+    "here": "À la crèche",
+    "hereSince": "À la crèche depuis {time}",
+    "leftToday": "Départ aujourd'hui",
+    "leftAt": "Départ à {time}",
+    "notHere": "Pas encore là",
+    "goneHome": "Départ fait",
+    "checkIn": "Arrivée",
+    "checkOut": "Départ",
+    "notSynced": "Pas encore synchronisé",
+    "offlineNotSynced": "Hors ligne · pas encore synchronisé",
+    "syncedAt": "Synchronisé à {time}",
+    "offlineSyncedAt": "Hors ligne · synchronisé à {time}",
+    "alertTitle": "Une récupération est à vérifier",
+    "alertUnknownChild": "Un enfant qui n'est pas sur ce téléphone",
+    "alertAlreadyUsed": "Un autre téléphone avait déjà utilisé ce code.",
+    "alertCancelled": "Le parent avait annulé ce code.",
+    "alertOther": "La crèche doit vérifier cette récupération.",
+    "dismiss": "Fermer"
+  },
   "account": {
     "language": "Langue"
   }

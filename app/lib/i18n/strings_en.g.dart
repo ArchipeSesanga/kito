@@ -50,6 +50,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$pickupCode$en pickupCode = Translations$pickupCode$en._(_root);
 	late final Translations$pickup$en pickup = Translations$pickup$en._(_root);
 	late final Translations$qr$en qr = Translations$qr$en._(_root);
+	late final Translations$register$en register = Translations$register$en._(_root);
 	late final Translations$account$en account = Translations$account$en._(_root);
 }
 
@@ -564,6 +565,81 @@ class Translations$qr$en {
 	String get checkCode => 'Check code';
 }
 
+// Path: register
+class Translations$register$en {
+	Translations$register$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Register'
+	String get title => 'Register';
+
+	/// en: 'All classes'
+	String get allClasses => 'All classes';
+
+	/// en: 'No children synced yet. Pull down to sync.'
+	String get noneSynced => 'No children synced yet. Pull down to sync.';
+
+	/// en: 'No children match these filters.'
+	String get noMatch => 'No children match these filters.';
+
+	/// en: 'In'
+	String get here => 'In';
+
+	/// en: 'In since {time}'
+	String hereSince({required Object time}) => 'In since ${time}';
+
+	/// en: 'Left today'
+	String get leftToday => 'Left today';
+
+	/// en: 'Left at {time}'
+	String leftAt({required Object time}) => 'Left at ${time}';
+
+	/// en: 'Not here yet'
+	String get notHere => 'Not here yet';
+
+	/// en: 'Gone home'
+	String get goneHome => 'Gone home';
+
+	/// en: 'Check in'
+	String get checkIn => 'Check in';
+
+	/// en: 'Check out'
+	String get checkOut => 'Check out';
+
+	/// en: 'Not synced yet'
+	String get notSynced => 'Not synced yet';
+
+	/// en: 'Offline · not synced yet'
+	String get offlineNotSynced => 'Offline · not synced yet';
+
+	/// en: 'Synced {time}'
+	String syncedAt({required Object time}) => 'Synced ${time}';
+
+	/// en: 'Offline · last synced {time}'
+	String offlineSyncedAt({required Object time}) => 'Offline · last synced ${time}';
+
+	/// en: 'A pickup needs attention'
+	String get alertTitle => 'A pickup needs attention';
+
+	/// en: 'A child not on this phone'
+	String get alertUnknownChild => 'A child not on this phone';
+
+	/// en: 'Another phone had already used this code.'
+	String get alertAlreadyUsed => 'Another phone had already used this code.';
+
+	/// en: 'The parent had cancelled this code.'
+	String get alertCancelled => 'The parent had cancelled this code.';
+
+	/// en: 'The crèche should check this pickup.'
+	String get alertOther => 'The crèche should check this pickup.';
+
+	/// en: 'Dismiss'
+	String get dismiss => 'Dismiss';
+}
+
 // Path: account
 class Translations$account$en {
 	Translations$account$en._(this._root);
@@ -843,6 +919,28 @@ extension on Translations {
 			'qr.cameraFailed' => 'The camera could not start. Phone the parent.',
 			'qr.enterManually' => 'Enter code manually',
 			'qr.checkCode' => 'Check code',
+			'register.title' => 'Register',
+			'register.allClasses' => 'All classes',
+			'register.noneSynced' => 'No children synced yet. Pull down to sync.',
+			'register.noMatch' => 'No children match these filters.',
+			'register.here' => 'In',
+			'register.hereSince' => ({required Object time}) => 'In since ${time}',
+			'register.leftToday' => 'Left today',
+			'register.leftAt' => ({required Object time}) => 'Left at ${time}',
+			'register.notHere' => 'Not here yet',
+			'register.goneHome' => 'Gone home',
+			'register.checkIn' => 'Check in',
+			'register.checkOut' => 'Check out',
+			'register.notSynced' => 'Not synced yet',
+			'register.offlineNotSynced' => 'Offline · not synced yet',
+			'register.syncedAt' => ({required Object time}) => 'Synced ${time}',
+			'register.offlineSyncedAt' => ({required Object time}) => 'Offline · last synced ${time}',
+			'register.alertTitle' => 'A pickup needs attention',
+			'register.alertUnknownChild' => 'A child not on this phone',
+			'register.alertAlreadyUsed' => 'Another phone had already used this code.',
+			'register.alertCancelled' => 'The parent had cancelled this code.',
+			'register.alertOther' => 'The crèche should check this pickup.',
+			'register.dismiss' => 'Dismiss',
 			'account.language' => 'Language',
 			_ => null,
 		};

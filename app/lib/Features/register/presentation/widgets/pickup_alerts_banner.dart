@@ -4,6 +4,7 @@ import 'package:kito/Features/register/data/register_repository.dart';
 import 'package:kito/Features/register/providers/pickup_alerts_provider.dart';
 import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/db/app_database.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// Shown on the Register when an uploaded release was flagged by the API.
 /// The release is kept: the child has already left. Staff should follow up.
@@ -15,13 +16,14 @@ class PickupAlertsBanner extends ConsumerWidget {
   final List<CachedChild> children;
 
   static String reasonText(String reason) => switch (reason) {
-    'CodeAlreadyUsed' => 'Another phone had already used this code.',
-    'CodeWasCancelled' => 'The parent had cancelled this code.',
-    _ => 'The crèche should check this pickup.',
+    'CodeAlreadyUsed' => t.register.alertAlreadyUsed,
+    'CodeWasCancelled' => t.register.alertCancelled,
+    _ => t.register.alertOther,
   };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t;
     final alerts = ref.watch(pickupAlertsProvider).value ?? const [];
     if (alerts.isEmpty) return const SizedBox.shrink();
     final names = {
@@ -39,14 +41,14 @@ class PickupAlertsBanner extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.warning_amber_rounded, color: dangerColor),
-              SizedBox(width: 8),
+              const Icon(Icons.warning_amber_rounded, color: dangerColor),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'A pickup needs attention',
-                  style: TextStyle(
+                  t.register.alertTitle,
+                  style: const TextStyle(
                     color: dangerColor,
                     fontWeight: FontWeight.bold,
                   ),
@@ -58,14 +60,14 @@ class PickupAlertsBanner extends ConsumerWidget {
             ListTile(
               key: ValueKey(alert.releaseId),
               contentPadding: EdgeInsets.zero,
-              title: Text(names[alert.childId] ?? 'A child not on this phone'),
+              title: Text(names[alert.childId] ?? t.register.alertUnknownChild),
               subtitle: Text(reasonText(alert.reason)),
               trailing: TextButton(
                 onPressed: () => ref
                     .read(registerRepositoryProvider)
                     .dismissAlert(alert.releaseId),
                 style: TextButton.styleFrom(foregroundColor: gatePurple),
-                child: const Text('Dismiss'),
+                child: Text(t.register.dismiss),
               ),
             ),
         ],

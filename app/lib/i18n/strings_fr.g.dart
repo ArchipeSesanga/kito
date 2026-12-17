@@ -47,6 +47,7 @@ class TranslationsFr with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$pickupCode$fr pickupCode = _Translations$pickupCode$fr._(_root);
 	@override late final _Translations$pickup$fr pickup = _Translations$pickup$fr._(_root);
 	@override late final _Translations$qr$fr qr = _Translations$qr$fr._(_root);
+	@override late final _Translations$register$fr register = _Translations$register$fr._(_root);
 	@override late final _Translations$account$fr account = _Translations$account$fr._(_root);
 }
 
@@ -290,6 +291,37 @@ class _Translations$qr$fr implements Translations$qr$en {
 	@override String get checkCode => 'Vérifier le code';
 }
 
+// Path: register
+class _Translations$register$fr implements Translations$register$en {
+	_Translations$register$fr._(this._root);
+
+	final TranslationsFr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Présences';
+	@override String get allClasses => 'Toutes les classes';
+	@override String get noneSynced => 'Aucun enfant synchronisé. Tirez vers le bas pour synchroniser.';
+	@override String get noMatch => 'Aucun enfant ne correspond à ces filtres.';
+	@override String get here => 'À la crèche';
+	@override String hereSince({required Object time}) => 'À la crèche depuis ${time}';
+	@override String get leftToday => 'Départ aujourd\'hui';
+	@override String leftAt({required Object time}) => 'Départ à ${time}';
+	@override String get notHere => 'Pas encore là';
+	@override String get goneHome => 'Départ fait';
+	@override String get checkIn => 'Arrivée';
+	@override String get checkOut => 'Départ';
+	@override String get notSynced => 'Pas encore synchronisé';
+	@override String get offlineNotSynced => 'Hors ligne · pas encore synchronisé';
+	@override String syncedAt({required Object time}) => 'Synchronisé à ${time}';
+	@override String offlineSyncedAt({required Object time}) => 'Hors ligne · synchronisé à ${time}';
+	@override String get alertTitle => 'Une récupération est à vérifier';
+	@override String get alertUnknownChild => 'Un enfant qui n\'est pas sur ce téléphone';
+	@override String get alertAlreadyUsed => 'Un autre téléphone avait déjà utilisé ce code.';
+	@override String get alertCancelled => 'Le parent avait annulé ce code.';
+	@override String get alertOther => 'La crèche doit vérifier cette récupération.';
+	@override String get dismiss => 'Fermer';
+}
+
 // Path: account
 class _Translations$account$fr implements Translations$account$en {
 	_Translations$account$fr._(this._root);
@@ -523,6 +555,28 @@ extension on TranslationsFr {
 			'qr.cameraFailed' => 'L\'appareil photo n\'a pas pu démarrer. Appelez le parent.',
 			'qr.enterManually' => 'Saisir le code à la main',
 			'qr.checkCode' => 'Vérifier le code',
+			'register.title' => 'Présences',
+			'register.allClasses' => 'Toutes les classes',
+			'register.noneSynced' => 'Aucun enfant synchronisé. Tirez vers le bas pour synchroniser.',
+			'register.noMatch' => 'Aucun enfant ne correspond à ces filtres.',
+			'register.here' => 'À la crèche',
+			'register.hereSince' => ({required Object time}) => 'À la crèche depuis ${time}',
+			'register.leftToday' => 'Départ aujourd\'hui',
+			'register.leftAt' => ({required Object time}) => 'Départ à ${time}',
+			'register.notHere' => 'Pas encore là',
+			'register.goneHome' => 'Départ fait',
+			'register.checkIn' => 'Arrivée',
+			'register.checkOut' => 'Départ',
+			'register.notSynced' => 'Pas encore synchronisé',
+			'register.offlineNotSynced' => 'Hors ligne · pas encore synchronisé',
+			'register.syncedAt' => ({required Object time}) => 'Synchronisé à ${time}',
+			'register.offlineSyncedAt' => ({required Object time}) => 'Hors ligne · synchronisé à ${time}',
+			'register.alertTitle' => 'Une récupération est à vérifier',
+			'register.alertUnknownChild' => 'Un enfant qui n\'est pas sur ce téléphone',
+			'register.alertAlreadyUsed' => 'Un autre téléphone avait déjà utilisé ce code.',
+			'register.alertCancelled' => 'Le parent avait annulé ce code.',
+			'register.alertOther' => 'La crèche doit vérifier cette récupération.',
+			'register.dismiss' => 'Fermer',
 			'account.language' => 'Langue',
 			_ => null,
 		};

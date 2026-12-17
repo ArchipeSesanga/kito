@@ -200,6 +200,30 @@
     "enterManually": "Enter code manually",
     "checkCode": "Check code"
   },
+  "register": {
+    "title": "Register",
+    "allClasses": "All classes",
+    "noneSynced": "No children synced yet. Pull down to sync.",
+    "noMatch": "No children match these filters.",
+    "here": "In",
+    "hereSince": "In since {time}",
+    "leftToday": "Left today",
+    "leftAt": "Left at {time}",
+    "notHere": "Not here yet",
+    "goneHome": "Gone home",
+    "checkIn": "Check in",
+    "checkOut": "Check out",
+    "notSynced": "Not synced yet",
+    "offlineNotSynced": "Offline · not synced yet",
+    "syncedAt": "Synced {time}",
+    "offlineSyncedAt": "Offline · last synced {time}",
+    "alertTitle": "A pickup needs attention",
+    "alertUnknownChild": "A child not on this phone",
+    "alertAlreadyUsed": "Another phone had already used this code.",
+    "alertCancelled": "The parent had cancelled this code.",
+    "alertOther": "The crèche should check this pickup.",
+    "dismiss": "Dismiss"
+  },
   "account": {
     "language": "Language"
   }
