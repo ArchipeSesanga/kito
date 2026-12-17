@@ -280,6 +280,39 @@
     "couldNotLoad": "Impossible de charger vos messages"
   },
   "account": {
-    "language": "Langue"
+    "language": "Langue",
+    "couldNotLoad": "Impossible de charger votre profil",
+    "teacherView": "Vue éducateur",
+    "teacherViewExplain": "Présences et scanner à la place des écrans pour les parents",
+    "yourCentres": "Vos crèches",
+    "youAre": "Votre rôle : {role}",
+    "teacher": "Éducateur",
+    "parent": "Parent",
+    "currentView": "Vue actuelle",
+    "logOut": "Se déconnecter",
+    "loggingOut": "Déconnexion…",
+    "unsentTitle": "Tout n'a pas encore été envoyé",
+    "unsent": {
+      "one": "Des arrivées, départs ou récupérations pour {n} enfant sont uniquement sur ce téléphone. Si vous vous déconnectez maintenant, ils seront perdus.\n\nConnectez-vous à Internet et réessayez.",
+      "other": "Des arrivées, départs ou récupérations pour {n} enfants sont uniquement sur ce téléphone. Si vous vous déconnectez maintenant, ils seront perdus.\n\nConnectez-vous à Internet et réessayez."
+    },
+    "stayLoggedIn": "Rester connecté",
+    "logOutAnyway": "Se déconnecter quand même",
+    "verifyTitle": "Vérifiez votre e-mail",
+    "verifyExplain": "Les autres parents ne peuvent vous ajouter comme délégué qu'une fois votre e-mail vérifié.",
+    "sendVerification": "Envoyer l'e-mail de vérification",
+    "haveVerified": "J'ai vérifié mon e-mail",
+    "verificationSent": "E-mail envoyé. Touchez le lien qu'il contient, puis revenez ici.",
+    "notVerified": "Pas encore vérifié. Touchez d'abord le lien dans l'e-mail.",
+    "finishTitle": "Complétez votre profil",
+    "finishExplain": "Choisissez un identifiant Kito. Votre crèche l'utilise pour vous trouver."
+  },
+  "profilePicture": {
+    "change": "Changer votre photo",
+    "takePhoto": "Prendre une photo",
+    "fromGallery": "Choisir dans la galerie",
+    "remove": "Supprimer la photo",
+    "notUsable": "Cette photo n'a pas pu être utilisée.",
+    "notChanged": "Votre photo n'a pas été changée. Vérifiez que Kito peut utiliser votre appareil photo et vos photos."
   }
 }

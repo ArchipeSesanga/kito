@@ -54,6 +54,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$manage$en manage = Translations$manage$en._(_root);
 	late final Translations$messages$en messages = Translations$messages$en._(_root);
 	late final Translations$account$en account = Translations$account$en._(_root);
+	late final Translations$profilePicture$en profilePicture = Translations$profilePicture$en._(_root);
 }
 
 // Path: common
@@ -817,6 +818,102 @@ class Translations$account$en {
 
 	/// en: 'Language'
 	String get language => 'Language';
+
+	/// en: 'Could not load your profile'
+	String get couldNotLoad => 'Could not load your profile';
+
+	/// en: 'Teacher view'
+	String get teacherView => 'Teacher view';
+
+	/// en: 'Register and scan instead of the parent screens'
+	String get teacherViewExplain => 'Register and scan instead of the parent screens';
+
+	/// en: 'Your centres'
+	String get yourCentres => 'Your centres';
+
+	/// en: 'You are: {role}'
+	String youAre({required Object role}) => 'You are: ${role}';
+
+	/// en: 'Teacher'
+	String get teacher => 'Teacher';
+
+	/// en: 'Parent'
+	String get parent => 'Parent';
+
+	/// en: 'Current view'
+	String get currentView => 'Current view';
+
+	/// en: 'Log out'
+	String get logOut => 'Log out';
+
+	/// en: 'Logging out…'
+	String get loggingOut => 'Logging out…';
+
+	/// en: 'Not everything has been sent'
+	String get unsentTitle => 'Not everything has been sent';
+
+	/// en: '(one) {Check-ins, check-outs or pickups for 1 child are only on this phone. If you log out now, they will be lost. Connect to the internet and try again.} (other) {Check-ins, check-outs or pickups for {n} children are only on this phone. If you log out now, they will be lost. Connect to the internet and try again.}'
+	String unsent({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Check-ins, check-outs or pickups for 1 child are only on this phone. If you log out now, they will be lost.\n\nConnect to the internet and try again.',
+		other: 'Check-ins, check-outs or pickups for ${n} children are only on this phone. If you log out now, they will be lost.\n\nConnect to the internet and try again.',
+	);
+
+	/// en: 'Stay logged in'
+	String get stayLoggedIn => 'Stay logged in';
+
+	/// en: 'Log out anyway'
+	String get logOutAnyway => 'Log out anyway';
+
+	/// en: 'Verify your email'
+	String get verifyTitle => 'Verify your email';
+
+	/// en: 'Other parents can only add you as a delegate once your email is verified.'
+	String get verifyExplain => 'Other parents can only add you as a delegate once your email is verified.';
+
+	/// en: 'Send verification email'
+	String get sendVerification => 'Send verification email';
+
+	/// en: 'I've verified my email'
+	String get haveVerified => 'I\'ve verified my email';
+
+	/// en: 'Email sent. Tap the link in it, then come back.'
+	String get verificationSent => 'Email sent. Tap the link in it, then come back.';
+
+	/// en: 'Not verified yet. Tap the link in the email first.'
+	String get notVerified => 'Not verified yet. Tap the link in the email first.';
+
+	/// en: 'Finish your profile'
+	String get finishTitle => 'Finish your profile';
+
+	/// en: 'Choose an App ID. Your crèche uses it to find you.'
+	String get finishExplain => 'Choose an App ID. Your crèche uses it to find you.';
+}
+
+// Path: profilePicture
+class Translations$profilePicture$en {
+	Translations$profilePicture$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Change your picture'
+	String get change => 'Change your picture';
+
+	/// en: 'Take a photo'
+	String get takePhoto => 'Take a photo';
+
+	/// en: 'Choose from gallery'
+	String get fromGallery => 'Choose from gallery';
+
+	/// en: 'Remove picture'
+	String get remove => 'Remove picture';
+
+	/// en: 'That picture could not be used.'
+	String get notUsable => 'That picture could not be used.';
+
+	/// en: 'Your picture was not changed. Check that Kito may use your camera and photos.'
+	String get notChanged => 'Your picture was not changed. Check that Kito may use your camera and photos.';
 }
 
 // Path: auth.errors
@@ -1157,6 +1254,34 @@ extension on Translations {
 			'messages.none' => 'No messages yet',
 			'messages.couldNotLoad' => 'Could not load your messages',
 			'account.language' => 'Language',
+			'account.couldNotLoad' => 'Could not load your profile',
+			'account.teacherView' => 'Teacher view',
+			'account.teacherViewExplain' => 'Register and scan instead of the parent screens',
+			'account.yourCentres' => 'Your centres',
+			'account.youAre' => ({required Object role}) => 'You are: ${role}',
+			'account.teacher' => 'Teacher',
+			'account.parent' => 'Parent',
+			'account.currentView' => 'Current view',
+			'account.logOut' => 'Log out',
+			'account.loggingOut' => 'Logging out…',
+			'account.unsentTitle' => 'Not everything has been sent',
+			'account.unsent' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Check-ins, check-outs or pickups for 1 child are only on this phone. If you log out now, they will be lost.\n\nConnect to the internet and try again.', other: 'Check-ins, check-outs or pickups for ${n} children are only on this phone. If you log out now, they will be lost.\n\nConnect to the internet and try again.', ), 
+			'account.stayLoggedIn' => 'Stay logged in',
+			'account.logOutAnyway' => 'Log out anyway',
+			'account.verifyTitle' => 'Verify your email',
+			'account.verifyExplain' => 'Other parents can only add you as a delegate once your email is verified.',
+			'account.sendVerification' => 'Send verification email',
+			'account.haveVerified' => 'I\'ve verified my email',
+			'account.verificationSent' => 'Email sent. Tap the link in it, then come back.',
+			'account.notVerified' => 'Not verified yet. Tap the link in the email first.',
+			'account.finishTitle' => 'Finish your profile',
+			'account.finishExplain' => 'Choose an App ID. Your crèche uses it to find you.',
+			'profilePicture.change' => 'Change your picture',
+			'profilePicture.takePhoto' => 'Take a photo',
+			'profilePicture.fromGallery' => 'Choose from gallery',
+			'profilePicture.remove' => 'Remove picture',
+			'profilePicture.notUsable' => 'That picture could not be used.',
+			'profilePicture.notChanged' => 'Your picture was not changed. Check that Kito may use your camera and photos.',
 			_ => null,
 		};
 	}

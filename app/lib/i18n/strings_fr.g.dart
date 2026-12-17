@@ -51,6 +51,7 @@ class TranslationsFr with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$manage$fr manage = _Translations$manage$fr._(_root);
 	@override late final _Translations$messages$fr messages = _Translations$messages$fr._(_root);
 	@override late final _Translations$account$fr account = _Translations$account$fr._(_root);
+	@override late final _Translations$profilePicture$fr profilePicture = _Translations$profilePicture$fr._(_root);
 }
 
 // Path: common
@@ -401,6 +402,46 @@ class _Translations$account$fr implements Translations$account$en {
 
 	// Translations
 	@override String get language => 'Langue';
+	@override String get couldNotLoad => 'Impossible de charger votre profil';
+	@override String get teacherView => 'Vue éducateur';
+	@override String get teacherViewExplain => 'Présences et scanner à la place des écrans pour les parents';
+	@override String get yourCentres => 'Vos crèches';
+	@override String youAre({required Object role}) => 'Votre rôle : ${role}';
+	@override String get teacher => 'Éducateur';
+	@override String get parent => 'Parent';
+	@override String get currentView => 'Vue actuelle';
+	@override String get logOut => 'Se déconnecter';
+	@override String get loggingOut => 'Déconnexion…';
+	@override String get unsentTitle => 'Tout n\'a pas encore été envoyé';
+	@override String unsent({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Des arrivées, départs ou récupérations pour ${n} enfant sont uniquement sur ce téléphone. Si vous vous déconnectez maintenant, ils seront perdus.\n\nConnectez-vous à Internet et réessayez.',
+		other: 'Des arrivées, départs ou récupérations pour ${n} enfants sont uniquement sur ce téléphone. Si vous vous déconnectez maintenant, ils seront perdus.\n\nConnectez-vous à Internet et réessayez.',
+	);
+	@override String get stayLoggedIn => 'Rester connecté';
+	@override String get logOutAnyway => 'Se déconnecter quand même';
+	@override String get verifyTitle => 'Vérifiez votre e-mail';
+	@override String get verifyExplain => 'Les autres parents ne peuvent vous ajouter comme délégué qu\'une fois votre e-mail vérifié.';
+	@override String get sendVerification => 'Envoyer l\'e-mail de vérification';
+	@override String get haveVerified => 'J\'ai vérifié mon e-mail';
+	@override String get verificationSent => 'E-mail envoyé. Touchez le lien qu\'il contient, puis revenez ici.';
+	@override String get notVerified => 'Pas encore vérifié. Touchez d\'abord le lien dans l\'e-mail.';
+	@override String get finishTitle => 'Complétez votre profil';
+	@override String get finishExplain => 'Choisissez un identifiant Kito. Votre crèche l\'utilise pour vous trouver.';
+}
+
+// Path: profilePicture
+class _Translations$profilePicture$fr implements Translations$profilePicture$en {
+	_Translations$profilePicture$fr._(this._root);
+
+	final TranslationsFr _root; // ignore: unused_field
+
+	// Translations
+	@override String get change => 'Changer votre photo';
+	@override String get takePhoto => 'Prendre une photo';
+	@override String get fromGallery => 'Choisir dans la galerie';
+	@override String get remove => 'Supprimer la photo';
+	@override String get notUsable => 'Cette photo n\'a pas pu être utilisée.';
+	@override String get notChanged => 'Votre photo n\'a pas été changée. Vérifiez que Kito peut utiliser votre appareil photo et vos photos.';
 }
 
 // Path: auth.errors
@@ -697,6 +738,34 @@ extension on TranslationsFr {
 			'messages.none' => 'Aucun message pour l\'instant',
 			'messages.couldNotLoad' => 'Impossible de charger vos messages',
 			'account.language' => 'Langue',
+			'account.couldNotLoad' => 'Impossible de charger votre profil',
+			'account.teacherView' => 'Vue éducateur',
+			'account.teacherViewExplain' => 'Présences et scanner à la place des écrans pour les parents',
+			'account.yourCentres' => 'Vos crèches',
+			'account.youAre' => ({required Object role}) => 'Votre rôle : ${role}',
+			'account.teacher' => 'Éducateur',
+			'account.parent' => 'Parent',
+			'account.currentView' => 'Vue actuelle',
+			'account.logOut' => 'Se déconnecter',
+			'account.loggingOut' => 'Déconnexion…',
+			'account.unsentTitle' => 'Tout n\'a pas encore été envoyé',
+			'account.unsent' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Des arrivées, départs ou récupérations pour ${n} enfant sont uniquement sur ce téléphone. Si vous vous déconnectez maintenant, ils seront perdus.\n\nConnectez-vous à Internet et réessayez.', other: 'Des arrivées, départs ou récupérations pour ${n} enfants sont uniquement sur ce téléphone. Si vous vous déconnectez maintenant, ils seront perdus.\n\nConnectez-vous à Internet et réessayez.', ), 
+			'account.stayLoggedIn' => 'Rester connecté',
+			'account.logOutAnyway' => 'Se déconnecter quand même',
+			'account.verifyTitle' => 'Vérifiez votre e-mail',
+			'account.verifyExplain' => 'Les autres parents ne peuvent vous ajouter comme délégué qu\'une fois votre e-mail vérifié.',
+			'account.sendVerification' => 'Envoyer l\'e-mail de vérification',
+			'account.haveVerified' => 'J\'ai vérifié mon e-mail',
+			'account.verificationSent' => 'E-mail envoyé. Touchez le lien qu\'il contient, puis revenez ici.',
+			'account.notVerified' => 'Pas encore vérifié. Touchez d\'abord le lien dans l\'e-mail.',
+			'account.finishTitle' => 'Complétez votre profil',
+			'account.finishExplain' => 'Choisissez un identifiant Kito. Votre crèche l\'utilise pour vous trouver.',
+			'profilePicture.change' => 'Changer votre photo',
+			'profilePicture.takePhoto' => 'Prendre une photo',
+			'profilePicture.fromGallery' => 'Choisir dans la galerie',
+			'profilePicture.remove' => 'Supprimer la photo',
+			'profilePicture.notUsable' => 'Cette photo n\'a pas pu être utilisée.',
+			'profilePicture.notChanged' => 'Votre photo n\'a pas été changée. Vérifiez que Kito peut utiliser votre appareil photo et vos photos.',
 			_ => null,
 		};
 	}

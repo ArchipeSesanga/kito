@@ -280,6 +280,39 @@
     "couldNotLoad": "Could not load your messages"
   },
   "account": {
-    "language": "Language"
+    "language": "Language",
+    "couldNotLoad": "Could not load your profile",
+    "teacherView": "Teacher view",
+    "teacherViewExplain": "Register and scan instead of the parent screens",
+    "yourCentres": "Your centres",
+    "youAre": "You are: {role}",
+    "teacher": "Teacher",
+    "parent": "Parent",
+    "currentView": "Current view",
+    "logOut": "Log out",
+    "loggingOut": "Logging out…",
+    "unsentTitle": "Not everything has been sent",
+    "unsent": {
+      "one": "Check-ins, check-outs or pickups for 1 child are only on this phone. If you log out now, they will be lost.\n\nConnect to the internet and try again.",
+      "other": "Check-ins, check-outs or pickups for {n} children are only on this phone. If you log out now, they will be lost.\n\nConnect to the internet and try again."
+    },
+    "stayLoggedIn": "Stay logged in",
+    "logOutAnyway": "Log out anyway",
+    "verifyTitle": "Verify your email",
+    "verifyExplain": "Other parents can only add you as a delegate once your email is verified.",
+    "sendVerification": "Send verification email",
+    "haveVerified": "I've verified my email",
+    "verificationSent": "Email sent. Tap the link in it, then come back.",
+    "notVerified": "Not verified yet. Tap the link in the email first.",
+    "finishTitle": "Finish your profile",
+    "finishExplain": "Choose an App ID. Your crèche uses it to find you."
+  },
+  "profilePicture": {
+    "change": "Change your picture",
+    "takePhoto": "Take a photo",
+    "fromGallery": "Choose from gallery",
+    "remove": "Remove picture",
+    "notUsable": "That picture could not be used.",
+    "notChanged": "Your picture was not changed. Check that Kito may use your camera and photos."
   }
 }

@@ -12,6 +12,7 @@ import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/core/api/api_error.dart';
 import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 // ConsumerWidget is a StatelessWidget that can also read providers.
 // It can be stateless because Riverpod rebuilds it when the profile arrives.
@@ -21,6 +22,7 @@ class Account extends ConsumerWidget {
   // "ref" is how we reach providers, such as the auth service.
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t;
     final state = ref.watch(meProvider);
     final me = state.value;
     final active = ref.watch(activeViewControllerProvider).value;
@@ -66,8 +68,8 @@ class Account extends ConsumerWidget {
           else if (state.hasError)
             Text(
               isNoSignal(state.error!)
-                  ? "Can't connect to the server"
-                  : 'Could not load your profile',
+                  ? t.common.cantConnect
+                  : t.account.couldNotLoad,
               textAlign: TextAlign.center,
               style: const TextStyle(color: dangerColor),
             )
@@ -82,13 +84,16 @@ class Account extends ConsumerWidget {
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   activeThumbColor: gatePurple,
-                  title: const Text(
-                    'Teacher view',
-                    style: TextStyle(color: night, fontWeight: FontWeight.bold),
+                  title: Text(
+                    t.account.teacherView,
+                    style: const TextStyle(
+                      color: night,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                  subtitle: const Text(
-                    'Register and scan instead of the parent screens',
-                    style: TextStyle(color: mutedColor),
+                  subtitle: Text(
+                    t.account.teacherViewExplain,
+                    style: const TextStyle(color: mutedColor),
                   ),
                   value: active?.role == ViewRole.practitioner,
                   onChanged: (on) => ref
@@ -101,7 +106,7 @@ class Account extends ConsumerWidget {
           if (memberships.isNotEmpty) ...[
             const SizedBox(height: 16),
             AccountCard(
-              title: 'Your centres',
+              title: t.account.yourCentres,
               children: [
                 for (final membership in memberships)
                   CentreTile(

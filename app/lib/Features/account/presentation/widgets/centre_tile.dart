@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kito/api/generated/me/models/my_membership.dart';
 import 'package:kito/core/theme/app_colors.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// One centre and your role there. Tap to switch to it.
 class CentreTile extends StatelessWidget {
@@ -19,7 +20,10 @@ class CentreTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final role = membership.role == 'Practitioner' ? 'Teacher' : 'Parent';
+    final t = context.t;
+    final role = membership.role == 'Practitioner'
+        ? t.account.teacher
+        : t.account.parent;
 
     return Card(
       margin: const EdgeInsets.only(top: 12),
@@ -41,14 +45,14 @@ class CentreTile extends StatelessWidget {
           style: const TextStyle(color: night),
         ),
         subtitle: Text(
-          'You are: $role',
+          t.account.youAre(role: role),
           style: const TextStyle(color: mutedColor),
         ),
         trailing: selected
-            ? const Icon(
+            ? Icon(
                 Icons.check,
                 color: gatePurple,
-                semanticLabel: 'Current view',
+                semanticLabel: t.account.currentView,
               )
             : null,
       ),

@@ -5,6 +5,7 @@ import 'package:kito/Features/account/presentation/widgets/account_card.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/widgets/kito_button.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// Asks the person to verify their email. Until they do, other parents can't
 /// find them to add as a delegate. Shows nothing once they have.
@@ -50,7 +51,7 @@ class _VerifyEmailCardState extends ConsumerState<VerifyEmailCard> {
     setState(() => _isSending = true);
     try {
       await ref.read(authServiceProvider).sendEmailVerification();
-      if (mounted) _show('Email sent. Tap the link in it, then come back.');
+      if (mounted) _show(t.account.verificationSent);
     } catch (e) {
       if (mounted) _show('$e'.replaceFirst('Exception: ', ''));
     } finally {
@@ -67,7 +68,7 @@ class _VerifyEmailCardState extends ConsumerState<VerifyEmailCard> {
           .refreshEmailVerification();
       if (!mounted) return;
       if (!verified) {
-        if (!quiet) _show('Not verified yet. Tap the link in the email first.');
+        if (!quiet) _show(t.account.notVerified);
         return;
       }
       await _tellKito();
@@ -91,6 +92,7 @@ class _VerifyEmailCardState extends ConsumerState<VerifyEmailCard> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     if (ref.watch(authServiceProvider).isEmailVerified) {
       return const SizedBox.shrink();
     }
@@ -98,24 +100,23 @@ class _VerifyEmailCardState extends ConsumerState<VerifyEmailCard> {
     return Padding(
       padding: const EdgeInsets.only(top: 16),
       child: AccountCard(
-        title: 'Verify your email',
+        title: t.account.verifyTitle,
         children: [
           const SizedBox(height: 4),
-          const Text(
-            'Other parents can only add you as a delegate once your email is '
-            'verified.',
-            style: TextStyle(color: mutedColor),
+          Text(
+            t.account.verifyExplain,
+            style: const TextStyle(color: mutedColor),
           ),
           const SizedBox(height: 16),
           KitoButton(
-            label: 'Send verification email',
+            label: t.account.sendVerification,
             isLoading: _isSending,
             onPressed: _send,
           ),
           TextButton(
             onPressed: _check,
             style: TextButton.styleFrom(foregroundColor: gatePurple),
-            child: const Text("I've verified my email"),
+            child: Text(t.account.haveVerified),
           ),
         ],
       ),

@@ -159,7 +159,7 @@ void main() {
     await tapGoogle(tester);
     await save(tester);
 
-    expect(find.text('Choose a different App ID.'), findsOneWidget);
+    expect(find.text(t.auth.profileTaken), findsOneWidget);
     expect(find.byType(CompleteProfile), findsOneWidget);
 
     refusal = null;
