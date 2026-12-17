@@ -1,12 +1,11 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kito/Features/account/data/profile_repository.dart';
 import 'package:kito/Features/account/presentation/widgets/log_out_button.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/core/widgets/auth_text_field.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
-import 'package:kito/api/generated/api_client.dart';
-import 'package:kito/core/api/api_client.dart';
+import 'package:kito/core/api/api_error.dart';
 import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/widgets/kito_button.dart';
 
@@ -50,17 +49,17 @@ class _CompleteProfileState extends ConsumerState<CompleteProfile> {
 
     setState(() => _isSaving = true);
     try {
-      await ApiClient(ref.read(dioProvider)).me.postApiV1Me(
-        body: CreateMeRequest(displayName: name, appId: appId),
-      );
+      await ref
+          .read(profileRepositoryProvider)
+          .save(displayName: name, appId: appId);
       // The profile exists now, so load it again
       if (mounted) ref.invalidate(meProvider);
-    } on DioException catch (e) {
-      final status = e.response?.statusCode;
+    } on ApiError catch (e) {
+      final status = apiStatus(e);
       // The API says what is wrong, for example that the App ID is taken
       show(
         status == 400 || status == 409
-            ? '${e.response?.data['detail']}'
+            ? apiDetail(e) ?? 'Could not save your profile.'
             : 'Could not save your profile. Are you online?',
       );
     } finally {

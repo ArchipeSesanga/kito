@@ -3,23 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/manage/data/manage_repository.dart';
 import 'package:kito/api/generated/api_client.dart';
+import 'package:kito/core/api/api_error.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'manage_providers.g.dart';
-
-/// True when the call failed because the phone could not reach the API,
-/// rather than because the API said no.
-bool isNoSignal(Object error) =>
-    error is DioException &&
-    switch (error.type) {
-      DioExceptionType.connectionError ||
-      DioExceptionType.connectionTimeout ||
-      DioExceptionType.sendTimeout ||
-      DioExceptionType.receiveTimeout => true,
-      // No answer at all, for example the network is off
-      DioExceptionType.unknown => error.response == null,
-      _ => false,
-    };
 
 /// Did the last Manage call reach the API? The Manage tab shows
 /// "This needs signal" and disables its buttons while this is false.

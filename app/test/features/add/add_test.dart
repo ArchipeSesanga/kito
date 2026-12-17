@@ -16,7 +16,7 @@ import '../../helpers/screen.dart';
 void main() {
   late List<MyCollector> saved; // what the API has
   late List<Object?> sent; // the invites it was given
-  late int status; // how it answers an invite
+  late int status; // how it answers a search and an invite
 
   setUp(() {
     saved = [];
@@ -24,21 +24,30 @@ void main() {
     status = 200;
   });
 
-  /// Stands in for the API's POST /collectors.
+  /// Stands in for the API's search and POST /collectors. It only knows Myrsa.
   Dio fakeApi() => Dio()
     ..interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
-          sent.add(jsonDecode(options.data as String));
+          final body = jsonDecode(options.data as String) as Map;
+          final isLookup = options.path.endsWith('/lookup');
+          if (!isLookup) sent.add(body);
+          final found = body['query'] == 'myrsa';
           final response = Response<dynamic>(
             requestOptions: options,
             statusCode: status,
-            data: <String, Object?>{
-              'id': 'c1',
-              'firstName': 'Myrsa',
-              'lastName': 'Test',
-              'status': 'Pending',
-            },
+            data: isLookup
+                ? <String, Object?>{
+                    'found': found,
+                    'displayName': found ? 'Myrsa Test' : null,
+                    'appId': found ? 'myrsa' : null,
+                  }
+                : <String, Object?>{
+                    'id': 'c1',
+                    'firstName': 'Myrsa',
+                    'lastName': 'Test',
+                    'status': 'Pending',
+                  },
           );
           if (status != 200) {
             handler.reject(
@@ -48,6 +57,10 @@ void main() {
                 response: response,
               ),
             );
+            return;
+          }
+          if (isLookup) {
+            handler.resolve(response);
             return;
           }
           saved.add(
@@ -100,6 +113,9 @@ void main() {
     await pumpAdd(tester);
 
     await type(tester, 'App ID or email', ' myrsa ');
+    await tapText(tester, 'Find');
+    expect(find.text('@myrsa'), findsOneWidget);
+    expect(sent, isEmpty); // searching invites nobody
     await tapText(tester, 'Send invite');
 
     expect(sent, [
@@ -131,21 +147,31 @@ void main() {
   testWidgets('an unknown person is explained and the text is kept', (
     tester,
   ) async {
-    status = 404;
     await pumpAdd(tester);
 
     await type(tester, 'App ID or email', 'nobody');
-    await tapText(tester, 'Send invite');
+    await tapText(tester, 'Find');
 
     expect(find.textContaining('No Kito user found'), findsOneWidget);
     expect(find.text('nobody'), findsOneWidget);
     expect(find.byType(DelegateTile), findsNothing);
   });
 
+  testWidgets('too many searches are explained', (tester) async {
+    status = 429;
+    await pumpAdd(tester);
+
+    await type(tester, 'App ID or email', 'myrsa');
+    await tapText(tester, 'Find');
+
+    expect(find.textContaining('Too many searches'), findsOneWidget);
+    expect(find.text('Send invite'), findsNothing);
+  });
+
   testWidgets('an empty invite is not sent', (tester) async {
     await pumpAdd(tester);
 
-    await tapText(tester, 'Send invite');
+    await tapText(tester, 'Find');
 
     expect(find.text('Enter their App ID or email.'), findsOneWidget);
     expect(sent, isEmpty);

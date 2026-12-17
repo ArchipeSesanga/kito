@@ -1,12 +1,12 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kito/Features/PickupCode/data/pickup_code_repository.dart';
 import 'package:kito/Features/PickupCode/presentation/views/pick_up_code_view.dart';
 import 'package:kito/Features/PickupCode/providers/my_pickup_codes_provider.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/add/providers/my_delegates_provider.dart';
 import 'package:kito/api/generated/api_client.dart';
-import 'package:kito/core/api/api_client.dart';
+import 'package:kito/core/api/api_error.dart';
 import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/helpers/sa_time.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
@@ -107,10 +107,10 @@ class _NewPickupCodeState extends ConsumerState<NewPickupCode> {
     // try: the normal path. catch: the API failed. finally: runs either way
     try {
       // ref.read gets a value once. Use it in taps, and ref.watch in build
-      final code = await ApiClient(ref.read(dioProvider))
-          .pickupCodes
-          .postApiV1PickupCodes(
-            body: CreatePickupCodeRequest(
+      final code = await ref
+          .read(pickupCodeRepositoryProvider)
+          .create(
+            CreatePickupCodeRequest(
               childId: widget.childId,
               collectorId: _collectorId,
               date: '${_date.year}-${two(_date.month)}-${two(_date.day)}',
@@ -142,13 +142,10 @@ class _NewPickupCodeState extends ConsumerState<NewPickupCode> {
           ),
         ),
       );
-    } on DioException catch (e) {
-      final data = e.response?.data;
+    } on ApiError catch (e) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text(
-            data is Map ? '${data['detail']}' : 'Could not create the code',
-          ),
+          content: Text(apiDetail(e) ?? 'Could not create the code'),
         ),
       );
     } finally {

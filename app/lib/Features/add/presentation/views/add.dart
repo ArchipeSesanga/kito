@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
+import 'package:kito/Features/add/data/delegate_repository.dart';
 import 'package:kito/Features/add/presentation/widgets/delegate_tile.dart';
 import 'package:kito/Features/add/presentation/widgets/invite_form.dart';
 import 'package:kito/Features/add/providers/my_delegates_provider.dart';
 import 'package:kito/api/generated/api_client.dart';
-import 'package:kito/core/api/api_client.dart';
+import 'package:kito/core/api/api_error.dart';
 import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
 
@@ -60,12 +60,9 @@ class _AddState extends ConsumerState<Add> {
   Future<CollectorLookupResponse?> _lookup(String query) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
-      return await ApiClient(ref.read(dioProvider)).collectors
-          .postApiV1CollectorsLookup(
-            body: CollectorLookupRequest(query: query),
-          );
-    } on DioException catch (e) {
-      final status = e.response?.statusCode;
+      return await ref.read(delegateRepositoryProvider).lookup(query);
+    } on ApiError catch (e) {
+      final status = apiStatus(e);
       final data = e.response?.data;
       debugPrint(
         'Lookup failed: $status ${e.type} $data',
@@ -74,9 +71,8 @@ class _AddState extends ConsumerState<Add> {
         429 => 'Too many searches. Wait a minute and try again.',
         404 => 'Only parents can add delegates.',
         401 => 'Please log in again.',
-        _ when data is Map && data['detail'] != null => '${data['detail']}',
         null => 'No connection to Kito. Check your internet.',
-        _ => 'Could not search right now',
+        _ => apiDetail(e) ?? 'Could not search right now',
       };
       messenger.showSnackBar(SnackBar(content: Text(message)));
       return null;
@@ -87,15 +83,11 @@ class _AddState extends ConsumerState<Add> {
   Future<bool> _invite(CreateCollectorRequest body) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
-      await ApiClient(ref.read(dioProvider)).collectors
-          .postApiV1Collectors(body: body);
-    } on DioException catch (e) {
-      final data = e.response?.data;
-      final message = e.response?.statusCode == 404
+      await ref.read(delegateRepositoryProvider).invite(body);
+    } on ApiError catch (e) {
+      final message = apiStatus(e) == 404
           ? 'No Kito user found with that App ID or email.'
-          : data is Map && data['detail'] != null
-          ? '${data['detail']}'
-          : 'Could not send the invite';
+          : apiDetail(e) ?? 'Could not send the invite';
       messenger.showSnackBar(SnackBar(content: Text(message)));
       return false;
     }

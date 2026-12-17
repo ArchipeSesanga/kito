@@ -1,13 +1,12 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kito/Features/account/data/profile_repository.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/core/widgets/auth_text_field.dart';
 import 'package:kito/Features/auth/presentation/widgets/social_buttons.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
-import 'package:kito/api/generated/api_client.dart';
-import 'package:kito/core/api/api_client.dart';
+import 'package:kito/core/api/api_error.dart';
 import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/widgets/kito_button.dart';
 
@@ -63,7 +62,7 @@ class _SignupState extends ConsumerState<Signup> {
 
     // Get these now: signing in closes this screen, and "ref" stops working
     final auth = ref.read(authServiceProvider);
-    final api = ApiClient(ref.read(dioProvider));
+    final profiles = ref.read(profileRepositoryProvider);
     final container = ProviderScope.containerOf(context);
     final signingUp = ref.read(signingUpProvider.notifier);
 
@@ -72,17 +71,15 @@ class _SignupState extends ConsumerState<Signup> {
     try {
       final credential = await auth.signUpWithEmail(email, password);
       try {
-        await api.me.postApiV1Me(
-          body: CreateMeRequest(displayName: name, appId: appId),
-        );
+        await profiles.save(displayName: name, appId: appId);
         // The profile exists now, so load it again
         container.invalidate(meProvider);
-      } on DioException catch (e) {
-        final status = e.response?.statusCode;
+      } on ApiError catch (e) {
+        final status = apiStatus(e);
         if (status == 400 || status == 409) {
           // The API refused, so remove the login to let them try again
           await credential?.user?.delete();
-          show('${e.response?.data['detail']}');
+          show(apiDetail(e) ?? 'Could not save your profile.');
         } else {
           show('Your login was created, but your profile was not saved.');
         }

@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kito/Features/account/data/profile_repository.dart';
 import 'package:kito/Features/account/presentation/widgets/account_card.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
-import 'package:kito/api/generated/api_client.dart';
-import 'package:kito/core/api/api_client.dart';
 import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/widgets/kito_button.dart';
 
@@ -82,12 +81,9 @@ class _VerifyEmailCardState extends ConsumerState<VerifyEmailCard> {
   /// For an account that exists, nothing else changes.
   Future<void> _tellKito() async {
     try {
-      await ApiClient(ref.read(dioProvider)).me.postApiV1Me(
-        body: CreateMeRequest(
-          displayName: widget.displayName,
-          appId: widget.appId,
-        ),
-      );
+      await ref
+          .read(profileRepositoryProvider)
+          .save(displayName: widget.displayName, appId: widget.appId);
     } catch (_) {
       // No signal: it is sent again the next time this screen is opened
     }

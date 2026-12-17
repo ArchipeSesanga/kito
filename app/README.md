@@ -225,7 +225,7 @@ lib/
   core/
     kito_app.dart        The app itself (and switching off Android's back button)
     router/              Which screen shows for which address, and the bottom bars
-    api/                 The HTTP client: adds the Firebase token to every request
+    api/                 The HTTP client (adds the Firebase token), and reading its errors
     db/                  The phone's database: tables, encryption, and wiping it on log out
     theme/               The brand colours. Use these, never hex codes in widgets
     helpers/             South African dates and times, ids made on the phone, the device id
@@ -259,6 +259,8 @@ assets/
 
 - **The screens are not the security.** The active view and admin-only buttons only hide things.
   The API decides who may do what.
+- **Screens don't call the API themselves.** They go through a repository in the feature's `data/`, and read
+  errors with `core/api/api_error.dart`.
 - **No names, emails or tokens in logs.** Only ids, and the error's type. This is children's data (POPIA).
 - **Store times in UTC, show them in South African time** (`saClock`, `saDate` in `core/helpers/sa_time.dart`).
 - **Ids for uploads are made on the phone** (`newId()`), and kept when retrying.
