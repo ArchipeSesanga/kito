@@ -1,13 +1,12 @@
-import 'dart:convert';
-
 import 'package:drift/drift.dart';
-import 'package:kito/Features/register/providers/outbox_uploader.dart';
+import 'package:kito/core/outbox/outbox_uploader.dart';
 import 'package:kito/Features/register/providers/register_providers.dart';
 import 'package:kito/core/db/app_database.dart';
 import 'package:kito/core/db/db_providers.dart';
 import 'package:kito/core/helpers/device_id.dart';
 import 'package:kito/core/helpers/ids.dart';
 import 'package:kito/core/helpers/sa_time.dart';
+import 'package:kito/core/outbox/outbox_items.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'register_controller.g.dart';
@@ -63,25 +62,3 @@ class RegisterController extends _$RegisterController {
     ref.read(outboxUploaderProvider).uploadPending();
   }
 }
-
-/// A check-in or check-out waiting in the outbox, as the API expects it.
-/// Also used by a release, which checks the child out.
-OutboxItemsCompanion attendanceOutboxItem({
-  required String id,
-  required String childId,
-  required String type, // CheckIn | CheckOut
-  required DateTime at, // UTC
-  required String deviceId,
-}) => OutboxItemsCompanion.insert(
-  id: id,
-  kind: 'AttendanceEvent',
-  childId: Value(childId),
-  createdAt: at,
-  payloadJson: jsonEncode({
-    'id': id,
-    'childId': childId,
-    'type': type,
-    'occurredAt': at.toIso8601String(),
-    'deviceId': deviceId,
-  }),
-);

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/core/api/api_client.dart';
 import 'package:kito/core/db/app_database.dart';
 import 'package:kito/core/db/db_providers.dart';
+import 'package:kito/core/outbox/outbox_items.dart';
 
 final outboxUploaderProvider = Provider<OutboxUploader>(OutboxUploader.new);
 
@@ -41,12 +42,14 @@ class OutboxUploader {
     final dio = _ref.read(dioProvider);
     final items =
         await (db.select(db.outboxItems)
-              ..where((i) => i.kind.isIn(['AttendanceEvent', 'Release']))
+              ..where(
+                (i) => i.kind.isIn([OutboxKind.attendance, OutboxKind.release]),
+              )
               // Releases first, so the API knows about a pickup before the
               // check-out it caused. Then oldest first.
               ..orderBy([
                 (i) => OrderingTerm(
-                  expression: i.kind.equals('Release'),
+                  expression: i.kind.equals(OutboxKind.release),
                   mode: OrderingMode.desc,
                 ),
                 (i) => OrderingTerm(expression: i.createdAt),
@@ -58,7 +61,7 @@ class OutboxUploader {
     for (final item in items) {
       final row = db.update(db.outboxItems)..where((i) => i.id.equals(item.id));
       try {
-        final isRelease = item.kind == 'Release';
+        final isRelease = item.kind == OutboxKind.release;
         // Sent as saved: the generated client expects some words ("CheckIn",
         // "Saved") as numbers
         final response = await dio.post<Object?>(

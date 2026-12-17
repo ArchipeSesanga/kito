@@ -5,7 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kito/Features/register/providers/outbox_uploader.dart';
+import 'package:kito/core/outbox/outbox_uploader.dart';
 import 'package:kito/Features/register/providers/register_controller.dart';
 import 'package:kito/Features/register/providers/register_providers.dart';
 import 'package:kito/Features/register/providers/sync_controller.dart';

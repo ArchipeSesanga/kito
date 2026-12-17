@@ -14,7 +14,7 @@ import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/Features/profile_picture/data/picture_storage.dart';
 import 'package:kito/Features/profile_picture/providers/my_picture_provider.dart';
 import 'package:kito/Features/register/providers/pickup_alerts_provider.dart';
-import 'package:kito/Features/register/providers/register_controller.dart';
+import 'package:kito/core/outbox/outbox_items.dart';
 import 'package:kito/Features/register/providers/register_providers.dart';
 import 'package:kito/core/api/api_client.dart';
 import 'package:kito/core/db/app_database.dart';

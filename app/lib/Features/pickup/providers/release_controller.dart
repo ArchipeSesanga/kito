@@ -2,8 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kito/Features/register/providers/outbox_uploader.dart';
-import 'package:kito/Features/register/providers/register_controller.dart';
+import 'package:kito/core/outbox/outbox_uploader.dart';
 import 'package:kito/Features/register/providers/register_providers.dart';
 import 'package:kito/api/generated/releases/models/release_dto.dart';
 import 'package:kito/core/db/app_database.dart';
@@ -11,6 +10,7 @@ import 'package:kito/core/db/db_providers.dart';
 import 'package:kito/core/helpers/device_id.dart';
 import 'package:kito/core/helpers/ids.dart';
 import 'package:kito/core/helpers/sa_time.dart';
+import 'package:kito/core/outbox/outbox_items.dart';
 
 final releaseControllerProvider = Provider<ReleaseController>(
   ReleaseController.new,
@@ -63,7 +63,7 @@ class ReleaseController {
           .insert(
             OutboxItemsCompanion.insert(
               id: releaseId,
-              kind: 'Release',
+              kind: OutboxKind.release,
               childId: Value(childId),
               createdAt: now,
               payloadJson: jsonEncode(

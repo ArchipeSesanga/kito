@@ -228,6 +228,7 @@ lib/
     api/                 The HTTP client (adds the Firebase token), and reading its errors
     db/                  The phone's database: tables, encryption, and wiping it on log out
     theme/               The brand colours. Use these, never hex codes in widgets
+    outbox/              What is waiting to upload, and sending it when there is signal
     helpers/             South African dates and times, ids made on the phone, the device id
     widgets/             Shared widgets: the app bar, the main button, text fields, initials
   Features/              One folder per area, each split into:
@@ -251,7 +252,8 @@ assets/
 | Parent's Home tabs, "Not linked yet" | `Features/home`, `Features/collectors`, `Features/PickupCode` |
 | Add delegate | `Features/add` |
 | Messages from Kito | `Features/messages` (staff write them in `Features/manage`) |
-| Register, sync and the outbox | `Features/register` |
+| Register and sync | `Features/register` |
+| The outbox | `core/outbox` |
 | Scanning a code | `Features/qr` (camera), `Features/pickup` (check, result, release) |
 | Manage (users and families) | `Features/manage` |
 

@@ -8,9 +8,7 @@ import 'package:kito/Features/profile_picture/data/picture_storage.dart';
 import 'package:kito/core/db/app_database.dart';
 import 'package:kito/core/db/db_providers.dart';
 import 'package:kito/core/helpers/ids.dart';
-
-/// The outbox word for "the picture online is not the one on this phone".
-const pictureOutboxKind = 'ProfilePicture';
+import 'package:kito/core/outbox/outbox_items.dart';
 
 /// How long to wait before trying a failed upload again.
 const pictureRetryAfter = Duration(minutes: 1);
@@ -92,13 +90,13 @@ class MyPicture extends AsyncNotifier<Uint8List?> {
       // is still busy with the old one can't tick this one off
       await (db.delete(
         db.outboxItems,
-      )..where((i) => i.kind.equals(pictureOutboxKind))).go();
+      )..where((i) => i.kind.equals(OutboxKind.profilePicture))).go();
       await db
           .into(db.outboxItems)
           .insert(
             OutboxItemsCompanion.insert(
               id: newId(),
-              kind: pictureOutboxKind,
+              kind: OutboxKind.profilePicture,
               payloadJson: '{}', // the picture is in its own table
               createdAt: DateTime.now().toUtc(),
             ),
@@ -164,5 +162,5 @@ class MyPicture extends AsyncNotifier<Uint8List?> {
 
   Future<OutboxItem?> _waiting(AppDatabase db) => (db.select(
     db.outboxItems,
-  )..where((i) => i.kind.equals(pictureOutboxKind))).getSingleOrNull();
+  )..where((i) => i.kind.equals(OutboxKind.profilePicture))).getSingleOrNull();
 }
