@@ -9,6 +9,7 @@ import 'package:kito/Features/collectors/data/collector_request.dart';
 import 'package:kito/Features/collectors/presentation/providers/collector_requests_provider.dart';
 import 'package:kito/Features/collectors/presentation/widgets/collector_request_card.dart';
 import 'package:kito/Features/collectors/presentation/widgets/requests_tab.dart';
+import 'package:kito/i18n/strings.g.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/screen.dart';
@@ -34,7 +35,9 @@ void main() {
     return tester.pumpWidget(
       ProviderScope(
         overrides: [collectorRepositoryProvider.overrideWithValue(repository)],
-        child: const MaterialApp(home: Scaffold(body: RequestsTab())),
+        child: TranslationProvider(
+          child: const MaterialApp(home: Scaffold(body: RequestsTab())),
+        ),
       ),
     );
   }

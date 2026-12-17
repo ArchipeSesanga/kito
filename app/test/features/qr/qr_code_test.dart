@@ -7,6 +7,7 @@ import 'package:kito/Features/pickup/domain/pickup_checker.dart';
 import 'package:kito/Features/pickup/presentation/pickup_result_screen.dart';
 import 'package:kito/Features/pickup/providers/pickup_checker_provider.dart';
 import 'package:kito/Features/qr/presentation/views/pickup_scanner_screen.dart';
+import 'package:kito/i18n/strings.g.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../helpers/fake_camera.dart';
@@ -37,10 +38,12 @@ void main() {
           activeViewControllerProvider.overrideWith(() => FixedView(null)),
           pickupCheckerProvider.overrideWith((ref) async => checker),
         ],
-        child: MaterialApp(
-          home: TickerMode(
-            enabled: visible,
-            child: const PickupScannerScreen(),
+        child: TranslationProvider(
+          child: MaterialApp(
+            home: TickerMode(
+              enabled: visible,
+              child: const PickupScannerScreen(),
+            ),
           ),
         ),
       ),
@@ -48,9 +51,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('shows the title and the camera', (
-    tester,
-  ) async {
+  testWidgets('shows the title and the camera', (tester) async {
     await pumpQr(tester);
 
     expect(find.text('Scan pickup code'), findsOneWidget);
@@ -63,9 +64,7 @@ void main() {
     expect(find.byType(MobileScanner), findsNothing);
   });
 
-  testWidgets('a denied camera shows a message', (
-    tester,
-  ) async {
+  testWidgets('a denied camera shows a message', (tester) async {
     await pumpQr(tester);
 
     expect(
@@ -76,21 +75,21 @@ void main() {
 
   // TODO: temporarily removed until typed backup codes (KT-...) can be checked
   // testWidgets('a typed code is refused: it cannot be checked yet', (
-    // tester,
+  // tester,
   // ) async {
-    // await pumpQr(tester);
+  // await pumpQr(tester);
 
-    // await tester.tap(find.text('Enter code manually'));
-    // await tester.pumpAndSettle();
-    // await tester.enterText(find.byType(TextField), 'kt-4f7q9x');
-    // await tester.tap(find.text('Check code'));
-    // await tester.pumpAndSettle();
+  // await tester.tap(find.text('Enter code manually'));
+  // await tester.pumpAndSettle();
+  // await tester.enterText(find.byType(TextField), 'kt-4f7q9x');
+  // await tester.tap(find.text('Check code'));
+  // await tester.pumpAndSettle();
 
-    // expect(find.text('Do not release'), findsOneWidget);
-    // expect(
-      // find.textContaining('Typed codes cannot be checked'),
-      // findsOneWidget,
-    // );
+  // expect(find.text('Do not release'), findsOneWidget);
+  // expect(
+  // find.textContaining('Typed codes cannot be checked'),
+  // findsOneWidget,
+  // );
   // });
 
   /// What the camera does when it reads a code.

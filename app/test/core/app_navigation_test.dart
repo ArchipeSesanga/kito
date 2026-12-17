@@ -32,6 +32,7 @@ import 'package:kito/api/generated/me/models/my_membership.dart';
 import 'package:kito/api/generated/pickup_codes/models/my_pickup_code.dart';
 import 'package:kito/core/kito_app.dart';
 import 'package:kito/core/router/app_router.dart';
+import 'package:kito/i18n/strings.g.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../helpers/fake_auth.dart';
@@ -78,7 +79,9 @@ void main() {
           syncControllerProvider.overrideWith(FakeSync.new),
           manageRepositoryProvider.overrideWithValue(FakeManageRepository([])),
         ],
-        child: const KitoApp(baseUrl: 'http://test'),
+        child: TranslationProvider(
+          child: const KitoApp(baseUrl: 'http://test'),
+        ),
       ),
     );
     ProviderScope.containerOf(tester.element(find.byType(KitoApp)))

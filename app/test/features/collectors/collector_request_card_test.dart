@@ -2,17 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kito/Features/collectors/presentation/widgets/collector_request_card.dart';
 import 'package:kito/Features/collectors/presentation/widgets/sent_label.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 void main() {
   Widget card({VoidCallback? onApprove, bool isBusy = false}) {
-    return MaterialApp(
-      home: Scaffold(
-        body: CollectorRequestCard(
-          requesterName: 'Test Parent',
-          sentAt: DateTime.utc(2026, 1, 1),
-          onApprove: onApprove ?? () {},
-          onDecline: () {},
-          isBusy: isBusy,
+    return TranslationProvider(
+      child: MaterialApp(
+        home: Scaffold(
+          body: CollectorRequestCard(
+            requesterName: 'Test Parent',
+            sentAt: DateTime.utc(2026, 1, 1),
+            onApprove: onApprove ?? () {},
+            onDecline: () {},
+            isBusy: isBusy,
+          ),
         ),
       ),
     );
@@ -46,14 +49,16 @@ void main() {
 
   testWidgets('with a child name, asks to collect them', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: CollectorRequestCard(
-            requesterName: 'Test Parent',
-            childName: 'Test Child',
-            sentAt: DateTime.utc(2026, 1, 1),
-            onApprove: () {},
-            onDecline: () {},
+      TranslationProvider(
+        child: MaterialApp(
+          home: Scaffold(
+            body: CollectorRequestCard(
+              requesterName: 'Test Parent',
+              childName: 'Test Child',
+              sentAt: DateTime.utc(2026, 1, 1),
+              onApprove: () {},
+              onDecline: () {},
+            ),
           ),
         ),
       ),

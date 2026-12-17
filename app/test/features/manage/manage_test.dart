@@ -11,6 +11,7 @@ import 'package:kito/Features/manage/presentation/widgets/user_card.dart';
 import 'package:kito/Features/register/providers/sync_controller.dart';
 import 'package:kito/api/generated/api_client.dart';
 import 'package:kito/core/widgets/kito_button.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 import '../../helpers/fake_data.dart';
 import '../../helpers/fake_manage.dart';
@@ -67,7 +68,9 @@ void main() {
           meProvider.overrideWith((ref) async => me(roles)),
           syncControllerProvider.overrideWith(FakeSync.new),
         ],
-        child: MaterialApp.router(routerConfig: router),
+        child: TranslationProvider(
+          child: MaterialApp.router(routerConfig: router),
+        ),
       ),
     );
     container = ProviderScope.containerOf(tester.element(find.byType(Manage)));

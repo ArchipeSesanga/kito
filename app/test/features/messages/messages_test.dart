@@ -6,6 +6,7 @@ import 'package:kito/Features/messages/data/message_repository.dart';
 import 'package:kito/Features/messages/presentation/views/messages.dart';
 import 'package:kito/Features/messages/presentation/widgets/messages_icon.dart';
 import 'package:kito/Features/messages/providers/my_messages_provider.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 import '../../helpers/fake_auth.dart';
 import '../../helpers/fake_messages.dart';
@@ -29,19 +30,21 @@ void main() {
           authStateProvider.overrideWithValue(AsyncData(auth.currentUser)),
           messageRepositoryProvider.overrideWithValue(api),
         ],
-        child: MaterialApp(
-          home: Column(
-            children: [
-              const MessagesIcon(Icons.chat_bubble),
-              Expanded(
-                child: ValueListenableBuilder(
-                  valueListenable: tabOpen,
-                  builder: (_, open, child) =>
-                      TickerMode(enabled: open, child: child!),
-                  child: const Messages(),
+        child: TranslationProvider(
+          child: MaterialApp(
+            home: Column(
+              children: [
+                const MessagesIcon(Icons.chat_bubble),
+                Expanded(
+                  child: ValueListenableBuilder(
+                    valueListenable: tabOpen,
+                    builder: (_, open, child) =>
+                        TickerMode(enabled: open, child: child!),
+                    child: const Messages(),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

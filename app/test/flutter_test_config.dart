@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kito/i18n/strings.g.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Runs before every test file. The default test font draws each letter as a
 /// wide square, which reports overflows that real phones don't have, so load
@@ -18,5 +20,10 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     roboto.addFont(Future.value(ByteData.sublistView(bytes)));
   }
   await roboto.load();
+  // Every test starts in English, with no language saved
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    LocaleSettings.setLocaleSync(AppLocale.en);
+  });
   await testMain();
 }

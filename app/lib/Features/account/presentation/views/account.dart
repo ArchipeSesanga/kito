@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/Features/account/presentation/widgets/account_card.dart';
 import 'package:kito/Features/account/presentation/widgets/centre_tile.dart';
+import 'package:kito/Features/account/presentation/widgets/language_tile.dart';
 import 'package:kito/Features/account/presentation/widgets/profile_header.dart';
 import 'package:kito/Features/account/presentation/widgets/log_out_button.dart';
 import 'package:kito/Features/account/presentation/widgets/verify_email_card.dart';
@@ -118,6 +119,8 @@ class Account extends ConsumerWidget {
               ],
             ),
           ],
+          const SizedBox(height: 16),
+          const AccountCard(children: [LanguageTile()]),
           const SizedBox(height: 32),
           const LogOutButton(),
         ],

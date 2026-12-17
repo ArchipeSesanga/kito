@@ -10,6 +10,7 @@ import 'package:kito/Features/auth/presentation/views/signup.dart';
 import 'package:kito/core/widgets/auth_text_field.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/core/api/api_client.dart';
+import 'package:kito/i18n/strings.g.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/fake_auth.dart';
@@ -65,7 +66,7 @@ void main() {
           authServiceProvider.overrideWithValue(auth),
           dioProvider.overrideWithValue(fakeApi()),
         ],
-        child: const MaterialApp(home: Signup()),
+        child: TranslationProvider(child: const MaterialApp(home: Signup())),
       ),
     );
     for (final (hint, text) in [

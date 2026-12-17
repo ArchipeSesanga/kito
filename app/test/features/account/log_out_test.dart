@@ -20,6 +20,7 @@ import 'package:kito/core/api/api_client.dart';
 import 'package:kito/core/db/app_database.dart';
 import 'package:kito/core/db/db_key_store.dart';
 import 'package:kito/core/db/db_providers.dart';
+import 'package:kito/i18n/strings.g.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/fake_auth.dart';
@@ -161,9 +162,7 @@ void main() {
         overrides: [
           authServiceProvider.overrideWithValue(auth),
           dbKeyStoreProvider.overrideWithValue(keys),
-          activeViewStoreProvider.overrideWithValue(
-            FakeViewStore('parent|c1'),
-          ),
+          activeViewStoreProvider.overrideWithValue(FakeViewStore('parent|c1')),
           appDatabaseProvider.overrideWith((ref) => db),
           pictureStorageProvider.overrideWithValue(storage),
         ],
@@ -205,7 +204,9 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [logOutProvider.overrideWith(() => controller)],
-          child: const MaterialApp(home: Scaffold(body: LogOutButton())),
+          child: TranslationProvider(
+            child: const MaterialApp(home: Scaffold(body: LogOutButton())),
+          ),
         ),
       );
       await tester.tap(find.text('Log out'));

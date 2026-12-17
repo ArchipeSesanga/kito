@@ -20,6 +20,7 @@ import 'package:kito/Features/manage/presentation/widgets/send_message_dialog.da
 import 'package:kito/Features/messages/presentation/views/messages.dart';
 import 'package:kito/Features/messages/providers/my_messages_provider.dart';
 import 'package:kito/Features/qr/presentation/views/pickup_scanner_screen.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 import 'helpers/fake_auth.dart';
 import 'helpers/fake_camera.dart';
@@ -81,12 +82,14 @@ void main() {
               meProvider.overrideWith((ref) async => me([teacherAt, parentAt])),
               myDelegatesProvider.overrideWith((ref) async => []),
               myMessagesProvider.overrideWith(
-                (ref) async => [message('m1', 'Closed on Friday', isRead: true)],
+                (ref) async => [
+                  message('m1', 'Closed on Friday', isRead: true),
+                ],
               ),
               myPickupCodesProvider.overrideWith((ref) async => []),
               activeViewControllerProvider.overrideWith(() => FixedView(null)),
             ],
-            child: MaterialApp(home: screen),
+            child: TranslationProvider(child: MaterialApp(home: screen)),
           ),
         );
         await tester.pumpAndSettle();

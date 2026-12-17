@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kito/Features/account/providers/active_view_controller.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/core/kito_app.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 import 'helpers/fake_auth.dart';
 import 'helpers/fake_view.dart';
@@ -15,7 +16,7 @@ void main() {
           authServiceProvider.overrideWithValue(FakeAuthServices()),
           activeViewStoreProvider.overrideWithValue(FakeViewStore()),
         ],
-        child: const KitoApp(baseUrl: 'http://'),
+        child: TranslationProvider(child: const KitoApp(baseUrl: 'http://')),
       ),
     );
   });

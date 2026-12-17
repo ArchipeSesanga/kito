@@ -7,6 +7,7 @@ import 'package:kito/Features/account/providers/active_view_controller.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/api/generated/me/models/my_membership.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 import '../../helpers/fake_auth.dart';
 import '../../helpers/fake_data.dart';
@@ -31,7 +32,7 @@ void main() {
           activeViewStoreProvider.overrideWithValue(store),
           meProvider.overrideWith((ref) async => me(memberships)),
         ],
-        child: const MaterialApp(home: Account()),
+        child: TranslationProvider(child: const MaterialApp(home: Account())),
       ),
     );
     await tester.pumpAndSettle();
@@ -86,6 +87,9 @@ void main() {
 
     expect(find.byIcon(Icons.check), findsNothing);
     expect(find.byType(Switch), findsNothing);
-    expect(tester.widget<ListTile>(find.byType(ListTile)).onTap, isNull);
+    expect(
+      tester.widget<CentreTile>(find.byType(CentreTile)).onTap,
+      isNull,
+    );
   });
 }

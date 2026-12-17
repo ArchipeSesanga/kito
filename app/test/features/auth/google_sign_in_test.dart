@@ -15,6 +15,7 @@ import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/Features/home/presentation/views/home.dart';
 import 'package:kito/core/api/api_client.dart';
 import 'package:kito/core/kito_app.dart';
+import 'package:kito/i18n/strings.g.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/fake_auth.dart';
@@ -96,7 +97,9 @@ void main() {
           activeViewStoreProvider.overrideWithValue(FakeViewStore()),
           dioProvider.overrideWithValue(fakeApi()),
         ],
-        child: const KitoApp(baseUrl: 'http://test'),
+        child: TranslationProvider(
+          child: const KitoApp(baseUrl: 'http://test'),
+        ),
       ),
     );
     await tester.pumpAndSettle();
