@@ -4,6 +4,7 @@ import 'package:kito/Features/PickupCode/presentation/widgets/pickup_qr.dart';
 import 'package:kito/Features/PickupCode/presentation/widgets/valid_until.dart';
 import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// The pickup code a collector shows at the crèche.
 class PickUpCodeView extends StatelessWidget {
@@ -13,10 +14,11 @@ class PickUpCodeView extends StatelessWidget {
     required this.qrData,
     required this.backupCode,
     required this.validUntil,
-    this.title = 'Pickup code',
+    this.title,
   });
 
-  final String title;
+  /// Null shows "Pickup code" in the app's language.
+  final String? title;
   final String childName;
 
   /// The signed text that goes inside the QR code.
@@ -30,6 +32,7 @@ class PickUpCodeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     return Scaffold(
       backgroundColor: night,
       appBar: const KitoAppBar(),
@@ -39,7 +42,7 @@ class PickUpCodeView extends StatelessWidget {
           child: Column(
             children: [
               Text(
-                title,
+                title ?? t.pickupCode.title,
                 style: const TextStyle(
                   color: white,
                   fontSize: 22,

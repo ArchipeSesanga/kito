@@ -5,6 +5,7 @@ import 'package:kito/Features/PickupCode/providers/my_pickup_codes_provider.dart
 import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/helpers/sa_time.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// Shows one of my pickup codes, looked up by its id.
 class MyCodeView extends ConsumerWidget {
@@ -14,6 +15,7 @@ class MyCodeView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t;
     final codes = ref.watch(myPickupCodesProvider);
     final code = codes.value?.where((c) => c.id == codeId).firstOrNull;
     if (code != null) {
@@ -33,8 +35,8 @@ class MyCodeView extends ConsumerWidget {
             ? const CircularProgressIndicator()
             : Text(
                 codes.hasError
-                    ? 'Could not load this code'
-                    : 'This code can no longer be used',
+                    ? t.pickupCode.couldNotLoad
+                    : t.pickupCode.noLongerUsable,
                 style: const TextStyle(color: white),
               ),
       ),

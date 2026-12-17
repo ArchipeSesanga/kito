@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kito/core/theme/app_colors.dart';
+import 'package:kito/i18n/strings.g.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 /// The child's name above their QR code.
@@ -11,6 +12,7 @@ class PickupQr extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     return Column(
       children: [
         Text(
@@ -26,7 +28,7 @@ class PickupQr extends StatelessWidget {
         QrImageView(
           data: qrData,
           size: 240,
-          semanticsLabel: 'Pickup QR code for $childName',
+          semanticsLabel: t.pickupCode.qrLabel(name: childName),
         ),
       ],
     );
