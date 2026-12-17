@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 
 /// A label on the left and its value on the right, with a divider below.
 class DetailRow extends StatelessWidget {
@@ -19,7 +19,7 @@ class DetailRow extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: const TextStyle(color: AppColors.muted)),
+                Text(label, style: const TextStyle(color: mutedColor)),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Text(
@@ -27,14 +27,14 @@ class DetailRow extends StatelessWidget {
                     textAlign: TextAlign.end,
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: AppColors.night,
+                      color: night,
                     ),
                   ),
                 ),
               ],
             ),
           ),
-          const Divider(height: 1, thickness: 1, color: AppColors.line),
+          const Divider(height: 1, thickness: 1, color: lineColor),
         ],
       ),
     );

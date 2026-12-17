@@ -5,7 +5,7 @@ import 'package:kito/Features/manage/presentation/widgets/families_tab.dart';
 import 'package:kito/Features/manage/presentation/widgets/needs_signal_banner.dart';
 import 'package:kito/Features/manage/presentation/widgets/users_tab.dart';
 import 'package:kito/Features/manage/providers/manage_providers.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
 
 /// The teacher's Manage tab: Users and Families. Everything here talks to
@@ -18,7 +18,7 @@ class Manage extends ConsumerWidget {
     final centreId = ref.watch(activeViewControllerProvider).value?.centreId;
 
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: white,
       appBar: const KitoAppBar(),
       body: centreId == null
           ? const Center(child: CircularProgressIndicator())
@@ -27,9 +27,9 @@ class Manage extends ConsumerWidget {
               child: Column(
                 children: [
                   const TabBar(
-                    labelColor: AppColors.gatePurple,
-                    unselectedLabelColor: AppColors.muted,
-                    indicatorColor: AppColors.gatePurple,
+                    labelColor: gatePurple,
+                    unselectedLabelColor: mutedColor,
+                    indicatorColor: gatePurple,
                     tabs: [
                       Tab(text: 'Users'),
                       Tab(text: 'Families'),

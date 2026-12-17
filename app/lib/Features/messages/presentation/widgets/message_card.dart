@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kito/api/generated/api_client.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/sa_time.dart';
 
 /// One message from Kito.
@@ -14,7 +14,7 @@ class MessageCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.mist,
+        color: mist,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -28,20 +28,20 @@ class MessageCard extends StatelessWidget {
               const Text(
                 'Kito',
                 style: TextStyle(
-                  color: AppColors.gatePurple,
+                  color: gatePurple,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               Text(
                 '${saDate(message.sentAt)}, ${saClock(message.sentAt)}',
-                style: const TextStyle(color: AppColors.muted),
+                style: const TextStyle(color: mutedColor),
               ),
             ],
           ),
           const SizedBox(height: 8),
           Text(
             message.text,
-            style: const TextStyle(color: AppColors.night, fontSize: 16),
+            style: const TextStyle(color: night, fontSize: 16),
           ),
         ],
       ),

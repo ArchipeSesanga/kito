@@ -5,7 +5,7 @@ import 'package:kito/Features/manage/presentation/widgets/initials_avatar.dart';
 import 'package:kito/Features/manage/presentation/widgets/user_picker.dart';
 import 'package:kito/Features/manage/providers/manage_providers.dart';
 import 'package:kito/api/generated/api_client.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/widgets/kito_button.dart';
 
 /// Parents at the centre, each with their children underneath.
@@ -24,7 +24,7 @@ class FamiliesTab extends ConsumerWidget {
     final parent = await showModalBottomSheet<CentreUser>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.white,
+      backgroundColor: white,
       builder: (context) => Padding(
         // Moves up above the keyboard
         padding: EdgeInsets.only(
@@ -38,7 +38,7 @@ class FamiliesTab extends ConsumerWidget {
               Text(
                 'Link another parent to ${child.firstName}',
                 style: const TextStyle(
-                  color: AppColors.night,
+                  color: night,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
@@ -70,7 +70,7 @@ class FamiliesTab extends ConsumerWidget {
     final families = ref.watch(familiesProvider(centreId));
 
     return RefreshIndicator(
-      color: AppColors.gatePurple,
+      color: gatePurple,
       onRefresh: () async =>
           ref.refresh(familiesProvider(centreId).future).ignore(),
       child: ListView(
@@ -87,7 +87,7 @@ class FamiliesTab extends ConsumerWidget {
               const Text(
                 'No families yet.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.muted),
+                style: TextStyle(color: mutedColor),
               ),
             ],
             AsyncValue(:final value?) => [
@@ -111,7 +111,7 @@ class FamiliesTab extends ConsumerWidget {
               Text(
                 manageErrorText(error),
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.muted),
+                style: const TextStyle(color: mutedColor),
               ),
             ],
             _ => [const Center(child: CircularProgressIndicator())],
@@ -138,16 +138,14 @@ class _FamilyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final buttonStyle = TextButton.styleFrom(
-      foregroundColor: AppColors.gatePurple,
-    );
+    final buttonStyle = TextButton.styleFrom(foregroundColor: gatePurple);
     return Card(
-      color: AppColors.white,
+      color: white,
       surfaceTintColor: Colors.transparent,
       margin: const EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.line),
+        side: const BorderSide(color: lineColor),
       ),
       child: Padding(
         padding: const EdgeInsets.only(bottom: 8),
@@ -159,7 +157,7 @@ class _FamilyCard extends StatelessWidget {
               title: Text(
                 family.displayName,
                 style: const TextStyle(
-                  color: AppColors.night,
+                  color: night,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -172,7 +170,7 @@ class _FamilyCard extends StatelessWidget {
                 title: Text('${child.firstName} ${child.lastName}'),
                 subtitle: Text(
                   child.className,
-                  style: const TextStyle(color: AppColors.muted),
+                  style: const TextStyle(color: mutedColor),
                 ),
                 trailing: TextButton(
                   onPressed: online ? () => onLinkParent(child) : null,

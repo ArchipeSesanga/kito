@@ -8,7 +8,7 @@ import 'package:kito/Features/auth/presentation/widgets/social_buttons.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/api/generated/api_client.dart';
 import 'package:kito/core/api/api_client.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/widgets/kito_button.dart';
 
 class Signup extends ConsumerStatefulWidget {
@@ -98,7 +98,7 @@ class _SignupState extends ConsumerState<Signup> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.night,
+      backgroundColor: night,
       // Fills the screen, and still scrolls when the keyboard is open
       body: CustomScrollView(
         slivers: [
@@ -116,7 +116,7 @@ class _SignupState extends ConsumerState<Signup> {
                 Expanded(
                   child: Container(
                     decoration: const BoxDecoration(
-                      color: AppColors.muted,
+                      color: mutedColor,
                       borderRadius: BorderRadius.only(
                         topLeft: Radius.circular(30),
                         topRight: Radius.circular(30),
@@ -164,9 +164,7 @@ class _SignupState extends ConsumerState<Signup> {
                         const SizedBox(height: 8),
                         TextButton(
                           onPressed: () => context.go('/login'),
-                          style: TextButton.styleFrom(
-                            foregroundColor: AppColors.white,
-                          ),
+                          style: TextButton.styleFrom(foregroundColor: white),
                           child: const Text('Already have an account? Log in'),
                         ),
                       ],

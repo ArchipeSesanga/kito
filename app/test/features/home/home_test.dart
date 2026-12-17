@@ -13,7 +13,7 @@ import 'package:kito/Features/home/presentation/widgets/check_time.dart';
 import 'package:kito/Features/home/presentation/widgets/child_header.dart';
 import 'package:kito/Features/home/presentation/widgets/badge_tab_label.dart';
 import 'package:kito/Features/home/providers/my_children_provider.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 
 import '../../helpers/fake_data.dart';
 import '../../helpers/screen.dart';
@@ -172,7 +172,7 @@ void main() {
       );
 
       expect(find.text('08:00'), findsOneWidget);
-      expect(colorOf(tester), AppColors.success);
+      expect(colorOf(tester), successColor);
     });
 
     testWidgets('is muted without one', (tester) async {
@@ -184,7 +184,7 @@ void main() {
       );
 
       expect(find.text('--:--'), findsOneWidget);
-      expect(colorOf(tester), AppColors.muted);
+      expect(colorOf(tester), mutedColor);
     });
   });
 

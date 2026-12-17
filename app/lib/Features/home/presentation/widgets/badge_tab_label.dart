@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 
 /// A tab title with a number badge for what is waiting there.
 class BadgeTabLabel extends StatelessWidget {
@@ -14,7 +14,7 @@ class BadgeTabLabel extends StatelessWidget {
       child: Badge.count(
         count: count,
         isLabelVisible: count > 0, // hidden when there's nothing waiting
-        backgroundColor: AppColors.sparkOrange,
+        backgroundColor: sparkOrange,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Text(text),

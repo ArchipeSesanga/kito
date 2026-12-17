@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 
 /// Who is collecting the child, with room for their photo.
 class CollectorCard extends StatelessWidget {
@@ -13,14 +13,14 @@ class CollectorCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        border: Border.all(color: AppColors.line),
+        border: Border.all(color: lineColor),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
           const CircleAvatar(
             radius: 32,
-            backgroundColor: AppColors.mist,
+            backgroundColor: mist,
             child: Padding(
               padding: EdgeInsets.all(8),
               // Keeps the label inside the circle with large system text
@@ -28,7 +28,7 @@ class CollectorCard extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 child: Text(
                   'Photo',
-                  style: TextStyle(fontSize: 12, color: AppColors.muted),
+                  style: TextStyle(fontSize: 12, color: mutedColor),
                 ),
               ),
             ),
@@ -40,19 +40,19 @@ class CollectorCard extends StatelessWidget {
               children: [
                 const Text(
                   'Collector',
-                  style: TextStyle(fontSize: 12, color: AppColors.muted),
+                  style: TextStyle(fontSize: 12, color: mutedColor),
                 ),
                 Text(
                   name,
                   style: const TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.night,
+                    color: night,
                   ),
                 ),
                 Text(
                   role,
-                  style: const TextStyle(fontSize: 13, color: AppColors.muted),
+                  style: const TextStyle(fontSize: 13, color: mutedColor),
                 ),
               ],
             ),

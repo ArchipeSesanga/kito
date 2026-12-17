@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/Features/account/providers/active_view_controller.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/home/providers/my_children_provider.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/widgets/kito_button.dart';
 
 /// Shown in the "My children" tab until a crèche adds this user. The crèche
@@ -61,7 +61,7 @@ class _NotLinkedState extends ConsumerState<NotLinked> {
           "You're not linked to a crèche yet",
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: AppColors.white,
+            color: white,
             fontSize: 22,
             fontWeight: FontWeight.bold,
           ),
@@ -71,27 +71,24 @@ class _NotLinkedState extends ConsumerState<NotLinked> {
           'Do you have a child at a crèche? Give them your App ID so they '
           'can add you.',
           textAlign: TextAlign.center,
-          style: TextStyle(color: AppColors.line, fontSize: 16),
+          style: TextStyle(color: lineColor, fontSize: 16),
         ),
         const SizedBox(height: 32),
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: AppColors.mist,
+            color: mist,
             borderRadius: BorderRadius.circular(16),
           ),
           child: Column(
             children: [
-              const Text(
-                'Your App ID',
-                style: TextStyle(color: AppColors.muted),
-              ),
+              const Text('Your App ID', style: TextStyle(color: mutedColor)),
               const SizedBox(height: 4),
               Text(
                 appId == null ? '…' : '@$appId',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  color: AppColors.night,
+                  color: night,
                   fontSize: 32,
                   fontWeight: FontWeight.bold,
                 ),
@@ -99,9 +96,7 @@ class _NotLinkedState extends ConsumerState<NotLinked> {
               const SizedBox(height: 8),
               TextButton.icon(
                 onPressed: appId == null ? null : () => _copy(appId),
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.gatePurple,
-                ),
+                style: TextButton.styleFrom(foregroundColor: gatePurple),
                 icon: const Icon(Icons.copy),
                 label: const Text('Copy'),
               ),

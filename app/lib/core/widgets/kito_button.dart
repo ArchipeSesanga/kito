@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 
 /// The main Kito button: full width, purple with white text by default.
 class KitoButton extends StatelessWidget {
@@ -7,8 +7,8 @@ class KitoButton extends StatelessWidget {
     super.key,
     required this.label,
     required this.onPressed,
-    this.backgroundColor = AppColors.gatePurple,
-    this.foregroundColor = AppColors.white,
+    this.backgroundColor = gatePurple,
+    this.foregroundColor = white,
     this.isLoading = false,
   });
 

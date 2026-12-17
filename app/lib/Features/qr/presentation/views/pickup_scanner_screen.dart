@@ -7,7 +7,7 @@ import 'package:kito/Features/pickup/providers/pickup_checker_provider.dart';
 // import 'package:kito/Features/qr/presentation/widgets/manual_code_dialog.dart';
 import 'package:kito/Features/qr/presentation/widgets/scan_frame.dart';
 import 'package:kito/Features/register/presentation/widgets/sync_badge.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/sa_time.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -92,7 +92,7 @@ class _PickupScannerScreenState extends ConsumerState<PickupScannerScreen> {
     final centreId = ref.watch(activeViewControllerProvider).value?.centreId;
 
     return Scaffold(
-      backgroundColor: AppColors.night,
+      backgroundColor: night,
       appBar: const KitoAppBar(),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -105,7 +105,7 @@ class _PickupScannerScreenState extends ConsumerState<PickupScannerScreen> {
                 'Scan pickup code',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: AppColors.white,
+                  color: white,
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
                 ),
@@ -117,7 +117,7 @@ class _PickupScannerScreenState extends ConsumerState<PickupScannerScreen> {
             const Text(
               'Point the camera at the QR code the collector shows you.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.line),
+              style: TextStyle(color: lineColor),
             ),
             const SizedBox(height: 16),
             Center(
@@ -136,8 +136,8 @@ class _PickupScannerScreenState extends ConsumerState<PickupScannerScreen> {
             // OutlinedButton(
               // onPressed: _enterCode,
               // style: OutlinedButton.styleFrom(
-                // foregroundColor: AppColors.white,
-                // side: const BorderSide(color: AppColors.white),
+                // foregroundColor: white,
+                // side: const BorderSide(color: white),
                 // minimumSize: const Size.fromHeight(48),
               // ),
               // child: const Text('Enter code manually'),
@@ -169,7 +169,7 @@ class _CameraProblem extends StatelessWidget {
                     "phone's settings, or phone the parent."
               : 'The camera could not start. Phone the parent.',
           textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.white),
+          style: const TextStyle(color: white),
         ),
       ),
     );

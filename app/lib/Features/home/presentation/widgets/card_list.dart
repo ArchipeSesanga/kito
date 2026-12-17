@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 
 /// The body of a Home tab: its cards, or why there are none.
 class CardList extends StatelessWidget {
@@ -19,7 +19,7 @@ class CardList extends StatelessWidget {
     return Center(
       child: Text(
         list == null ? 'Could not load this list' : emptyText,
-        style: const TextStyle(color: AppColors.white),
+        style: const TextStyle(color: white),
       ),
     );
   }

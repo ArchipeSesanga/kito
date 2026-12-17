@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/Features/collectors/presentation/providers/collector_requests_provider.dart';
 import 'package:kito/Features/collectors/presentation/widgets/collector_request_card.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 
 /// The Requests tab: loads the requests and answers them.
 class RequestsTab extends ConsumerWidget {
@@ -25,7 +25,7 @@ class RequestsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final requests = ref.watch(collectorRequestsProvider);
     final notifier = ref.read(collectorRequestsProvider.notifier);
-    const textStyle = TextStyle(color: AppColors.muted);
+    const textStyle = TextStyle(color: mutedColor);
 
     return requests.when(
       skipError: true, // a failed reload keeps the old list
@@ -37,7 +37,7 @@ class RequestsTab extends ConsumerWidget {
             Text(errorMessage(error), style: textStyle),
             TextButton(
               onPressed: () => ref.invalidate(collectorRequestsProvider),
-              style: TextButton.styleFrom(foregroundColor: AppColors.white),
+              style: TextButton.styleFrom(foregroundColor: white),
               child: const Text('Try again'),
             ),
           ],

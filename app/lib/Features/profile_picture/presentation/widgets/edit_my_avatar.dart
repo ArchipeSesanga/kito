@@ -5,7 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:kito/Features/profile_picture/domain/prepare_picture.dart';
 import 'package:kito/Features/profile_picture/presentation/widgets/my_avatar.dart';
 import 'package:kito/Features/profile_picture/providers/my_picture_provider.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 
 /// Opens the camera or the gallery. A provider, so tests can use a fake.
 final imagePickerProvider = Provider<ImagePicker>((ref) => ImagePicker());
@@ -73,7 +73,7 @@ class _EditMyAvatarState extends ConsumerState<EditMyAvatar> {
 
     return showModalBottomSheet<_Choice>(
       context: context,
-      backgroundColor: AppColors.white,
+      backgroundColor: white,
       useRootNavigator: true, // above the bottom bar
       builder: (context) => SafeArea(
         child: SingleChildScrollView(
@@ -92,8 +92,8 @@ class _EditMyAvatarState extends ConsumerState<EditMyAvatar> {
               if (hasPicture)
                 ListTile(
                   leading: const Icon(Icons.delete_outline),
-                  iconColor: AppColors.danger,
-                  textColor: AppColors.danger,
+                  iconColor: dangerColor,
+                  textColor: dangerColor,
                   title: const Text('Remove picture'),
                   onTap: () => Navigator.pop(context, _Choice.remove),
                 ),
@@ -122,14 +122,14 @@ class _EditMyAvatarState extends ConsumerState<EditMyAvatar> {
               bottom: 0,
               child: CircleAvatar(
                 radius: 14,
-                backgroundColor: AppColors.night,
-                foregroundColor: AppColors.white,
+                backgroundColor: night,
+                foregroundColor: white,
                 child: _busy
                     ? const SizedBox.square(
                         dimension: 14,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: AppColors.white,
+                          color: white,
                         ),
                       )
                     : const Icon(Icons.photo_camera, size: 16),

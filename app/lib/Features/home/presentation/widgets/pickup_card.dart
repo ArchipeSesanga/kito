@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kito/Features/home/presentation/widgets/child_header.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 
 /// A child to fetch: name, crèche and how long the code lasts.
 class PickupCard extends StatelessWidget {
@@ -22,7 +22,7 @@ class PickupCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Card(
-        color: AppColors.white,
+        color: white,
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Padding(
@@ -30,8 +30,8 @@ class PickupCard extends StatelessWidget {
           child: Column(
             children: [
               ChildHeader(name: name, crecheName: crecheName),
-              const Divider(color: AppColors.line, height: 24),
-              Text(detail, style: const TextStyle(color: AppColors.night)),
+              const Divider(color: lineColor, height: 24),
+              Text(detail, style: const TextStyle(color: night)),
             ],
           ),
         ),

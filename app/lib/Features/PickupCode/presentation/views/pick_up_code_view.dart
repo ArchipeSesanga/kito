@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:kito/Features/PickupCode/presentation/widgets/backup_code.dart';
 import 'package:kito/Features/PickupCode/presentation/widgets/pickup_qr.dart';
 import 'package:kito/Features/PickupCode/presentation/widgets/valid_until.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
 
 /// The pickup code a collector shows at the crèche.
@@ -31,7 +31,7 @@ class PickUpCodeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.night,
+      backgroundColor: night,
       appBar: const KitoAppBar(),
       body: Center(
         child: SingleChildScrollView(
@@ -41,7 +41,7 @@ class PickUpCodeView extends StatelessWidget {
               Text(
                 title,
                 style: const TextStyle(
-                  color: AppColors.white,
+                  color: white,
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
                 ),
@@ -51,7 +51,7 @@ class PickUpCodeView extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: AppColors.white,
+                  color: white,
                   borderRadius: BorderRadius.circular(24),
                 ),
                 child: Column(
@@ -59,7 +59,7 @@ class PickUpCodeView extends StatelessWidget {
                     PickupQr(childName: childName, qrData: qrData),
                     const SizedBox(height: 16),
                     BackupCode(code: backupCode),
-                    const Divider(color: AppColors.line, height: 32),
+                    const Divider(color: lineColor, height: 32),
                     ValidUntil(time: validUntil),
                   ],
                 ),

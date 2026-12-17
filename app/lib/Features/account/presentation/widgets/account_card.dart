@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 
 /// The rounded, lightly tinted box around each section of the Account screen.
 class AccountCard extends StatelessWidget {
@@ -13,10 +13,10 @@ class AccountCard extends StatelessWidget {
   Widget build(BuildContext context) {
     // Material, not Container, so taps inside still show their ripple
     return Material(
-      color: AppColors.mist,
+      color: mist,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.line),
+        side: const BorderSide(color: lineColor),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -29,7 +29,7 @@ class AccountCard extends StatelessWidget {
                 child: Text(
                   text,
                   style: const TextStyle(
-                    color: AppColors.night,
+                    color: night,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),

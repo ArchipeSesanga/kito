@@ -6,7 +6,7 @@ import 'package:kito/Features/pickup/presentation/widgets/collector_card.dart';
 import 'package:kito/Features/pickup/presentation/widgets/detail_row.dart';
 import 'package:kito/Features/pickup/presentation/widgets/result_header.dart';
 import 'package:kito/Features/pickup/providers/release_controller.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/router/app_shell.dart';
 import 'package:kito/core/sa_time.dart';
 import 'package:kito/core/widgets/kito_button.dart';
@@ -79,7 +79,7 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
     final isValid = result is Valid;
 
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: white,
       body: SafeArea(
         // Fills the screen so the buttons sit at the bottom, and scrolls
         // when the content is taller than the screen
@@ -106,7 +106,7 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
                               setState(() => _idChecked = on ?? false),
                           controlAffinity: ListTileControlAffinity.leading,
                           contentPadding: EdgeInsets.zero,
-                          activeColor: AppColors.gatePurple,
+                          activeColor: gatePurple,
                           title: const Text('I have checked their ID'),
                         ),
                         const SizedBox(height: 8),
@@ -123,8 +123,8 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
                       OutlinedButton(
                         onPressed: () => Navigator.pop(context),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.night,
-                          side: const BorderSide(color: AppColors.night),
+                          foregroundColor: night,
+                          side: const BorderSide(color: night),
                           minimumSize: const Size.fromHeight(52),
                         ),
                         child: Text(isValid ? 'Cancel' : 'Scan again'),
@@ -138,8 +138,8 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
         ),
       ),
       bottomNavigationBar: NavigationBar(
-        backgroundColor: AppColors.white,
-        indicatorColor: AppColors.line,
+        backgroundColor: white,
+        indicatorColor: lineColor,
         selectedIndex: _scanTab,
         onDestinationSelected: _openTab,
         destinations: teacherDestinations,
@@ -151,17 +151,17 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
     const ResultHeader(
       badge: CircleAvatar(
         radius: 36,
-        backgroundColor: AppColors.success,
+        backgroundColor: successColor,
         child: Icon(
           Icons.check,
           size: 40,
-          color: AppColors.white,
+          color: white,
           semanticLabel: 'Valid',
         ),
       ),
       title: 'Code is valid',
       message: 'Check their ID matches this name before releasing',
-      messageStyle: TextStyle(fontSize: 14, color: AppColors.muted),
+      messageStyle: TextStyle(fontSize: 14, color: mutedColor),
     ),
     const SizedBox(height: 24),
     CollectorCard(
@@ -175,10 +175,7 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
         padding: EdgeInsets.symmetric(vertical: 8),
         child: Text(
           outOfDateWarning,
-          style: TextStyle(
-            color: AppColors.danger,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: dangerColor, fontWeight: FontWeight.bold),
         ),
       ),
     DetailRow(
@@ -195,18 +192,18 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
         height: 72,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: AppColors.danger, width: 4),
+          border: Border.all(color: dangerColor, width: 4),
         ),
         child: const Icon(
           Icons.close,
           size: 40,
-          color: AppColors.danger,
+          color: dangerColor,
           semanticLabel: 'Refused',
         ),
       ),
       title: 'Do not release',
       message: _explain(refused),
-      messageStyle: const TextStyle(fontSize: 15, color: AppColors.night),
+      messageStyle: const TextStyle(fontSize: 15, color: night),
     ),
   ];
 

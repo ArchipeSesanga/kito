@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kito/Features/register/providers/register_providers.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/db/app_database.dart';
 
 /// One chip for each status, with how many children have it. Switch chips on
@@ -41,14 +41,12 @@ class StatusFilters extends StatelessWidget {
             // push the others along
             showCheckmark: false,
             pressElevation: 0,
-            backgroundColor: AppColors.mist,
-            selectedColor: AppColors.gatePurple,
+            backgroundColor: mist,
+            selectedColor: gatePurple,
             labelStyle: TextStyle(
-              color: selected.contains(status)
-                  ? AppColors.white
-                  : AppColors.night,
+              color: selected.contains(status) ? white : night,
             ),
-            side: const BorderSide(color: AppColors.line),
+            side: const BorderSide(color: lineColor),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
             ),

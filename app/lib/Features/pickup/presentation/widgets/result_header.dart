@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 
 /// The round badge, title and message at the top of a scan result.
 class ResultHeader extends StatelessWidget {
@@ -28,7 +28,7 @@ class ResultHeader extends StatelessWidget {
           style: const TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
-            color: AppColors.night,
+            color: night,
           ),
         ),
         const SizedBox(height: 8),

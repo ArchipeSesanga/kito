@@ -10,7 +10,7 @@ import 'package:kito/Features/manage/presentation/widgets/user_card.dart';
 import 'package:kito/Features/manage/providers/manage_providers.dart';
 import 'package:kito/Features/register/providers/sync_controller.dart';
 import 'package:kito/api/generated/api_client.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 
 /// Opens the actions for one user, from the Users tab.
 Future<void> showUserActions(
@@ -19,7 +19,7 @@ Future<void> showUserActions(
   required CentreUser user,
 }) => showModalBottomSheet<void>(
   context: context,
-  backgroundColor: AppColors.white,
+  backgroundColor: white,
   builder: (_) => UserActionsSheet(centreId: centreId, user: user),
 );
 
@@ -81,7 +81,7 @@ class UserActionsSheet extends ConsumerWidget {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+            style: TextButton.styleFrom(foregroundColor: dangerColor),
             child: const Text('Remove'),
           ),
         ],
@@ -123,7 +123,7 @@ class UserActionsSheet extends ConsumerWidget {
           const Divider(height: 1),
           if (!online)
             const ListTile(
-              leading: Icon(Icons.wifi_off, color: AppColors.danger),
+              leading: Icon(Icons.wifi_off, color: dangerColor),
               title: Text('This needs signal'),
             ),
           ListTile(
@@ -155,7 +155,7 @@ class UserActionsSheet extends ConsumerWidget {
               enabled: online,
               leading: const Icon(
                 Icons.person_remove_outlined,
-                color: AppColors.danger,
+                color: dangerColor,
               ),
               title: const Text('Remove from Kito'),
               onTap: () => _removeFromKito(context, ref),

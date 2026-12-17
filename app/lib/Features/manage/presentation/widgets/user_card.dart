@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kito/Features/manage/presentation/widgets/initials_avatar.dart';
 import 'package:kito/api/generated/api_client.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 
 /// Is this user a parent here? Staff means a practitioner or an admin.
 extension CentreUserRoles on CentreUser {
@@ -21,21 +21,18 @@ class UserCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final count = user.childrenHere;
     return Card(
-      color: AppColors.white,
+      color: white,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.line),
+        side: const BorderSide(color: lineColor),
       ),
       child: ListTile(
         onTap: onTap,
         leading: InitialsAvatar(name: user.displayName),
         title: Text(
           user.displayName,
-          style: const TextStyle(
-            color: AppColors.night,
-            fontWeight: FontWeight.bold,
-          ),
+          style: const TextStyle(color: night, fontWeight: FontWeight.bold),
         ),
         subtitle: Text(
           [
@@ -43,7 +40,7 @@ class UserCard extends StatelessWidget {
             if (user.isParentHere && count > 0)
               count == 1 ? '1 child' : '$count children',
           ].join(' · '),
-          style: const TextStyle(color: AppColors.muted),
+          style: const TextStyle(color: mutedColor),
         ),
         trailing: Wrap(
           spacing: 4,
@@ -66,13 +63,13 @@ class _Badge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: AppColors.mist,
+        color: mist,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.line),
+        border: Border.all(color: lineColor),
       ),
       child: Text(
         text,
-        style: const TextStyle(color: AppColors.gatePurple, fontSize: 12),
+        style: const TextStyle(color: gatePurple, fontSize: 12),
       ),
     );
   }

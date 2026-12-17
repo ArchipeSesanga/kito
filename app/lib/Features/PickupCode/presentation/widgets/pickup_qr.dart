@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 /// The child's name above their QR code.
@@ -17,7 +17,7 @@ class PickupQr extends StatelessWidget {
           childName,
           textAlign: TextAlign.center,
           style: const TextStyle(
-            color: AppColors.night,
+            color: night,
             fontSize: 22,
             fontWeight: FontWeight.bold,
           ),

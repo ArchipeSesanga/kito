@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kito/Features/register/providers/register_providers.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/db/app_database.dart';
 import 'package:kito/core/sa_time.dart';
 
@@ -32,21 +32,21 @@ class RegisterRow extends StatelessWidget {
     DayStatus.isIn => OutlinedButton(
       onPressed: onCheckOut,
       style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.night,
-        side: const BorderSide(color: AppColors.night),
+        foregroundColor: night,
+        side: const BorderSide(color: night),
         minimumSize: _buttonSize,
       ),
       child: const Text('Check out'),
     ),
     DayStatus.goneHome => const Text(
       'Gone home',
-      style: TextStyle(color: AppColors.muted),
+      style: TextStyle(color: mutedColor),
     ),
     _ => FilledButton(
       onPressed: onCheckIn,
       style: FilledButton.styleFrom(
-        backgroundColor: AppColors.gatePurple,
-        foregroundColor: AppColors.white,
+        backgroundColor: gatePurple,
+        foregroundColor: white,
         minimumSize: _buttonSize,
       ),
       child: const Text('Check in'),
@@ -63,8 +63,8 @@ class RegisterRow extends StatelessWidget {
         children: [
           ExcludeSemantics(
             child: CircleAvatar(
-              backgroundColor: AppColors.line,
-              foregroundColor: AppColors.night,
+              backgroundColor: lineColor,
+              foregroundColor: night,
               child: Text(child.firstName.characters.take(1).toString()),
             ),
           ),
@@ -76,13 +76,13 @@ class RegisterRow extends StatelessWidget {
                 Text(
                   name,
                   style: const TextStyle(
-                    color: AppColors.night,
+                    color: night,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 Text(
                   _statusLine,
-                  style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                  style: const TextStyle(color: mutedColor, fontSize: 13),
                 ),
               ],
             ),

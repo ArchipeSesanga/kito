@@ -4,7 +4,7 @@ import 'package:kito/Features/account/presentation/widgets/account_card.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/api/generated/api_client.dart';
 import 'package:kito/core/api/api_client.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/widgets/kito_button.dart';
 
 /// Asks the person to verify their email. Until they do, other parents can't
@@ -108,7 +108,7 @@ class _VerifyEmailCardState extends ConsumerState<VerifyEmailCard> {
           const Text(
             'Other parents can only add you as a delegate once your email is '
             'verified.',
-            style: TextStyle(color: AppColors.muted),
+            style: TextStyle(color: mutedColor),
           ),
           const SizedBox(height: 16),
           KitoButton(
@@ -118,7 +118,7 @@ class _VerifyEmailCardState extends ConsumerState<VerifyEmailCard> {
           ),
           TextButton(
             onPressed: _check,
-            style: TextButton.styleFrom(foregroundColor: AppColors.gatePurple),
+            style: TextButton.styleFrom(foregroundColor: gatePurple),
             child: const Text("I've verified my email"),
           ),
         ],

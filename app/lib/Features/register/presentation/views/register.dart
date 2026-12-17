@@ -8,7 +8,7 @@ import 'package:kito/Features/register/presentation/widgets/sync_badge.dart';
 import 'package:kito/Features/register/providers/register_controller.dart';
 import 'package:kito/Features/register/providers/register_providers.dart';
 import 'package:kito/Features/register/providers/sync_controller.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/db/app_database.dart';
 import 'package:kito/core/sa_time.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
@@ -91,11 +91,11 @@ class _RegisterState extends ConsumerState<Register> {
     final className = classNames.length == 1 ? classNames.first : 'All classes';
 
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: white,
       appBar: const KitoAppBar(),
       body: RefreshIndicator(
-        color: AppColors.gatePurple,
-        backgroundColor: AppColors.white,
+        color: gatePurple,
+        backgroundColor: white,
         onRefresh: () async {
           if (centreId != null) await _sync(centreId);
         },
@@ -115,7 +115,7 @@ class _RegisterState extends ConsumerState<Register> {
                   child: const Text(
                     'Register',
                     style: TextStyle(
-                      color: AppColors.night,
+                      color: night,
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
                     ),
@@ -139,7 +139,7 @@ class _RegisterState extends ConsumerState<Register> {
               children: [
                 Text(
                   '$className · ${saDate(ref.watch(clockProvider)())}',
-                  style: const TextStyle(color: AppColors.muted),
+                  style: const TextStyle(color: mutedColor),
                 ),
                 SyncBadge(centreId: centreId),
               ],
@@ -164,7 +164,7 @@ class _RegisterState extends ConsumerState<Register> {
                 child: Text(
                   'No children synced yet. Pull down to sync.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.muted),
+                  style: TextStyle(color: mutedColor),
                 ),
               )
             else if (shown.isEmpty)
@@ -173,7 +173,7 @@ class _RegisterState extends ConsumerState<Register> {
                 child: Text(
                   'No children match these filters.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.muted),
+                  style: TextStyle(color: mutedColor),
                 ),
               )
             else
@@ -189,7 +189,7 @@ class _RegisterState extends ConsumerState<Register> {
                       child: Text(
                         child.className,
                         style: const TextStyle(
-                          color: AppColors.gatePurple,
+                          color: gatePurple,
                           fontWeight: FontWeight.bold,
                         ),
                       ),

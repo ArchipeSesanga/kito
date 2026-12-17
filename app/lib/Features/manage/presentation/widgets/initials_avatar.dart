@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 
 /// A purple circle with up to two initials, like "TN" for Thandi Nkosi.
 class InitialsAvatar extends StatelessWidget {
@@ -22,8 +22,8 @@ class InitialsAvatar extends StatelessWidget {
     return ExcludeSemantics(
       child: CircleAvatar(
         radius: radius,
-        backgroundColor: AppColors.gatePurple,
-        foregroundColor: AppColors.white,
+        backgroundColor: gatePurple,
+        foregroundColor: white,
         child: Text(initialsOf(name)),
       ),
     );

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/Features/manage/providers/manage_providers.dart';
 import 'package:kito/api/generated/api_client.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/helpers/ids.dart';
 
 /// Writes a message to one user. Closes with true once it has been sent. If
@@ -88,7 +88,7 @@ class _SendMessageDialogState extends ConsumerState<SendMessageDialog> {
         ),
         TextButton(
           onPressed: _isSending ? null : _send,
-          style: TextButton.styleFrom(foregroundColor: AppColors.gatePurple),
+          style: TextButton.styleFrom(foregroundColor: gatePurple),
           child: Text(_isSending ? 'Sending…' : 'Send'),
         ),
       ],

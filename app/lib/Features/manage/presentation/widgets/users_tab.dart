@@ -6,7 +6,7 @@ import 'package:kito/Features/manage/data/manage_repository.dart';
 import 'package:kito/Features/manage/presentation/widgets/user_actions_sheet.dart';
 import 'package:kito/Features/manage/presentation/widgets/user_card.dart';
 import 'package:kito/Features/manage/providers/manage_providers.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 
 /// Everyone with a Kito account: search, filter, tap for actions.
 /// More users load when scrolling to the end of the list.
@@ -75,14 +75,12 @@ class _UsersTabState extends ConsumerState<UsersTab> {
                   selected: _filter == filter,
                   onSelected: (_) => setState(() => _filter = filter),
                   showCheckmark: false,
-                  backgroundColor: AppColors.mist,
-                  selectedColor: AppColors.gatePurple,
+                  backgroundColor: mist,
+                  selectedColor: gatePurple,
                   labelStyle: TextStyle(
-                    color: _filter == filter
-                        ? AppColors.white
-                        : AppColors.night,
+                    color: _filter == filter ? white : night,
                   ),
-                  side: const BorderSide(color: AppColors.line),
+                  side: const BorderSide(color: lineColor),
                 ),
             ],
           ),
@@ -90,7 +88,7 @@ class _UsersTabState extends ConsumerState<UsersTab> {
         const SizedBox(height: 8),
         Expanded(
           child: RefreshIndicator(
-            color: AppColors.gatePurple,
+            color: gatePurple,
             onRefresh: () async => ref.refresh(provider.future).ignore(),
             child: switch (ref.watch(provider)) {
               AsyncValue(:final value?) when value.users.isEmpty =>
@@ -154,7 +152,7 @@ class _Message extends StatelessWidget {
         Text(
           text,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.muted),
+          style: const TextStyle(color: mutedColor),
         ),
       ],
     );

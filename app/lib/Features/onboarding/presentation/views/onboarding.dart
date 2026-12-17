@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 
 class Onboarding extends StatelessWidget {
   const new({super.key});
@@ -7,7 +7,7 @@ class Onboarding extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.night,
+      backgroundColor: night,
       body: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -16,7 +16,7 @@ class Onboarding extends StatelessWidget {
           Container(
             height: 300,
             decoration: BoxDecoration(
-              color: AppColors.muted,
+              color: mutedColor,
               borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(30),
                 topRight: Radius.circular(30),
@@ -32,8 +32,8 @@ class Onboarding extends StatelessWidget {
                     // TODO: log in
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.gatePurple,
-                    foregroundColor: AppColors.white,
+                    backgroundColor: gatePurple,
+                    foregroundColor: white,
                     minimumSize: const Size.fromHeight(52),
                   ),
                   child: const Text('Login'),
@@ -44,8 +44,8 @@ class Onboarding extends StatelessWidget {
                     // TODO: sign up
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.white,
-                    foregroundColor: AppColors.gatePurple,
+                    backgroundColor: white,
+                    foregroundColor: gatePurple,
                     minimumSize: const Size.fromHeight(52),
                   ),
                   child: const Text('Sign up'),

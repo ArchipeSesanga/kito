@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 
 /// Asks for the backup code. Returns it, or null when cancelled.
 class ManualCodeDialog extends StatefulWidget {
@@ -25,29 +25,26 @@ class _ManualCodeDialogState extends State<ManualCodeDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final buttons = TextButton.styleFrom(foregroundColor: AppColors.gatePurple);
+    final buttons = TextButton.styleFrom(foregroundColor: gatePurple);
 
     return AlertDialog(
-      backgroundColor: AppColors.white,
+      backgroundColor: white,
       scrollable: true,
-      title: const Text(
-        'Enter code manually',
-        style: TextStyle(color: AppColors.night),
-      ),
+      title: const Text('Enter code manually', style: TextStyle(color: night)),
       content: TextField(
         controller: _controller,
         autofocus: true,
         autocorrect: false,
         textCapitalization: TextCapitalization.characters,
-        cursorColor: AppColors.gatePurple,
-        style: const TextStyle(color: AppColors.night),
+        cursorColor: gatePurple,
+        style: const TextStyle(color: night),
         decoration: const InputDecoration(
           labelText: 'Backup code',
-          labelStyle: TextStyle(color: AppColors.muted),
+          labelStyle: TextStyle(color: mutedColor),
           hintText: 'KT-4F7Q9X',
-          hintStyle: TextStyle(color: AppColors.muted),
+          hintStyle: TextStyle(color: mutedColor),
           focusedBorder: UnderlineInputBorder(
-            borderSide: BorderSide(color: AppColors.gatePurple, width: 2),
+            borderSide: BorderSide(color: gatePurple, width: 2),
           ),
         ),
         onSubmitted: (_) => _submit(),

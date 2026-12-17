@@ -263,7 +263,7 @@ assets/
 - **No names, emails or tokens in logs.** Only ids, and the error's type. This is children's data (POPIA).
 - **Store times in UTC, show them in South African time** (`saClock`, `saDate` in `core/sa_time.dart`).
 - **Ids for uploads are made on the phone** (`newId()`), and kept when retrying.
-- **Colours come from `AppColors`.** Orange (`sparkOrange`) is for shapes and badges, never for text on white.
+- **Colours come from `core/app_colors.dart`.** Orange (`sparkOrange`) is for shapes and badges, never for text on white.
 - **Comments in plain English**, so anyone on the team can follow the code.
 
 ## Common tasks

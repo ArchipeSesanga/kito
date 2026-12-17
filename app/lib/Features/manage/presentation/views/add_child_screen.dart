@@ -10,7 +10,7 @@ import 'package:kito/Features/manage/presentation/widgets/user_picker.dart';
 import 'package:kito/Features/manage/providers/manage_providers.dart';
 import 'package:kito/Features/register/providers/sync_controller.dart';
 import 'package:kito/api/generated/api_client.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/helpers/ids.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
 import 'package:kito/core/widgets/kito_button.dart';
@@ -103,13 +103,13 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
         _classId != null;
 
     const heading = TextStyle(
-      color: AppColors.night,
+      color: night,
       fontSize: 18,
       fontWeight: FontWeight.bold,
     );
 
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: white,
       appBar: const KitoAppBar(),
       body: Column(
         children: [
@@ -121,7 +121,7 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
                 const Text(
                   'Add parent & child',
                   style: TextStyle(
-                    color: AppColors.night,
+                    color: night,
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                   ),

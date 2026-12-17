@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 
 /// Avatar, child's name and crèche at the top of a child card.
 class ChildHeader extends StatelessWidget {
@@ -14,21 +14,15 @@ class ChildHeader extends StatelessWidget {
       contentPadding: EdgeInsets.zero,
       leading: CircleAvatar(
         radius: 26,
-        backgroundColor: AppColors.mist,
-        foregroundColor: AppColors.gatePurple,
+        backgroundColor: mist,
+        foregroundColor: gatePurple,
         child: Text(name.isEmpty ? '?' : name[0].toUpperCase()),
       ),
       title: Text(
         name,
-        style: const TextStyle(
-          color: AppColors.night,
-          fontWeight: FontWeight.bold,
-        ),
+        style: const TextStyle(color: night, fontWeight: FontWeight.bold),
       ),
-      subtitle: Text(
-        crecheName,
-        style: const TextStyle(color: AppColors.muted),
-      ),
+      subtitle: Text(crecheName, style: const TextStyle(color: mutedColor)),
     );
   }
 }

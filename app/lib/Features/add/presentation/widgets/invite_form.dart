@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:kito/Features/auth/presentation/widgets/auth_text_field.dart';
 import 'package:kito/Features/manage/presentation/widgets/initials_avatar.dart';
 import 'package:kito/api/generated/api_client.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/widgets/kito_button.dart';
 
 /// Find a Kito user by App ID or email, show who it is, then invite them.
@@ -98,7 +98,7 @@ class _InviteFormState extends State<InviteForm> {
             padding: EdgeInsets.only(bottom: 12),
             child: Text(
               'No Kito user found with that App ID or email.',
-              style: TextStyle(color: AppColors.line),
+              style: TextStyle(color: lineColor),
             ),
           ),
         // A soft fade when the card appears or goes away
@@ -117,16 +117,16 @@ class _InviteFormState extends State<InviteForm> {
             label: 'Find',
             isLoading: _isBusy,
             onPressed: _find,
-            backgroundColor: AppColors.gatePurple,
-            foregroundColor: AppColors.white,
+            backgroundColor: gatePurple,
+            foregroundColor: white,
           )
         else ...[
           KitoButton(
             label: 'Send invite',
             isLoading: _isBusy,
             onPressed: _invite,
-            backgroundColor: AppColors.sparkOrange,
-            foregroundColor: AppColors.night,
+            backgroundColor: sparkOrange,
+            foregroundColor: night,
           ),
           TextButton(
             onPressed: _isBusy ? null : _query.clear,
@@ -150,7 +150,7 @@ class _PersonCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.deepPurple,
+        color: deepPurple,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -164,12 +164,12 @@ class _PersonCard extends StatelessWidget {
                 Text(
                   name,
                   style: const TextStyle(
-                    color: AppColors.white,
+                    color: white,
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
                   ),
                 ),
-                Text('@$appId', style: const TextStyle(color: AppColors.line)),
+                Text('@$appId', style: const TextStyle(color: lineColor)),
               ],
             ),
           ),

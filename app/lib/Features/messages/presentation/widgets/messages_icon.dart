@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/Features/messages/providers/my_messages_provider.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 
 /// The Messages icon in the bottom bar, with the number of unread messages.
 class MessagesIcon extends ConsumerWidget {
@@ -15,7 +15,7 @@ class MessagesIcon extends ConsumerWidget {
     return Badge.count(
       count: unread,
       isLabelVisible: unread > 0,
-      backgroundColor: AppColors.sparkOrange,
+      backgroundColor: sparkOrange,
       child: Icon(icon),
     );
   }

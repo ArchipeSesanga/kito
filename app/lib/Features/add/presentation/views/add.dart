@@ -9,7 +9,7 @@ import 'package:kito/Features/add/presentation/widgets/invite_form.dart';
 import 'package:kito/Features/add/providers/my_delegates_provider.dart';
 import 'package:kito/api/generated/api_client.dart';
 import 'package:kito/core/api/api_client.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
 
 
@@ -109,14 +109,14 @@ class _AddState extends ConsumerState<Add> {
   @override
   Widget build(BuildContext context) {
     const headingStyle = TextStyle(
-      color: AppColors.white,
+      color: white,
       fontSize: 18,
       fontWeight: FontWeight.bold,
     );
-    const mutedStyle = TextStyle(color: AppColors.line);
+    const mutedStyle = TextStyle(color: lineColor);
 
     return Scaffold(
-      backgroundColor: AppColors.night,
+      backgroundColor: night,
       appBar: const KitoAppBar(),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(myDelegatesProvider.future),

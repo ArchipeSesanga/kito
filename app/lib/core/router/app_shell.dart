@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kito/Features/messages/presentation/widgets/messages_icon.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 
 /// Holds the bottom navigation bar around a set of screens.
 class AppShell extends StatelessWidget {
@@ -21,8 +21,8 @@ class AppShell extends StatelessWidget {
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: NavigationBar(
-        backgroundColor: AppColors.white,
-        indicatorColor: AppColors.line,
+        backgroundColor: white,
+        indicatorColor: lineColor,
         selectedIndex: navigationShell.currentIndex,
         onDestinationSelected: (index) => navigationShell.goBranch(
           index,

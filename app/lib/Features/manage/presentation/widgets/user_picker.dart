@@ -6,7 +6,7 @@ import 'package:kito/Features/manage/data/manage_repository.dart';
 import 'package:kito/Features/manage/presentation/widgets/initials_avatar.dart';
 import 'package:kito/Features/manage/providers/manage_providers.dart';
 import 'package:kito/api/generated/api_client.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 
 /// A search box and the first matching users. Tap one to choose them.
 /// Used to choose a parent in "Add parent & child" and "Link another parent".
@@ -64,7 +64,7 @@ class _UserPickerState extends ConsumerState<UserPicker> {
               child: Text(
                 'Nobody found. They need a Kito account first.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.muted),
+                style: TextStyle(color: mutedColor),
               ),
             ),
           ],
@@ -83,7 +83,7 @@ class _UserPickerState extends ConsumerState<UserPicker> {
                 child: Text(
                   'Type more of the name to see others.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.muted),
+                  style: TextStyle(color: mutedColor),
                 ),
               ),
           ],
@@ -93,7 +93,7 @@ class _UserPickerState extends ConsumerState<UserPicker> {
               child: Text(
                 manageErrorText(error),
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.danger),
+                style: const TextStyle(color: dangerColor),
               ),
             ),
           ],

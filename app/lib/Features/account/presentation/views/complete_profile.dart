@@ -7,7 +7,7 @@ import 'package:kito/Features/auth/presentation/widgets/auth_text_field.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/api/generated/api_client.dart';
 import 'package:kito/core/api/api_client.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/widgets/kito_button.dart';
 
 /// Shown to someone who is signed in but has no Kito profile, like after the
@@ -71,7 +71,7 @@ class _CompleteProfileState extends ConsumerState<CompleteProfile> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.mist,
+      backgroundColor: mist,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(24),
@@ -89,7 +89,7 @@ class _CompleteProfileState extends ConsumerState<CompleteProfile> {
               'Finish your profile',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: AppColors.night,
+                color: night,
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
               ),
@@ -98,7 +98,7 @@ class _CompleteProfileState extends ConsumerState<CompleteProfile> {
             const Text(
               'Choose an App ID. Your crèche uses it to find you.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.muted, fontSize: 16),
+              style: TextStyle(color: mutedColor, fontSize: 16),
             ),
             const SizedBox(height: 32),
             AuthTextField(

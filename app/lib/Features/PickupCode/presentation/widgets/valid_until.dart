@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 
 /// When the pickup code expires.
 class ValidUntil extends StatelessWidget {
@@ -12,7 +12,7 @@ class ValidUntil extends StatelessWidget {
     return Text(
       'Valid until $time',
       style: const TextStyle(
-        color: AppColors.deepPurple,
+        color: deepPurple,
         fontSize: 16,
         fontWeight: FontWeight.bold,
       ),

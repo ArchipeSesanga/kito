@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kito/Features/profile_picture/presentation/widgets/my_avatar.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 
 /// The top bar of every signed-in screen: Kito logo and the user's avatar.
 /// A back arrow appears by itself when there is a screen to go back to.
@@ -15,8 +15,8 @@ class KitoAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      backgroundColor: AppColors.night,
-      foregroundColor: AppColors.white,
+      backgroundColor: night,
+      foregroundColor: white,
       surfaceTintColor: Colors.transparent,
       toolbarHeight: _height,
       centerTitle: false,

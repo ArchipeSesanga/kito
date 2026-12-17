@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/Features/register/providers/pickup_alerts_provider.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/db/app_database.dart';
 import 'package:kito/core/db/db_providers.dart';
 
@@ -32,22 +32,22 @@ class PickupAlertsBanner extends ConsumerWidget {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.mist,
+        color: mist,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.danger),
+        border: Border.all(color: dangerColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Row(
             children: [
-              Icon(Icons.warning_amber_rounded, color: AppColors.danger),
+              Icon(Icons.warning_amber_rounded, color: dangerColor),
               SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'A pickup needs attention',
                   style: TextStyle(
-                    color: AppColors.danger,
+                    color: dangerColor,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -65,9 +65,7 @@ class PickupAlertsBanner extends ConsumerWidget {
                   ref.read(appDatabaseProvider),
                   alert.releaseId,
                 ),
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.gatePurple,
-                ),
+                style: TextButton.styleFrom(foregroundColor: gatePurple),
                 child: const Text('Dismiss'),
               ),
             ),

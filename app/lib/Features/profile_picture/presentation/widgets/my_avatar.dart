@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/Features/profile_picture/providers/my_picture_provider.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 
 /// The signed-in user's picture in a circle, or [placeholder] without one.
 class MyAvatar extends ConsumerWidget {
@@ -16,8 +16,8 @@ class MyAvatar extends ConsumerWidget {
 
     return CircleAvatar(
       radius: radius,
-      backgroundColor: AppColors.gatePurple,
-      foregroundColor: AppColors.white,
+      backgroundColor: gatePurple,
+      foregroundColor: white,
       // Drawn over the placeholder, which stays if the picture can't be read
       foregroundImage: picture == null ? null : MemoryImage(picture),
       onForegroundImageError: picture == null ? null : (_, _) {},

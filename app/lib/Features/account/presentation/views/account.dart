@@ -9,7 +9,7 @@ import 'package:kito/Features/account/providers/active_view_controller.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/Features/manage/providers/manage_providers.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
 
 // ConsumerWidget is a StatelessWidget that can also read providers.
@@ -46,7 +46,7 @@ class Account extends ConsumerWidget {
         .firstOrNull;
 
     return Scaffold(
-      backgroundColor: AppColors.night,
+      backgroundColor: night,
       appBar: const KitoAppBar(),
       body: ListView(
         padding: const EdgeInsets.all(24),
@@ -68,7 +68,7 @@ class Account extends ConsumerWidget {
                   ? "Can't connect to the server"
                   : 'Could not load your profile',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.danger),
+              style: const TextStyle(color: dangerColor),
             )
           else
             const Center(child: CircularProgressIndicator()),
@@ -80,17 +80,14 @@ class Account extends ConsumerWidget {
               children: [
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  activeThumbColor: AppColors.gatePurple,
+                  activeThumbColor: gatePurple,
                   title: const Text(
                     'Teacher view',
-                    style: TextStyle(
-                      color: AppColors.night,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(color: night, fontWeight: FontWeight.bold),
                   ),
                   subtitle: const Text(
                     'Register and scan instead of the parent screens',
-                    style: TextStyle(color: AppColors.muted),
+                    style: TextStyle(color: mutedColor),
                   ),
                   value: active?.role == ViewRole.practitioner,
                   onChanged: (on) => ref

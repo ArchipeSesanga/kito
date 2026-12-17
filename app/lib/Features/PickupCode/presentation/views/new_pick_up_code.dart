@@ -7,7 +7,7 @@ import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/add/providers/my_delegates_provider.dart';
 import 'package:kito/api/generated/api_client.dart';
 import 'package:kito/core/api/api_client.dart';
-import 'package:kito/core/app_colors.dart';
+import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/sa_time.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
 import 'package:kito/core/widgets/kito_button.dart';
@@ -169,7 +169,7 @@ class _NewPickupCodeState extends ConsumerState<NewPickupCode> {
     ];
 
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: white,
       appBar: const KitoAppBar(),
       body: ListView(
         padding: const EdgeInsets.all(24),
@@ -177,7 +177,7 @@ class _NewPickupCodeState extends ConsumerState<NewPickupCode> {
           const Text(
             'New pickup code',
             style: TextStyle(
-              color: AppColors.night,
+              color: night,
               fontSize: 22,
               fontWeight: FontWeight.bold,
             ),
