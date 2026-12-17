@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:kito/Features/account/data/profile_repository.dart';
-import 'package:kito/Features/account/providers/me_provider.dart';
-import 'package:kito/core/widgets/auth_text_field.dart';
 import 'package:kito/Features/auth/presentation/widgets/social_buttons.dart';
-import 'package:kito/Features/auth/providers/auth_providers.dart';
-import 'package:kito/core/api/api_error.dart';
+import 'package:kito/Features/auth/providers/sign_up_controller.dart';
 import 'package:kito/core/theme/app_colors.dart';
+import 'package:kito/core/widgets/auth_text_field.dart';
 import 'package:kito/core/widgets/kito_button.dart';
 
 class Signup extends ConsumerStatefulWidget {
@@ -60,36 +57,18 @@ class _SignupState extends ConsumerState<Signup> {
       return;
     }
 
-    // Get these now: signing in closes this screen, and "ref" stops working
-    final auth = ref.read(authServiceProvider);
-    final profiles = ref.read(profileRepositoryProvider);
-    final container = ProviderScope.containerOf(context);
-    final signingUp = ref.read(signingUpProvider.notifier);
-
     setState(() => _isLoading = true);
-    signingUp.set(true);
-    try {
-      final credential = await auth.signUpWithEmail(email, password);
-      try {
-        await profiles.save(displayName: name, appId: appId);
-        // The profile exists now, so load it again
-        container.invalidate(meProvider);
-      } on ApiError catch (e) {
-        final status = apiStatus(e);
-        if (status == 400 || status == 409) {
-          // The API refused, so remove the login to let them try again
-          await credential?.user?.delete();
-          show(apiDetail(e) ?? 'Could not save your profile.');
-        } else {
-          show('Your login was created, but your profile was not saved.');
-        }
-      }
-    } catch (e) {
-      show('$e'.replaceFirst('Exception: ', ''));
-    } finally {
-      signingUp.set(false);
-      if (mounted) setState(() => _isLoading = false);
-    }
+    final problem = await ref
+        .read(signUpControllerProvider)
+        .signUp(
+          email: email,
+          password: password,
+          displayName: name,
+          appId: appId,
+        );
+    // Signing in may have closed this screen, but the message still shows
+    if (problem != null) show(problem);
+    if (mounted) setState(() => _isLoading = false);
   }
 
   @override

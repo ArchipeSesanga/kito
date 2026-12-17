@@ -21,7 +21,7 @@ Duration? _retry(int count, Object error) =>
 /// first time someone continues with Google.
 bool isMissingProfile(Object? error) => apiStatus(error) == 404;
 
-/// True while the Sign up screen is saving the profile, so the router doesn't
+/// True while the SignUpController is saving the profile, so the router doesn't
 /// ask for the same details again.
 final signingUpProvider = NotifierProvider<SigningUp, bool>(SigningUp.new);
 
