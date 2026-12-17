@@ -41,6 +41,8 @@ class TranslationsFr with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$common$fr common = _Translations$common$fr._(_root);
 	@override late final _Translations$nav$fr nav = _Translations$nav$fr._(_root);
 	@override late final _Translations$auth$fr auth = _Translations$auth$fr._(_root);
+	@override late final _Translations$home$fr home = _Translations$home$fr._(_root);
+	@override late final _Translations$pickupCode$fr pickupCode = _Translations$pickupCode$fr._(_root);
 	@override late final _Translations$account$fr account = _Translations$account$fr._(_root);
 }
 
@@ -133,6 +135,60 @@ class _Translations$auth$fr implements Translations$auth$en {
 	@override String get profileInvalid => 'Vérifiez votre nom et votre identifiant Kito. L\'identifiant doit contenir de 3 à 30 lettres ou chiffres.';
 	@override String get profileTaken => 'Cet identifiant Kito ou cet e-mail est déjà utilisé. Essayez-en un autre.';
 	@override late final _Translations$auth$errors$fr errors = _Translations$auth$errors$fr._(_root);
+}
+
+// Path: home
+class _Translations$home$fr implements Translations$home$en {
+	_Translations$home$fr._(this._root);
+
+	final TranslationsFr _root; // ignore: unused_field
+
+	// Translations
+	@override String get toFetch => 'À récupérer';
+	@override String get myChildren => 'Mes enfants';
+	@override String get requests => 'Demandes';
+	@override String get noOneToFetch => 'Aucun enfant à récupérer';
+	@override String until({required Object time}) => 'Jusqu\'à ${time}';
+	@override String get noChildren => 'Aucun enfant pour l\'instant';
+	@override String get couldNotLoad => 'Impossible de charger cette liste';
+	@override String get checkedIn => 'Arrivée';
+	@override String get checkedOut => 'Départ';
+	@override String get notLinkedTitle => 'Aucune crèche n\'est encore liée à votre compte';
+	@override String get notLinkedExplain => 'Vous avez un enfant à la crèche ? Donnez votre identifiant Kito à la crèche pour qu\'elle puisse vous ajouter.';
+	@override String get yourAppId => 'Votre identifiant Kito';
+	@override String get copy => 'Copier';
+	@override String get appIdCopied => 'Identifiant copié';
+	@override String get checkAgain => 'Vérifier à nouveau';
+	@override String get stillNotLinked => 'Aucune crèche liée pour l\'instant. Réessayez plus tard.';
+	@override String get couldNotCheck => 'Vérification impossible. Vérifiez votre connexion Internet.';
+}
+
+// Path: pickupCode
+class _Translations$pickupCode$fr implements Translations$pickupCode$en {
+	_Translations$pickupCode$fr._(this._root);
+
+	final TranslationsFr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Code de récupération';
+	@override String get newCode => 'Nouveau code de récupération';
+	@override String get whoCollects => 'Qui vient chercher l\'enfant ?';
+	@override String get me => 'Moi';
+	@override String get day => 'Jour';
+	@override String get from => 'À partir de';
+	@override String get until => 'Jusqu\'à';
+	@override String get create => 'Créer le code';
+	@override String get endAfterStart => 'L\'heure de fin doit être après l\'heure de début.';
+	@override String get timePassed => 'Cette heure est déjà passée aujourd\'hui. Choisissez une heure de fin plus tardive.';
+	@override String get checkTimes => 'Vérifiez le jour et les heures, puis réessayez.';
+	@override String get notAccepted => 'Cette personne doit accepter votre demande avant de pouvoir recevoir un code.';
+	@override String get notFound => 'Cet enfant ou cette personne est introuvable. Revenez en arrière et réessayez.';
+	@override String get createFailed => 'Impossible de créer le code';
+	@override String get couldNotLoad => 'Impossible de charger ce code';
+	@override String get noLongerUsable => 'Ce code ne peut plus être utilisé';
+	@override String get backupCode => 'Code de secours';
+	@override String qrLabel({required Object name}) => 'QR code de récupération pour ${name}';
+	@override String validUntil({required Object time}) => 'Valable jusqu\'à ${time}';
 }
 
 // Path: account
@@ -245,6 +301,42 @@ extension on TranslationsFr {
 			'auth.errors.notAllowed' => 'Ce mode de connexion n\'est pas activé.',
 			'auth.errors.googleFailed' => 'Impossible de se connecter avec Google. Veuillez réessayer.',
 			'auth.errors.unknown' => 'Une erreur s\'est produite. Veuillez réessayer.',
+			'home.toFetch' => 'À récupérer',
+			'home.myChildren' => 'Mes enfants',
+			'home.requests' => 'Demandes',
+			'home.noOneToFetch' => 'Aucun enfant à récupérer',
+			'home.until' => ({required Object time}) => 'Jusqu\'à ${time}',
+			'home.noChildren' => 'Aucun enfant pour l\'instant',
+			'home.couldNotLoad' => 'Impossible de charger cette liste',
+			'home.checkedIn' => 'Arrivée',
+			'home.checkedOut' => 'Départ',
+			'home.notLinkedTitle' => 'Aucune crèche n\'est encore liée à votre compte',
+			'home.notLinkedExplain' => 'Vous avez un enfant à la crèche ? Donnez votre identifiant Kito à la crèche pour qu\'elle puisse vous ajouter.',
+			'home.yourAppId' => 'Votre identifiant Kito',
+			'home.copy' => 'Copier',
+			'home.appIdCopied' => 'Identifiant copié',
+			'home.checkAgain' => 'Vérifier à nouveau',
+			'home.stillNotLinked' => 'Aucune crèche liée pour l\'instant. Réessayez plus tard.',
+			'home.couldNotCheck' => 'Vérification impossible. Vérifiez votre connexion Internet.',
+			'pickupCode.title' => 'Code de récupération',
+			'pickupCode.newCode' => 'Nouveau code de récupération',
+			'pickupCode.whoCollects' => 'Qui vient chercher l\'enfant ?',
+			'pickupCode.me' => 'Moi',
+			'pickupCode.day' => 'Jour',
+			'pickupCode.from' => 'À partir de',
+			'pickupCode.until' => 'Jusqu\'à',
+			'pickupCode.create' => 'Créer le code',
+			'pickupCode.endAfterStart' => 'L\'heure de fin doit être après l\'heure de début.',
+			'pickupCode.timePassed' => 'Cette heure est déjà passée aujourd\'hui. Choisissez une heure de fin plus tardive.',
+			'pickupCode.checkTimes' => 'Vérifiez le jour et les heures, puis réessayez.',
+			'pickupCode.notAccepted' => 'Cette personne doit accepter votre demande avant de pouvoir recevoir un code.',
+			'pickupCode.notFound' => 'Cet enfant ou cette personne est introuvable. Revenez en arrière et réessayez.',
+			'pickupCode.createFailed' => 'Impossible de créer le code',
+			'pickupCode.couldNotLoad' => 'Impossible de charger ce code',
+			'pickupCode.noLongerUsable' => 'Ce code ne peut plus être utilisé',
+			'pickupCode.backupCode' => 'Code de secours',
+			'pickupCode.qrLabel' => ({required Object name}) => 'QR code de récupération pour ${name}',
+			'pickupCode.validUntil' => ({required Object time}) => 'Valable jusqu\'à ${time}',
 			'account.language' => 'Langue',
 			_ => null,
 		};

@@ -82,6 +82,46 @@
       "unknown": "Une erreur s'est produite. Veuillez réessayer."
     }
   },
+  "home": {
+    "toFetch": "À récupérer",
+    "myChildren": "Mes enfants",
+    "requests": "Demandes",
+    "noOneToFetch": "Aucun enfant à récupérer",
+    "until": "Jusqu'à {time}",
+    "noChildren": "Aucun enfant pour l'instant",
+    "couldNotLoad": "Impossible de charger cette liste",
+    "checkedIn": "Arrivée",
+    "checkedOut": "Départ",
+    "notLinkedTitle": "Aucune crèche n'est encore liée à votre compte",
+    "notLinkedExplain": "Vous avez un enfant à la crèche ? Donnez votre identifiant Kito à la crèche pour qu'elle puisse vous ajouter.",
+    "yourAppId": "Votre identifiant Kito",
+    "copy": "Copier",
+    "appIdCopied": "Identifiant copié",
+    "checkAgain": "Vérifier à nouveau",
+    "stillNotLinked": "Aucune crèche liée pour l'instant. Réessayez plus tard.",
+    "couldNotCheck": "Vérification impossible. Vérifiez votre connexion Internet."
+  },
+  "pickupCode": {
+    "title": "Code de récupération",
+    "newCode": "Nouveau code de récupération",
+    "whoCollects": "Qui vient chercher l'enfant ?",
+    "me": "Moi",
+    "day": "Jour",
+    "from": "À partir de",
+    "until": "Jusqu'à",
+    "create": "Créer le code",
+    "endAfterStart": "L'heure de fin doit être après l'heure de début.",
+    "timePassed": "Cette heure est déjà passée aujourd'hui. Choisissez une heure de fin plus tardive.",
+    "checkTimes": "Vérifiez le jour et les heures, puis réessayez.",
+    "notAccepted": "Cette personne doit accepter votre demande avant de pouvoir recevoir un code.",
+    "notFound": "Cet enfant ou cette personne est introuvable. Revenez en arrière et réessayez.",
+    "createFailed": "Impossible de créer le code",
+    "couldNotLoad": "Impossible de charger ce code",
+    "noLongerUsable": "Ce code ne peut plus être utilisé",
+    "backupCode": "Code de secours",
+    "qrLabel": "QR code de récupération pour {name}",
+    "validUntil": "Valable jusqu'à {time}"
+  },
   "account": {
     "language": "Langue"
   }

@@ -44,6 +44,8 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$common$en common = Translations$common$en._(_root);
 	late final Translations$nav$en nav = Translations$nav$en._(_root);
 	late final Translations$auth$en auth = Translations$auth$en._(_root);
+	late final Translations$home$en home = Translations$home$en._(_root);
+	late final Translations$pickupCode$en pickupCode = Translations$pickupCode$en._(_root);
 	late final Translations$account$en account = Translations$account$en._(_root);
 }
 
@@ -220,6 +222,132 @@ class Translations$auth$en {
 	late final Translations$auth$errors$en errors = Translations$auth$errors$en._(_root);
 }
 
+// Path: home
+class Translations$home$en {
+	Translations$home$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'To fetch'
+	String get toFetch => 'To fetch';
+
+	/// en: 'My children'
+	String get myChildren => 'My children';
+
+	/// en: 'Requests'
+	String get requests => 'Requests';
+
+	/// en: 'No one to fetch'
+	String get noOneToFetch => 'No one to fetch';
+
+	/// en: 'Until {time}'
+	String until({required Object time}) => 'Until ${time}';
+
+	/// en: 'No children yet'
+	String get noChildren => 'No children yet';
+
+	/// en: 'Could not load this list'
+	String get couldNotLoad => 'Could not load this list';
+
+	/// en: 'Checked in'
+	String get checkedIn => 'Checked in';
+
+	/// en: 'Checked out'
+	String get checkedOut => 'Checked out';
+
+	/// en: 'You're not linked to a crèche yet'
+	String get notLinkedTitle => 'You\'re not linked to a crèche yet';
+
+	/// en: 'Do you have a child at a crèche? Give them your App ID so they can add you.'
+	String get notLinkedExplain => 'Do you have a child at a crèche? Give them your App ID so they can add you.';
+
+	/// en: 'Your App ID'
+	String get yourAppId => 'Your App ID';
+
+	/// en: 'Copy'
+	String get copy => 'Copy';
+
+	/// en: 'App ID copied'
+	String get appIdCopied => 'App ID copied';
+
+	/// en: 'Check again'
+	String get checkAgain => 'Check again';
+
+	/// en: 'Not linked yet. Try again later.'
+	String get stillNotLinked => 'Not linked yet. Try again later.';
+
+	/// en: 'Could not check. Are you online?'
+	String get couldNotCheck => 'Could not check. Are you online?';
+}
+
+// Path: pickupCode
+class Translations$pickupCode$en {
+	Translations$pickupCode$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Pickup code'
+	String get title => 'Pickup code';
+
+	/// en: 'New pickup code'
+	String get newCode => 'New pickup code';
+
+	/// en: 'Who is collecting?'
+	String get whoCollects => 'Who is collecting?';
+
+	/// en: 'Me'
+	String get me => 'Me';
+
+	/// en: 'Day'
+	String get day => 'Day';
+
+	/// en: 'From'
+	String get from => 'From';
+
+	/// en: 'Until'
+	String get until => 'Until';
+
+	/// en: 'Create code'
+	String get create => 'Create code';
+
+	/// en: 'The window must end after it starts.'
+	String get endAfterStart => 'The window must end after it starts.';
+
+	/// en: 'That time has already passed today. Choose a later end time.'
+	String get timePassed => 'That time has already passed today. Choose a later end time.';
+
+	/// en: 'Check the day and the times, then try again.'
+	String get checkTimes => 'Check the day and the times, then try again.';
+
+	/// en: 'This person must accept the request before you can send them a code.'
+	String get notAccepted => 'This person must accept the request before you can send them a code.';
+
+	/// en: 'This child or person was not found. Go back and try again.'
+	String get notFound => 'This child or person was not found. Go back and try again.';
+
+	/// en: 'Could not create the code'
+	String get createFailed => 'Could not create the code';
+
+	/// en: 'Could not load this code'
+	String get couldNotLoad => 'Could not load this code';
+
+	/// en: 'This code can no longer be used'
+	String get noLongerUsable => 'This code can no longer be used';
+
+	/// en: 'Backup code'
+	String get backupCode => 'Backup code';
+
+	/// en: 'Pickup QR code for {name}'
+	String qrLabel({required Object name}) => 'Pickup QR code for ${name}';
+
+	/// en: 'Valid until {time}'
+	String validUntil({required Object time}) => 'Valid until ${time}';
+}
+
 // Path: account
 class Translations$account$en {
 	Translations$account$en._(this._root);
@@ -356,6 +484,42 @@ extension on Translations {
 			'auth.errors.notAllowed' => 'This way of signing in is not enabled.',
 			'auth.errors.googleFailed' => 'Could not sign in with Google. Please try again.',
 			'auth.errors.unknown' => 'Something went wrong. Please try again.',
+			'home.toFetch' => 'To fetch',
+			'home.myChildren' => 'My children',
+			'home.requests' => 'Requests',
+			'home.noOneToFetch' => 'No one to fetch',
+			'home.until' => ({required Object time}) => 'Until ${time}',
+			'home.noChildren' => 'No children yet',
+			'home.couldNotLoad' => 'Could not load this list',
+			'home.checkedIn' => 'Checked in',
+			'home.checkedOut' => 'Checked out',
+			'home.notLinkedTitle' => 'You\'re not linked to a crèche yet',
+			'home.notLinkedExplain' => 'Do you have a child at a crèche? Give them your App ID so they can add you.',
+			'home.yourAppId' => 'Your App ID',
+			'home.copy' => 'Copy',
+			'home.appIdCopied' => 'App ID copied',
+			'home.checkAgain' => 'Check again',
+			'home.stillNotLinked' => 'Not linked yet. Try again later.',
+			'home.couldNotCheck' => 'Could not check. Are you online?',
+			'pickupCode.title' => 'Pickup code',
+			'pickupCode.newCode' => 'New pickup code',
+			'pickupCode.whoCollects' => 'Who is collecting?',
+			'pickupCode.me' => 'Me',
+			'pickupCode.day' => 'Day',
+			'pickupCode.from' => 'From',
+			'pickupCode.until' => 'Until',
+			'pickupCode.create' => 'Create code',
+			'pickupCode.endAfterStart' => 'The window must end after it starts.',
+			'pickupCode.timePassed' => 'That time has already passed today. Choose a later end time.',
+			'pickupCode.checkTimes' => 'Check the day and the times, then try again.',
+			'pickupCode.notAccepted' => 'This person must accept the request before you can send them a code.',
+			'pickupCode.notFound' => 'This child or person was not found. Go back and try again.',
+			'pickupCode.createFailed' => 'Could not create the code',
+			'pickupCode.couldNotLoad' => 'Could not load this code',
+			'pickupCode.noLongerUsable' => 'This code can no longer be used',
+			'pickupCode.backupCode' => 'Backup code',
+			'pickupCode.qrLabel' => ({required Object name}) => 'Pickup QR code for ${name}',
+			'pickupCode.validUntil' => ({required Object time}) => 'Valid until ${time}',
 			'account.language' => 'Language',
 			_ => null,
 		};

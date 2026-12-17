@@ -5,6 +5,7 @@ import 'package:kito/Features/PickupCode/providers/my_pickup_codes_provider.dart
 import 'package:kito/Features/home/presentation/widgets/card_list.dart';
 import 'package:kito/Features/home/presentation/widgets/pickup_card.dart';
 import 'package:kito/core/helpers/sa_time.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// The "To fetch" tab on Home: codes you show at the crèche yourself.
 class ToFetchTab extends ConsumerWidget {
@@ -12,8 +13,9 @@ class ToFetchTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t;
     return CardList(
-      emptyText: 'No one to fetch',
+      emptyText: t.home.noOneToFetch,
       cards: ref
           .watch(myPickupCodesProvider)
           .whenData(
@@ -22,7 +24,7 @@ class ToFetchTab extends ConsumerWidget {
                 PickupCard(
                   name: code.childFirstName,
                   crecheName: code.centreName,
-                  detail: 'Until ${saClock(code.validUntil)}',
+                  detail: t.home.until(time: saClock(code.validUntil)),
                   onTap: () => context.push('/home/code/${code.id}'),
                 ),
             ],

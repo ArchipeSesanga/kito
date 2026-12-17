@@ -6,6 +6,7 @@ import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/home/providers/my_children_provider.dart';
 import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/widgets/kito_button.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// Shown in the "My children" tab until a crèche adds this user. The crèche
 /// finds them by their App ID, so it is shown large with a Copy button.
@@ -31,14 +32,10 @@ class _NotLinkedState extends ConsumerState<NotLinked> {
       ref.invalidate(myChildrenProvider);
       final me = await ref.read(meProvider.future);
       if (isNotLinked(me)) {
-        messenger.showSnackBar(
-          const SnackBar(content: Text('Not linked yet. Try again later.')),
-        );
+        messenger.showSnackBar(SnackBar(content: Text(t.home.stillNotLinked)));
       }
     } catch (_) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Could not check. Are you online?')),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(t.home.couldNotCheck)));
     } finally {
       if (mounted) setState(() => _checking = false);
     }
@@ -47,31 +44,31 @@ class _NotLinkedState extends ConsumerState<NotLinked> {
   Future<void> _copy(String appId) async {
     final messenger = ScaffoldMessenger.of(context);
     await Clipboard.setData(ClipboardData(text: '@$appId'));
-    messenger.showSnackBar(const SnackBar(content: Text('App ID copied')));
+    messenger.showSnackBar(SnackBar(content: Text(t.home.appIdCopied)));
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     final appId = ref.watch(meProvider).value?.appId;
 
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        const Text(
-          "You're not linked to a crèche yet",
+        Text(
+          t.home.notLinkedTitle,
           textAlign: TextAlign.center,
-          style: TextStyle(
+          style: const TextStyle(
             color: white,
             fontSize: 22,
             fontWeight: FontWeight.bold,
           ),
         ),
         const SizedBox(height: 8),
-        const Text(
-          'Do you have a child at a crèche? Give them your App ID so they '
-          'can add you.',
+        Text(
+          t.home.notLinkedExplain,
           textAlign: TextAlign.center,
-          style: TextStyle(color: lineColor, fontSize: 16),
+          style: const TextStyle(color: lineColor, fontSize: 16),
         ),
         const SizedBox(height: 32),
         Container(
@@ -82,7 +79,7 @@ class _NotLinkedState extends ConsumerState<NotLinked> {
           ),
           child: Column(
             children: [
-              const Text('Your App ID', style: TextStyle(color: mutedColor)),
+              Text(t.home.yourAppId, style: const TextStyle(color: mutedColor)),
               const SizedBox(height: 4),
               Text(
                 appId == null ? '…' : '@$appId',
@@ -98,14 +95,14 @@ class _NotLinkedState extends ConsumerState<NotLinked> {
                 onPressed: appId == null ? null : () => _copy(appId),
                 style: TextButton.styleFrom(foregroundColor: gatePurple),
                 icon: const Icon(Icons.copy),
-                label: const Text('Copy'),
+                label: Text(t.home.copy),
               ),
             ],
           ),
         ),
         const SizedBox(height: 32),
         KitoButton(
-          label: 'Check again',
+          label: t.home.checkAgain,
           isLoading: _checking,
           onPressed: _checkAgain,
         ),

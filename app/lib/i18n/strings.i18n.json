@@ -82,6 +82,46 @@
       "unknown": "Something went wrong. Please try again."
     }
   },
+  "home": {
+    "toFetch": "To fetch",
+    "myChildren": "My children",
+    "requests": "Requests",
+    "noOneToFetch": "No one to fetch",
+    "until": "Until {time}",
+    "noChildren": "No children yet",
+    "couldNotLoad": "Could not load this list",
+    "checkedIn": "Checked in",
+    "checkedOut": "Checked out",
+    "notLinkedTitle": "You're not linked to a crèche yet",
+    "notLinkedExplain": "Do you have a child at a crèche? Give them your App ID so they can add you.",
+    "yourAppId": "Your App ID",
+    "copy": "Copy",
+    "appIdCopied": "App ID copied",
+    "checkAgain": "Check again",
+    "stillNotLinked": "Not linked yet. Try again later.",
+    "couldNotCheck": "Could not check. Are you online?"
+  },
+  "pickupCode": {
+    "title": "Pickup code",
+    "newCode": "New pickup code",
+    "whoCollects": "Who is collecting?",
+    "me": "Me",
+    "day": "Day",
+    "from": "From",
+    "until": "Until",
+    "create": "Create code",
+    "endAfterStart": "The window must end after it starts.",
+    "timePassed": "That time has already passed today. Choose a later end time.",
+    "checkTimes": "Check the day and the times, then try again.",
+    "notAccepted": "This person must accept the request before you can send them a code.",
+    "notFound": "This child or person was not found. Go back and try again.",
+    "createFailed": "Could not create the code",
+    "couldNotLoad": "Could not load this code",
+    "noLongerUsable": "This code can no longer be used",
+    "backupCode": "Backup code",
+    "qrLabel": "Pickup QR code for {name}",
+    "validUntil": "Valid until {time}"
+  },
   "account": {
     "language": "Language"
   }
