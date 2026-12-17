@@ -96,7 +96,7 @@ class PickupChecker {
       PickupDetails(
         codeId: codeId,
         childId: childId,
-        childName: childName ?? 'Not on this phone yet',
+        childName: childName,
         collectorName: collectorName,
         validUntil: until,
         childOnThisPhone: childName != null,

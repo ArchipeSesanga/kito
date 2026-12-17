@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kito/core/theme/app_colors.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// Asks for the backup code. Returns it, or null when cancelled.
 class ManualCodeDialog extends StatefulWidget {
@@ -25,12 +26,13 @@ class _ManualCodeDialogState extends State<ManualCodeDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     final buttons = TextButton.styleFrom(foregroundColor: gatePurple);
 
     return AlertDialog(
       backgroundColor: white,
       scrollable: true,
-      title: const Text('Enter code manually', style: TextStyle(color: night)),
+      title: Text(t.qr.enterManually, style: const TextStyle(color: night)),
       content: TextField(
         controller: _controller,
         autofocus: true,
@@ -38,12 +40,12 @@ class _ManualCodeDialogState extends State<ManualCodeDialog> {
         textCapitalization: TextCapitalization.characters,
         cursorColor: gatePurple,
         style: const TextStyle(color: night),
-        decoration: const InputDecoration(
-          labelText: 'Backup code',
-          labelStyle: TextStyle(color: mutedColor),
+        decoration: InputDecoration(
+          labelText: t.pickupCode.backupCode,
+          labelStyle: const TextStyle(color: mutedColor),
           hintText: 'KT-4F7Q9X',
-          hintStyle: TextStyle(color: mutedColor),
-          focusedBorder: UnderlineInputBorder(
+          hintStyle: const TextStyle(color: mutedColor),
+          focusedBorder: const UnderlineInputBorder(
             borderSide: BorderSide(color: gatePurple, width: 2),
           ),
         ),
@@ -53,12 +55,12 @@ class _ManualCodeDialogState extends State<ManualCodeDialog> {
         TextButton(
           onPressed: () => Navigator.pop(context),
           style: buttons,
-          child: const Text('Cancel'),
+          child: Text(t.common.cancel),
         ),
         TextButton(
           onPressed: _submit,
           style: buttons,
-          child: const Text('Check code'),
+          child: Text(t.qr.checkCode),
         ),
       ],
     );

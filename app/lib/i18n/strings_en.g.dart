@@ -48,6 +48,8 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$collectors$en collectors = Translations$collectors$en._(_root);
 	late final Translations$add$en add = Translations$add$en._(_root);
 	late final Translations$pickupCode$en pickupCode = Translations$pickupCode$en._(_root);
+	late final Translations$pickup$en pickup = Translations$pickup$en._(_root);
+	late final Translations$qr$en qr = Translations$qr$en._(_root);
 	late final Translations$account$en account = Translations$account$en._(_root);
 }
 
@@ -464,6 +466,104 @@ class Translations$pickupCode$en {
 	String validUntil({required Object time}) => 'Valid until ${time}';
 }
 
+// Path: pickup
+class Translations$pickup$en {
+	Translations$pickup$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Code is valid'
+	String get validTitle => 'Code is valid';
+
+	/// en: 'Check their ID matches this name before releasing'
+	String get checkId => 'Check their ID matches this name before releasing';
+
+	/// en: 'Valid'
+	String get valid => 'Valid';
+
+	/// en: 'Named on the pickup code'
+	String get namedOnCode => 'Named on the pickup code';
+
+	/// en: 'Photo'
+	String get photo => 'Photo';
+
+	/// en: 'Collector'
+	String get collector => 'Collector';
+
+	/// en: 'Child'
+	String get child => 'Child';
+
+	/// en: 'Not on this phone yet'
+	String get childNotOnPhone => 'Not on this phone yet';
+
+	/// en: 'Today until {time}'
+	String todayUntil({required Object time}) => 'Today until ${time}';
+
+	/// en: 'Checked'
+	String get checked => 'Checked';
+
+	/// en: 'On this phone, offline'
+	String get onThisPhone => 'On this phone, offline';
+
+	/// en: 'Synced children list is out of date: please sync'
+	String get outOfDate => 'Synced children list is out of date: please sync';
+
+	/// en: 'I have checked their ID'
+	String get idChecked => 'I have checked their ID';
+
+	/// en: 'Confirm release'
+	String get confirmRelease => 'Confirm release';
+
+	/// en: 'Released to {name}'
+	String released({required Object name}) => 'Released to ${name}';
+
+	/// en: 'The release was not saved. Try again.'
+	String get notSaved => 'The release was not saved. Try again.';
+
+	/// en: 'Scan again'
+	String get scanAgain => 'Scan again';
+
+	/// en: 'Refused'
+	String get refused => 'Refused';
+
+	/// en: 'Do not release'
+	String get doNotRelease => 'Do not release';
+
+	/// en: '{date} at {time}'
+	String dateAtTime({required Object date, required Object time}) => '${date} at ${time}';
+
+	late final Translations$pickup$reasons$en reasons = Translations$pickup$reasons$en._(_root);
+}
+
+// Path: qr
+class Translations$qr$en {
+	Translations$qr$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Scan pickup code'
+	String get title => 'Scan pickup code';
+
+	/// en: 'Point the camera at the QR code the collector shows you.'
+	String get explain => 'Point the camera at the QR code the collector shows you.';
+
+	/// en: 'Kito is not allowed to use the camera. Allow it in your phone's settings, or phone the parent.'
+	String get cameraDenied => 'Kito is not allowed to use the camera. Allow it in your phone\'s settings, or phone the parent.';
+
+	/// en: 'The camera could not start. Phone the parent.'
+	String get cameraFailed => 'The camera could not start. Phone the parent.';
+
+	/// en: 'Enter code manually'
+	String get enterManually => 'Enter code manually';
+
+	/// en: 'Check code'
+	String get checkCode => 'Check code';
+}
+
 // Path: account
 class Translations$account$en {
 	Translations$account$en._(this._root);
@@ -519,6 +619,45 @@ class Translations$auth$errors$en {
 
 	/// en: 'Something went wrong. Please try again.'
 	String get unknown => 'Something went wrong. Please try again.';
+}
+
+// Path: pickup.reasons
+class Translations$pickup$reasons$en {
+	Translations$pickup$reasons$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'This phone has not synced recently enough. Sync on the Register tab, or phone the parent.'
+	String get notSynced => 'This phone has not synced recently enough. Sync on the Register tab, or phone the parent.';
+
+	/// en: 'This is not a genuine Kito pickup code.'
+	String get invalidCode => 'This is not a genuine Kito pickup code.';
+
+	/// en: 'This code has expired.'
+	String get expired => 'This code has expired.';
+
+	/// en: 'This code is only valid from {start}.'
+	String validFrom({required Object start}) => 'This code is only valid from ${start}.';
+
+	/// en: 'This code is not valid yet.'
+	String get notYetValid => 'This code is not valid yet.';
+
+	/// en: 'This code is for a different centre.'
+	String get wrongCentre => 'This code is for a different centre.';
+
+	/// en: 'The parent cancelled this code.'
+	String get cancelled => 'The parent cancelled this code.';
+
+	/// en: 'This code has already been used on this phone.'
+	String get alreadyUsed => 'This code has already been used on this phone.';
+
+	/// en: 'Typed codes cannot be checked yet. Scan the QR code, or phone the parent.'
+	String get typedCode => 'Typed codes cannot be checked yet. Scan the QR code, or phone the parent.';
+
+	/// en: 'This phone cannot check codes. Phone the parent.'
+	String get cannotCheck => 'This phone cannot check codes. Phone the parent.';
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -668,6 +807,42 @@ extension on Translations {
 			'pickupCode.backupCode' => 'Backup code',
 			'pickupCode.qrLabel' => ({required Object name}) => 'Pickup QR code for ${name}',
 			'pickupCode.validUntil' => ({required Object time}) => 'Valid until ${time}',
+			'pickup.validTitle' => 'Code is valid',
+			'pickup.checkId' => 'Check their ID matches this name before releasing',
+			'pickup.valid' => 'Valid',
+			'pickup.namedOnCode' => 'Named on the pickup code',
+			'pickup.photo' => 'Photo',
+			'pickup.collector' => 'Collector',
+			'pickup.child' => 'Child',
+			'pickup.childNotOnPhone' => 'Not on this phone yet',
+			'pickup.todayUntil' => ({required Object time}) => 'Today until ${time}',
+			'pickup.checked' => 'Checked',
+			'pickup.onThisPhone' => 'On this phone, offline',
+			'pickup.outOfDate' => 'Synced children list is out of date: please sync',
+			'pickup.idChecked' => 'I have checked their ID',
+			'pickup.confirmRelease' => 'Confirm release',
+			'pickup.released' => ({required Object name}) => 'Released to ${name}',
+			'pickup.notSaved' => 'The release was not saved. Try again.',
+			'pickup.scanAgain' => 'Scan again',
+			'pickup.refused' => 'Refused',
+			'pickup.doNotRelease' => 'Do not release',
+			'pickup.dateAtTime' => ({required Object date, required Object time}) => '${date} at ${time}',
+			'pickup.reasons.notSynced' => 'This phone has not synced recently enough. Sync on the Register tab, or phone the parent.',
+			'pickup.reasons.invalidCode' => 'This is not a genuine Kito pickup code.',
+			'pickup.reasons.expired' => 'This code has expired.',
+			'pickup.reasons.validFrom' => ({required Object start}) => 'This code is only valid from ${start}.',
+			'pickup.reasons.notYetValid' => 'This code is not valid yet.',
+			'pickup.reasons.wrongCentre' => 'This code is for a different centre.',
+			'pickup.reasons.cancelled' => 'The parent cancelled this code.',
+			'pickup.reasons.alreadyUsed' => 'This code has already been used on this phone.',
+			'pickup.reasons.typedCode' => 'Typed codes cannot be checked yet. Scan the QR code, or phone the parent.',
+			'pickup.reasons.cannotCheck' => 'This phone cannot check codes. Phone the parent.',
+			'qr.title' => 'Scan pickup code',
+			'qr.explain' => 'Point the camera at the QR code the collector shows you.',
+			'qr.cameraDenied' => 'Kito is not allowed to use the camera. Allow it in your phone\'s settings, or phone the parent.',
+			'qr.cameraFailed' => 'The camera could not start. Phone the parent.',
+			'qr.enterManually' => 'Enter code manually',
+			'qr.checkCode' => 'Check code',
 			'account.language' => 'Language',
 			_ => null,
 		};

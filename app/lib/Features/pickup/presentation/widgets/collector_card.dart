@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kito/core/theme/app_colors.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// Who is collecting the child, with room for their photo.
 class CollectorCard extends StatelessWidget {
@@ -10,6 +11,7 @@ class CollectorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -18,17 +20,17 @@ class CollectorCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const CircleAvatar(
+          CircleAvatar(
             radius: 32,
             backgroundColor: mist,
             child: Padding(
-              padding: EdgeInsets.all(8),
+              padding: const EdgeInsets.all(8),
               // Keeps the label inside the circle with large system text
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  'Photo',
-                  style: TextStyle(fontSize: 12, color: mutedColor),
+                  t.pickup.photo,
+                  style: const TextStyle(fontSize: 12, color: mutedColor),
                 ),
               ),
             ),
@@ -38,9 +40,9 @@ class CollectorCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Collector',
-                  style: TextStyle(fontSize: 12, color: mutedColor),
+                Text(
+                  t.pickup.collector,
+                  style: const TextStyle(fontSize: 12, color: mutedColor),
                 ),
                 Text(
                   name,

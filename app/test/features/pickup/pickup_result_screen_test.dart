@@ -119,7 +119,7 @@ void main() {
       ),
     );
     await openResult(tester, unknown);
-    expect(find.text(outOfDateWarning), findsOneWidget);
+    expect(find.text(t.pickup.outOfDate), findsOneWidget);
 
     await tester.tap(find.text('I have checked their ID'));
     await tester.pump();
@@ -128,7 +128,7 @@ void main() {
 
     expect(releases.released, [('code-1', 'child-1', true)]);
     expect(
-      find.text('Released to Test Collector. $outOfDateWarning'),
+      find.text('Released to Test Collector. ${t.pickup.outOfDate}'),
       findsOneWidget,
     );
   });

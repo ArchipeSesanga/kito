@@ -13,7 +13,9 @@ class PickupDetails {
   });
   final String codeId;
   final String childId;
-  final String childName;
+
+  /// Null when the child is not on this phone yet.
+  final String? childName;
   final String collectorName;
   final DateTime validUntil; // UTC
 

@@ -10,6 +10,7 @@ import 'package:kito/Features/register/presentation/widgets/sync_badge.dart';
 import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/helpers/sa_time.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
+import 'package:kito/i18n/strings.g.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 /// The teacher scans a collector's pickup code here.
@@ -87,6 +88,7 @@ class _PickupScannerScreenState extends ConsumerState<PickupScannerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     // Hidden tabs stay alive, so only run the camera while this one is shown
     final isVisible = TickerMode.valuesOf(context).enabled;
     final centreId = ref.watch(activeViewControllerProvider).value?.centreId;
@@ -101,10 +103,10 @@ class _PickupScannerScreenState extends ConsumerState<PickupScannerScreen> {
           children: [
             Semantics(
               header: true,
-              child: const Text(
-                'Scan pickup code',
+              child: Text(
+                t.qr.title,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   color: white,
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
@@ -114,10 +116,10 @@ class _PickupScannerScreenState extends ConsumerState<PickupScannerScreen> {
             const SizedBox(height: 8),
             Center(child: SyncBadge(centreId: centreId)),
             const SizedBox(height: 12),
-            const Text(
-              'Point the camera at the QR code the collector shows you.',
+            Text(
+              t.qr.explain,
               textAlign: TextAlign.center,
-              style: TextStyle(color: lineColor),
+              style: const TextStyle(color: lineColor),
             ),
             const SizedBox(height: 16),
             Center(
@@ -157,6 +159,7 @@ class _CameraProblem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     final denied = error.errorCode == MobileScannerErrorCode.permissionDenied;
 
     return Center(
@@ -165,9 +168,8 @@ class _CameraProblem extends StatelessWidget {
         padding: const EdgeInsets.all(24),
         child: Text(
           denied
-              ? 'Kito is not allowed to use the camera. Allow it in your '
-                    "phone's settings, or phone the parent."
-              : 'The camera could not start. Phone the parent.',
+              ? t.qr.cameraDenied
+              : t.qr.cameraFailed,
           textAlign: TextAlign.center,
           style: const TextStyle(color: white),
         ),

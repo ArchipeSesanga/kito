@@ -158,6 +158,48 @@
     "qrLabel": "Pickup QR code for {name}",
     "validUntil": "Valid until {time}"
   },
+  "pickup": {
+    "validTitle": "Code is valid",
+    "checkId": "Check their ID matches this name before releasing",
+    "valid": "Valid",
+    "namedOnCode": "Named on the pickup code",
+    "photo": "Photo",
+    "collector": "Collector",
+    "child": "Child",
+    "childNotOnPhone": "Not on this phone yet",
+    "todayUntil": "Today until {time}",
+    "checked": "Checked",
+    "onThisPhone": "On this phone, offline",
+    "outOfDate": "Synced children list is out of date: please sync",
+    "idChecked": "I have checked their ID",
+    "confirmRelease": "Confirm release",
+    "released": "Released to {name}",
+    "notSaved": "The release was not saved. Try again.",
+    "scanAgain": "Scan again",
+    "refused": "Refused",
+    "doNotRelease": "Do not release",
+    "dateAtTime": "{date} at {time}",
+    "reasons": {
+      "notSynced": "This phone has not synced recently enough. Sync on the Register tab, or phone the parent.",
+      "invalidCode": "This is not a genuine Kito pickup code.",
+      "expired": "This code has expired.",
+      "validFrom": "This code is only valid from {start}.",
+      "notYetValid": "This code is not valid yet.",
+      "wrongCentre": "This code is for a different centre.",
+      "cancelled": "The parent cancelled this code.",
+      "alreadyUsed": "This code has already been used on this phone.",
+      "typedCode": "Typed codes cannot be checked yet. Scan the QR code, or phone the parent.",
+      "cannotCheck": "This phone cannot check codes. Phone the parent."
+    }
+  },
+  "qr": {
+    "title": "Scan pickup code",
+    "explain": "Point the camera at the QR code the collector shows you.",
+    "cameraDenied": "Kito is not allowed to use the camera. Allow it in your phone's settings, or phone the parent.",
+    "cameraFailed": "The camera could not start. Phone the parent.",
+    "enterManually": "Enter code manually",
+    "checkCode": "Check code"
+  },
   "account": {
     "language": "Language"
   }

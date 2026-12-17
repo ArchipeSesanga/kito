@@ -45,6 +45,8 @@ class TranslationsFr with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$collectors$fr collectors = _Translations$collectors$fr._(_root);
 	@override late final _Translations$add$fr add = _Translations$add$fr._(_root);
 	@override late final _Translations$pickupCode$fr pickupCode = _Translations$pickupCode$fr._(_root);
+	@override late final _Translations$pickup$fr pickup = _Translations$pickup$fr._(_root);
+	@override late final _Translations$qr$fr qr = _Translations$qr$fr._(_root);
 	@override late final _Translations$account$fr account = _Translations$account$fr._(_root);
 }
 
@@ -243,6 +245,51 @@ class _Translations$pickupCode$fr implements Translations$pickupCode$en {
 	@override String validUntil({required Object time}) => 'Valable jusqu\'à ${time}';
 }
 
+// Path: pickup
+class _Translations$pickup$fr implements Translations$pickup$en {
+	_Translations$pickup$fr._(this._root);
+
+	final TranslationsFr _root; // ignore: unused_field
+
+	// Translations
+	@override String get validTitle => 'Code valable';
+	@override String get checkId => 'Vérifiez que sa pièce d\'identité correspond à ce nom avant de remettre l\'enfant';
+	@override String get valid => 'Valable';
+	@override String get namedOnCode => 'Nom indiqué sur le code de récupération';
+	@override String get photo => 'Photo';
+	@override String get collector => 'Délégué';
+	@override String get child => 'Enfant';
+	@override String get childNotOnPhone => 'Pas encore sur ce téléphone';
+	@override String todayUntil({required Object time}) => 'Aujourd\'hui jusqu\'à ${time}';
+	@override String get checked => 'Vérifié';
+	@override String get onThisPhone => 'Sur ce téléphone, hors ligne';
+	@override String get outOfDate => 'La liste des enfants n\'est plus à jour : veuillez synchroniser';
+	@override String get idChecked => 'J\'ai vérifié sa pièce d\'identité';
+	@override String get confirmRelease => 'Confirmer la remise';
+	@override String released({required Object name}) => 'Enfant remis à ${name}';
+	@override String get notSaved => 'La remise n\'a pas été enregistrée. Réessayez.';
+	@override String get scanAgain => 'Scanner à nouveau';
+	@override String get refused => 'Refusé';
+	@override String get doNotRelease => 'Ne remettez pas l\'enfant';
+	@override String dateAtTime({required Object date, required Object time}) => '${date} à ${time}';
+	@override late final _Translations$pickup$reasons$fr reasons = _Translations$pickup$reasons$fr._(_root);
+}
+
+// Path: qr
+class _Translations$qr$fr implements Translations$qr$en {
+	_Translations$qr$fr._(this._root);
+
+	final TranslationsFr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Scanner un code de récupération';
+	@override String get explain => 'Dirigez l\'appareil photo vers le QR code que le délégué vous montre.';
+	@override String get cameraDenied => 'Kito n\'est pas autorisé à utiliser l\'appareil photo. Autorisez-le dans les réglages du téléphone ou appelez le parent.';
+	@override String get cameraFailed => 'L\'appareil photo n\'a pas pu démarrer. Appelez le parent.';
+	@override String get enterManually => 'Saisir le code à la main';
+	@override String get checkCode => 'Vérifier le code';
+}
+
 // Path: account
 class _Translations$account$fr implements Translations$account$en {
 	_Translations$account$fr._(this._root);
@@ -272,6 +319,25 @@ class _Translations$auth$errors$fr implements Translations$auth$errors$en {
 	@override String get notAllowed => 'Ce mode de connexion n\'est pas activé.';
 	@override String get googleFailed => 'Impossible de se connecter avec Google. Veuillez réessayer.';
 	@override String get unknown => 'Une erreur s\'est produite. Veuillez réessayer.';
+}
+
+// Path: pickup.reasons
+class _Translations$pickup$reasons$fr implements Translations$pickup$reasons$en {
+	_Translations$pickup$reasons$fr._(this._root);
+
+	final TranslationsFr _root; // ignore: unused_field
+
+	// Translations
+	@override String get notSynced => 'Ce téléphone n\'a pas été synchronisé récemment. Synchronisez dans l\'onglet Présences ou appelez le parent.';
+	@override String get invalidCode => 'Ce n\'est pas un vrai code de récupération Kito.';
+	@override String get expired => 'Ce code a expiré.';
+	@override String validFrom({required Object start}) => 'Ce code n\'est valable qu\'à partir de : ${start}.';
+	@override String get notYetValid => 'Ce code n\'est pas encore valable.';
+	@override String get wrongCentre => 'Ce code est destiné à une autre crèche.';
+	@override String get cancelled => 'Le parent a annulé ce code.';
+	@override String get alreadyUsed => 'Ce code a déjà été utilisé sur ce téléphone.';
+	@override String get typedCode => 'Les codes saisis à la main ne peuvent pas encore être vérifiés. Scannez le QR code ou appelez le parent.';
+	@override String get cannotCheck => 'Ce téléphone ne peut pas vérifier les codes. Appelez le parent.';
 }
 
 /// The flat map containing all translations for locale <fr>.
@@ -421,6 +487,42 @@ extension on TranslationsFr {
 			'pickupCode.backupCode' => 'Code de secours',
 			'pickupCode.qrLabel' => ({required Object name}) => 'QR code de récupération pour ${name}',
 			'pickupCode.validUntil' => ({required Object time}) => 'Valable jusqu\'à ${time}',
+			'pickup.validTitle' => 'Code valable',
+			'pickup.checkId' => 'Vérifiez que sa pièce d\'identité correspond à ce nom avant de remettre l\'enfant',
+			'pickup.valid' => 'Valable',
+			'pickup.namedOnCode' => 'Nom indiqué sur le code de récupération',
+			'pickup.photo' => 'Photo',
+			'pickup.collector' => 'Délégué',
+			'pickup.child' => 'Enfant',
+			'pickup.childNotOnPhone' => 'Pas encore sur ce téléphone',
+			'pickup.todayUntil' => ({required Object time}) => 'Aujourd\'hui jusqu\'à ${time}',
+			'pickup.checked' => 'Vérifié',
+			'pickup.onThisPhone' => 'Sur ce téléphone, hors ligne',
+			'pickup.outOfDate' => 'La liste des enfants n\'est plus à jour : veuillez synchroniser',
+			'pickup.idChecked' => 'J\'ai vérifié sa pièce d\'identité',
+			'pickup.confirmRelease' => 'Confirmer la remise',
+			'pickup.released' => ({required Object name}) => 'Enfant remis à ${name}',
+			'pickup.notSaved' => 'La remise n\'a pas été enregistrée. Réessayez.',
+			'pickup.scanAgain' => 'Scanner à nouveau',
+			'pickup.refused' => 'Refusé',
+			'pickup.doNotRelease' => 'Ne remettez pas l\'enfant',
+			'pickup.dateAtTime' => ({required Object date, required Object time}) => '${date} à ${time}',
+			'pickup.reasons.notSynced' => 'Ce téléphone n\'a pas été synchronisé récemment. Synchronisez dans l\'onglet Présences ou appelez le parent.',
+			'pickup.reasons.invalidCode' => 'Ce n\'est pas un vrai code de récupération Kito.',
+			'pickup.reasons.expired' => 'Ce code a expiré.',
+			'pickup.reasons.validFrom' => ({required Object start}) => 'Ce code n\'est valable qu\'à partir de : ${start}.',
+			'pickup.reasons.notYetValid' => 'Ce code n\'est pas encore valable.',
+			'pickup.reasons.wrongCentre' => 'Ce code est destiné à une autre crèche.',
+			'pickup.reasons.cancelled' => 'Le parent a annulé ce code.',
+			'pickup.reasons.alreadyUsed' => 'Ce code a déjà été utilisé sur ce téléphone.',
+			'pickup.reasons.typedCode' => 'Les codes saisis à la main ne peuvent pas encore être vérifiés. Scannez le QR code ou appelez le parent.',
+			'pickup.reasons.cannotCheck' => 'Ce téléphone ne peut pas vérifier les codes. Appelez le parent.',
+			'qr.title' => 'Scanner un code de récupération',
+			'qr.explain' => 'Dirigez l\'appareil photo vers le QR code que le délégué vous montre.',
+			'qr.cameraDenied' => 'Kito n\'est pas autorisé à utiliser l\'appareil photo. Autorisez-le dans les réglages du téléphone ou appelez le parent.',
+			'qr.cameraFailed' => 'L\'appareil photo n\'a pas pu démarrer. Appelez le parent.',
+			'qr.enterManually' => 'Saisir le code à la main',
+			'qr.checkCode' => 'Vérifier le code',
 			'account.language' => 'Langue',
 			_ => null,
 		};

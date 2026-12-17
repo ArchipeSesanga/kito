@@ -158,6 +158,48 @@
     "qrLabel": "QR code de récupération pour {name}",
     "validUntil": "Valable jusqu'à {time}"
   },
+  "pickup": {
+    "validTitle": "Code valable",
+    "checkId": "Vérifiez que sa pièce d'identité correspond à ce nom avant de remettre l'enfant",
+    "valid": "Valable",
+    "namedOnCode": "Nom indiqué sur le code de récupération",
+    "photo": "Photo",
+    "collector": "Délégué",
+    "child": "Enfant",
+    "childNotOnPhone": "Pas encore sur ce téléphone",
+    "todayUntil": "Aujourd'hui jusqu'à {time}",
+    "checked": "Vérifié",
+    "onThisPhone": "Sur ce téléphone, hors ligne",
+    "outOfDate": "La liste des enfants n'est plus à jour : veuillez synchroniser",
+    "idChecked": "J'ai vérifié sa pièce d'identité",
+    "confirmRelease": "Confirmer la remise",
+    "released": "Enfant remis à {name}",
+    "notSaved": "La remise n'a pas été enregistrée. Réessayez.",
+    "scanAgain": "Scanner à nouveau",
+    "refused": "Refusé",
+    "doNotRelease": "Ne remettez pas l'enfant",
+    "dateAtTime": "{date} à {time}",
+    "reasons": {
+      "notSynced": "Ce téléphone n'a pas été synchronisé récemment. Synchronisez dans l'onglet Présences ou appelez le parent.",
+      "invalidCode": "Ce n'est pas un vrai code de récupération Kito.",
+      "expired": "Ce code a expiré.",
+      "validFrom": "Ce code n'est valable qu'à partir de : {start}.",
+      "notYetValid": "Ce code n'est pas encore valable.",
+      "wrongCentre": "Ce code est destiné à une autre crèche.",
+      "cancelled": "Le parent a annulé ce code.",
+      "alreadyUsed": "Ce code a déjà été utilisé sur ce téléphone.",
+      "typedCode": "Les codes saisis à la main ne peuvent pas encore être vérifiés. Scannez le QR code ou appelez le parent.",
+      "cannotCheck": "Ce téléphone ne peut pas vérifier les codes. Appelez le parent."
+    }
+  },
+  "qr": {
+    "title": "Scanner un code de récupération",
+    "explain": "Dirigez l'appareil photo vers le QR code que le délégué vous montre.",
+    "cameraDenied": "Kito n'est pas autorisé à utiliser l'appareil photo. Autorisez-le dans les réglages du téléphone ou appelez le parent.",
+    "cameraFailed": "L'appareil photo n'a pas pu démarrer. Appelez le parent.",
+    "enterManually": "Saisir le code à la main",
+    "checkCode": "Vérifier le code"
+  },
   "account": {
     "language": "Langue"
   }
