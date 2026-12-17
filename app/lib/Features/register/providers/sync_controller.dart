@@ -4,7 +4,7 @@ import 'package:kito/Features/register/providers/outbox_uploader.dart';
 import 'package:kito/core/api/api_client.dart';
 import 'package:kito/core/db/app_database.dart';
 import 'package:kito/core/db/db_providers.dart';
-import 'package:kito/core/sa_time.dart';
+import 'package:kito/core/helpers/sa_time.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'sync_controller.g.dart';

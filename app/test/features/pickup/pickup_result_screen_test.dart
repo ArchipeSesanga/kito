@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kito/Features/pickup/domain/pickup_check_result.dart';
 import 'package:kito/Features/pickup/presentation/pickup_result_screen.dart';
 import 'package:kito/Features/pickup/providers/release_controller.dart';
-import 'package:kito/core/sa_time.dart';
+import 'package:kito/core/helpers/sa_time.dart';
 
 import '../../helpers/screen.dart';
 

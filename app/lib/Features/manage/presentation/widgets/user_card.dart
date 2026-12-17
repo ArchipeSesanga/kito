@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kito/Features/manage/presentation/widgets/initials_avatar.dart';
+import 'package:kito/core/widgets/initials_avatar.dart';
 import 'package:kito/api/generated/api_client.dart';
 import 'package:kito/core/theme/app_colors.dart';
 

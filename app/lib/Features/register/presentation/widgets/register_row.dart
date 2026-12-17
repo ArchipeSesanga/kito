@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:kito/Features/register/providers/register_providers.dart';
 import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/db/app_database.dart';
-import 'package:kito/core/sa_time.dart';
+import 'package:kito/core/helpers/sa_time.dart';
 
 /// One child in the register, with the button that fits their status.
 class RegisterRow extends StatelessWidget {

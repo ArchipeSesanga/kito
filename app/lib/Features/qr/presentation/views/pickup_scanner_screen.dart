@@ -8,7 +8,7 @@ import 'package:kito/Features/pickup/providers/pickup_checker_provider.dart';
 import 'package:kito/Features/qr/presentation/widgets/scan_frame.dart';
 import 'package:kito/Features/register/presentation/widgets/sync_badge.dart';
 import 'package:kito/core/theme/app_colors.dart';
-import 'package:kito/core/sa_time.dart';
+import 'package:kito/core/helpers/sa_time.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 

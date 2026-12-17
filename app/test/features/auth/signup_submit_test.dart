@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kito/Features/auth/presentation/views/signup.dart';
-import 'package:kito/Features/auth/presentation/widgets/auth_text_field.dart';
+import 'package:kito/core/widgets/auth_text_field.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/core/api/api_client.dart';
 import 'package:mocktail/mocktail.dart';

@@ -13,7 +13,7 @@ import 'package:kito/core/api/api_client.dart';
 import 'package:kito/core/db/app_database.dart';
 import 'package:kito/core/db/db_providers.dart';
 import 'package:kito/core/helpers/device_id.dart';
-import 'package:kito/core/sa_time.dart';
+import 'package:kito/core/helpers/sa_time.dart';
 
 /// Answers every request with the same JSON.
 class _FakeServer implements HttpClientAdapter {

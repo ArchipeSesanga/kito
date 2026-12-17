@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/Features/pickup/domain/pickup_checker.dart';
 import 'package:kito/core/db/db_providers.dart';
-import 'package:kito/core/sa_time.dart';
+import 'package:kito/core/helpers/sa_time.dart';
 
 /// The checker, with the public key loaded from the app's assets.
 final pickupCheckerProvider = FutureProvider<PickupChecker>((ref) async {

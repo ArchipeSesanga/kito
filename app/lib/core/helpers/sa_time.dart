@@ -9,6 +9,11 @@ part 'sa_time.g.dart';
 DateTime toSaTime(DateTime moment) =>
     moment.toUtc().add(const Duration(hours: 2));
 
+/// The moment, in UTC, when South African clocks show this day and time.
+/// The opposite of [toSaTime].
+DateTime fromSaTime(int year, int month, int day, int hour, int minute) =>
+    DateTime.utc(year, month, day, hour - 2, minute);
+
 /// True when both moments fall on the same South African day.
 bool sameSaDay(DateTime a, DateTime b) {
   final x = toSaTime(a);

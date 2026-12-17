@@ -10,7 +10,7 @@ import 'package:kito/Features/register/providers/register_providers.dart';
 import 'package:kito/Features/register/providers/sync_controller.dart';
 import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/db/app_database.dart';
-import 'package:kito/core/sa_time.dart';
+import 'package:kito/core/helpers/sa_time.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
 
 //TODO: later it must become Attendance 

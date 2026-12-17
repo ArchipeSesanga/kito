@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/Features/account/presentation/widgets/log_out_button.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
-import 'package:kito/Features/auth/presentation/widgets/auth_text_field.dart';
+import 'package:kito/core/widgets/auth_text_field.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/api/generated/api_client.dart';
 import 'package:kito/core/api/api_client.dart';

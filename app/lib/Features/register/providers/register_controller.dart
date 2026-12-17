@@ -7,7 +7,7 @@ import 'package:kito/core/db/app_database.dart';
 import 'package:kito/core/db/db_providers.dart';
 import 'package:kito/core/helpers/device_id.dart';
 import 'package:kito/core/helpers/ids.dart';
-import 'package:kito/core/sa_time.dart';
+import 'package:kito/core/helpers/sa_time.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'register_controller.g.dart';

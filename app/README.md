@@ -227,10 +227,9 @@ lib/
     router/              Which screen shows for which address, and the bottom bars
     api/                 The HTTP client: adds the Firebase token to every request
     db/                  The phone's database: tables, encryption, and wiping it on log out
-    app_colors.dart      The brand colours. Use these, never hex codes in widgets
-    sa_time.dart         South African dates and times for the screen
-    helpers/             Ids made on the phone, the device id
-    widgets/             Shared widgets: the app bar, the main button
+    theme/               The brand colours. Use these, never hex codes in widgets
+    helpers/             South African dates and times, ids made on the phone, the device id
+    widgets/             Shared widgets: the app bar, the main button, text fields, initials
   Features/              One folder per area, each split into:
     <feature>/data/            Talking to the API (repositories)
     <feature>/domain/          Rules with no Flutter in them (like the pickup code check)
@@ -261,9 +260,9 @@ assets/
 - **The screens are not the security.** The active view and admin-only buttons only hide things.
   The API decides who may do what.
 - **No names, emails or tokens in logs.** Only ids, and the error's type. This is children's data (POPIA).
-- **Store times in UTC, show them in South African time** (`saClock`, `saDate` in `core/sa_time.dart`).
+- **Store times in UTC, show them in South African time** (`saClock`, `saDate` in `core/helpers/sa_time.dart`).
 - **Ids for uploads are made on the phone** (`newId()`), and kept when retrying.
-- **Colours come from `core/app_colors.dart`.** Orange (`sparkOrange`) is for shapes and badges, never for text on white.
+- **Colours come from `core/theme/app_colors.dart`.** Orange (`sparkOrange`) is for shapes and badges, never for text on white.
 - **Comments in plain English**, so anyone on the team can follow the code.
 
 ## Common tasks

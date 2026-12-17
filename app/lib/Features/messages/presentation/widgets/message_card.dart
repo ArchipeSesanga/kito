@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kito/api/generated/api_client.dart';
 import 'package:kito/core/theme/app_colors.dart';
-import 'package:kito/core/sa_time.dart';
+import 'package:kito/core/helpers/sa_time.dart';
 
 /// One message from Kito.
 class MessageCard extends StatelessWidget {

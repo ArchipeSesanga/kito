@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:kito/Features/manage/presentation/widgets/initials_avatar.dart';
+import 'package:kito/core/widgets/initials_avatar.dart';
 import 'package:kito/Features/manage/presentation/widgets/user_picker.dart';
 import 'package:kito/Features/manage/providers/manage_providers.dart';
 import 'package:kito/api/generated/api_client.dart';

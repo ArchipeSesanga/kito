@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kito/Features/add/presentation/views/add.dart';
 import 'package:kito/Features/add/presentation/widgets/delegate_tile.dart';
 import 'package:kito/Features/add/providers/my_delegates_provider.dart';
-import 'package:kito/Features/auth/presentation/widgets/auth_text_field.dart';
+import 'package:kito/core/widgets/auth_text_field.dart';
 import 'package:kito/api/generated/api_client.dart';
 import 'package:kito/core/api/api_client.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';

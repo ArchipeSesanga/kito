@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
-import 'package:kito/Features/manage/presentation/widgets/initials_avatar.dart';
+import 'package:kito/core/widgets/initials_avatar.dart';
 import 'package:kito/Features/manage/presentation/widgets/send_message_dialog.dart';
 import 'package:kito/Features/manage/presentation/widgets/user_card.dart';
 import 'package:kito/Features/manage/providers/manage_providers.dart';

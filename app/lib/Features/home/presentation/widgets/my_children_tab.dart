@@ -7,7 +7,7 @@ import 'package:kito/Features/home/presentation/widgets/card_list.dart';
 import 'package:kito/Features/home/presentation/widgets/child_card.dart';
 import 'package:kito/Features/home/presentation/widgets/not_linked.dart';
 import 'package:kito/Features/home/providers/my_children_provider.dart';
-import 'package:kito/core/sa_time.dart';
+import 'package:kito/core/helpers/sa_time.dart';
 
 /// The "My children" tab on Home.
 class MyChildrenTab extends ConsumerWidget {

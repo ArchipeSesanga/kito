@@ -8,7 +8,7 @@ import 'package:kito/Features/add/providers/my_delegates_provider.dart';
 import 'package:kito/api/generated/api_client.dart';
 import 'package:kito/core/api/api_client.dart';
 import 'package:kito/core/theme/app_colors.dart';
-import 'package:kito/core/sa_time.dart';
+import 'package:kito/core/helpers/sa_time.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
 import 'package:kito/core/widgets/kito_button.dart';
 
@@ -81,13 +81,11 @@ class _NewPickupCodeState extends ConsumerState<NewPickupCode> {
       return;
     }
 
-    // The API wants text such as "09:05", so add the leading zero
-    // South Africa is 2 hours ahead of UTC, all year
-    final end = DateTime.utc(
+    final end = fromSaTime(
       _date.year,
       _date.month,
       _date.day,
-      _until.hour - 2,
+      _until.hour,
       _until.minute,
     );
     if (!end.isAfter(ref.read(clockProvider)())) {
@@ -101,6 +99,7 @@ class _NewPickupCodeState extends ConsumerState<NewPickupCode> {
       return;
     }
 
+    // The API wants text such as "09:05", so add the leading zero
     String two(int n) => n.toString().padLeft(2, '0');
     String clock(TimeOfDay t) => '${two(t.hour)}:${two(t.minute)}';
 
