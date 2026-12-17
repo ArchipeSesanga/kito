@@ -45,6 +45,43 @@
     "scan": "Scanner",
     "manage": "Gestion"
   },
+  "auth": {
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "confirmPassword": "Confirmer le mot de passe",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "fullName": "Nom complet",
+    "appIdHint": "Identifiant Kito (ex. thandi1)",
+    "login": "Se connecter",
+    "signUp": "S'inscrire",
+    "goToSignUp": "Pas encore de compte ? S'inscrire",
+    "goToLogin": "Déjà un compte ? Se connecter",
+    "or": "ou",
+    "continueWithGoogle": "Continuer avec Google",
+    "continueWithApple": "Continuer avec Apple",
+    "enterNameAndAppId": "Veuillez saisir votre nom et un identifiant Kito.",
+    "enterEmailAndPassword": "Veuillez saisir votre e-mail et votre mot de passe.",
+    "passwordsDontMatch": "Les mots de passe ne correspondent pas.",
+    "profileNotSaved": "Impossible d'enregistrer votre profil.",
+    "loginWithoutProfile": "Votre compte a été créé, mais votre profil n'a pas été enregistré.",
+    "profileInvalid": "Vérifiez votre nom et votre identifiant Kito. L'identifiant doit contenir de 3 à 30 lettres ou chiffres.",
+    "profileTaken": "Cet identifiant Kito ou cet e-mail est déjà utilisé. Essayez-en un autre.",
+    "errors": {
+      "invalidEmail": "L'adresse e-mail n'est pas valable.",
+      "userDisabled": "Ce compte a été désactivé.",
+      "userNotFound": "Aucun compte trouvé avec cet e-mail.",
+      "wrongPassword": "E-mail ou mot de passe incorrect. Veuillez réessayer.",
+      "tooManyRequests": "Trop de tentatives. Veuillez réessayer plus tard.",
+      "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
+      "noInternet": "Pas de connexion Internet. Vérifiez votre réseau.",
+      "emailInUse": "Cet e-mail est déjà utilisé. Essayez de vous connecter.",
+      "weakPassword": "Le mot de passe doit contenir au moins 6 caractères.",
+      "notAllowed": "Ce mode de connexion n'est pas activé.",
+      "googleFailed": "Impossible de se connecter avec Google. Veuillez réessayer.",
+      "unknown": "Une erreur s'est produite. Veuillez réessayer."
+    }
+  },
   "account": {
     "language": "Langue"
   }

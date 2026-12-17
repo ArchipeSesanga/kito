@@ -6,6 +6,7 @@ import 'package:kito/Features/account/data/profile_repository.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/Features/auth/providers/sign_up_controller.dart';
+import 'package:kito/i18n/strings.g.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/fake_auth.dart';
@@ -85,7 +86,10 @@ void main() {
         () async => throw refusal(status, {'detail': 'That App ID is taken.'}),
       );
 
-      expect(await signUp(), 'That App ID is taken.');
+      expect(
+        await signUp(),
+        status == 400 ? t.auth.profileInvalid : t.auth.profileTaken,
+      );
 
       verify(login.delete).called(1);
       expect(container.read(signingUpProvider), isFalse);

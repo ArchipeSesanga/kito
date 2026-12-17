@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:kito/core/theme/app_colors.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 class Onboarding extends StatelessWidget {
   const new({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     return Scaffold(
       backgroundColor: night,
       body: Column(
@@ -36,7 +38,7 @@ class Onboarding extends StatelessWidget {
                     foregroundColor: white,
                     minimumSize: const Size.fromHeight(52),
                   ),
-                  child: const Text('Login'),
+                  child: Text(t.auth.login),
                 ),
                 const SizedBox(height: 16),
                 ElevatedButton(
@@ -48,7 +50,7 @@ class Onboarding extends StatelessWidget {
                     foregroundColor: gatePurple,
                     minimumSize: const Size.fromHeight(52),
                   ),
-                  child: const Text('Sign up'),
+                  child: Text(t.auth.signUp),
                 ),
               ],
             ),

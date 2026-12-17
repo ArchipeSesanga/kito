@@ -6,6 +6,7 @@ import 'package:kito/Features/auth/providers/sign_up_controller.dart';
 import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/widgets/auth_text_field.dart';
 import 'package:kito/core/widgets/kito_button.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 class Signup extends ConsumerStatefulWidget {
   const new({super.key});
@@ -49,15 +50,15 @@ class _SignupState extends ConsumerState<Signup> {
 
     // Check what we can before asking Firebase
     if (name.isEmpty || appId.isEmpty) {
-      show('Please enter your name and an App ID.');
+      show(t.auth.enterNameAndAppId);
       return;
     }
     if (email.isEmpty || password.isEmpty) {
-      show('Please enter your email and password.');
+      show(t.auth.enterEmailAndPassword);
       return;
     }
     if (password != _confirmController.text) {
-      show('The passwords do not match.');
+      show(t.auth.passwordsDontMatch);
       return;
     }
 
@@ -77,6 +78,7 @@ class _SignupState extends ConsumerState<Signup> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     return Scaffold(
       backgroundColor: night,
       // Fills the screen, and still scrolls when the keyboard is open
@@ -108,35 +110,35 @@ class _SignupState extends ConsumerState<Signup> {
                       children: [
                         AuthTextField(
                           controller: _nameController,
-                          hintText: 'Full name',
+                          hintText: t.auth.fullName,
                           keyboardType: TextInputType.name,
                         ),
                         const SizedBox(height: 16),
                         AuthTextField(
                           controller: _appIdController,
-                          hintText: 'App ID (e.g. thandi1)',
+                          hintText: t.auth.appIdHint,
                         ),
                         const SizedBox(height: 16),
                         AuthTextField(
                           controller: _emailController,
-                          hintText: 'Email',
+                          hintText: t.auth.email,
                           keyboardType: TextInputType.emailAddress,
                         ),
                         const SizedBox(height: 16),
                         AuthTextField(
                           controller: _passwordController,
-                          hintText: 'Password',
+                          hintText: t.auth.password,
                           obscureText: true,
                         ),
                         const SizedBox(height: 16),
                         AuthTextField(
                           controller: _confirmController,
-                          hintText: 'Confirm password',
+                          hintText: t.auth.confirmPassword,
                           obscureText: true,
                         ),
                         const SizedBox(height: 24),
                         KitoButton(
-                          label: 'Sign up',
+                          label: t.auth.signUp,
                           isLoading: _isLoading,
                           onPressed: _signUp,
                         ),
@@ -145,7 +147,7 @@ class _SignupState extends ConsumerState<Signup> {
                         TextButton(
                           onPressed: () => context.go('/login'),
                           style: TextButton.styleFrom(foregroundColor: white),
-                          child: const Text('Already have an account? Log in'),
+                          child: Text(t.auth.goToLogin),
                         ),
                       ],
                     ),

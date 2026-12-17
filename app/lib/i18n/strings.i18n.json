@@ -45,6 +45,43 @@
     "scan": "Scan",
     "manage": "Manage"
   },
+  "auth": {
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "fullName": "Full name",
+    "appIdHint": "App ID (e.g. thandi1)",
+    "login": "Login",
+    "signUp": "Sign up",
+    "goToSignUp": "Don't have an account? Sign up",
+    "goToLogin": "Already have an account? Log in",
+    "or": "or",
+    "continueWithGoogle": "Continue with Google",
+    "continueWithApple": "Continue with Apple",
+    "enterNameAndAppId": "Please enter your name and an App ID.",
+    "enterEmailAndPassword": "Please enter your email and password.",
+    "passwordsDontMatch": "The passwords do not match.",
+    "profileNotSaved": "Could not save your profile.",
+    "loginWithoutProfile": "Your login was created, but your profile was not saved.",
+    "profileInvalid": "Check your name and App ID. The App ID must be 3 to 30 letters or numbers.",
+    "profileTaken": "This App ID or email is already used. Try a different one.",
+    "errors": {
+      "invalidEmail": "The email address is not valid.",
+      "userDisabled": "This account has been disabled.",
+      "userNotFound": "No user found with this email.",
+      "wrongPassword": "Incorrect password or email. Please try again.",
+      "tooManyRequests": "Too many requests. Please try again later.",
+      "sessionExpired": "Session expired. Please log in again.",
+      "noInternet": "No internet connection. Please check your network.",
+      "emailInUse": "This email is already registered. Try Logging In.",
+      "weakPassword": "Password should be at least 6 characters.",
+      "notAllowed": "This way of signing in is not enabled.",
+      "googleFailed": "Could not sign in with Google. Please try again.",
+      "unknown": "Something went wrong. Please try again."
+    }
+  },
   "account": {
     "language": "Language"
   }

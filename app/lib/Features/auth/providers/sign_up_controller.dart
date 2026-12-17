@@ -3,6 +3,7 @@ import 'package:kito/Features/account/data/profile_repository.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/auth/providers/auth_providers.dart';
 import 'package:kito/core/api/api_error.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 final signUpControllerProvider = Provider<SignUpController>(
   SignUpController.new,
@@ -37,9 +38,9 @@ class SignUpController {
         if (status == 400 || status == 409) {
           // The API refused, so remove the login to let them try again
           await credential?.user?.delete();
-          return apiDetail(e) ?? 'Could not save your profile.';
+          return status == 400 ? t.auth.profileInvalid : t.auth.profileTaken;
         }
-        return 'Your login was created, but your profile was not saved.';
+        return t.auth.loginWithoutProfile;
       }
       // The profile exists now, so load it again
       _ref.invalidate(meProvider);

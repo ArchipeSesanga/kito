@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 class AuthServices {
   final _auth = FirebaseAuth.instance;
@@ -86,7 +87,7 @@ class AuthServices {
       // Firebase, so keep the reason in the log
       debugPrint('Google sign-in: ${e.code.name} ${e.description}');
       if (e.code == GoogleSignInExceptionCode.canceled) return null;
-      throw Exception('Could not sign in with Google. Please try again.');
+      throw Exception(t.auth.errors.googleFailed);
     } on FirebaseAuthException catch (e) {
       throw _handleFirebaseError(e);
     }
@@ -96,29 +97,29 @@ class AuthServices {
     debugPrint('Firebase error code: ${e.code}');
     switch (e.code) {
       case 'invalid-email':
-        return Exception('The email address is not valid.');
+        return Exception(t.auth.errors.invalidEmail);
       case 'user-disabled':
-        return Exception('This account has been disabled.');
+        return Exception(t.auth.errors.userDisabled);
       case 'user-not-found':
-        return Exception('No user found with this email.');
+        return Exception(t.auth.errors.userNotFound);
       case 'wrong-password':
       case 'invalid-credential':
       case 'INVALID_LOGIN_CREDENTIALS':
-        return Exception('Incorrect password or email. Please try again.');
+        return Exception(t.auth.errors.wrongPassword);
       case 'too-many-requests':
-        return Exception('Too many requests. Please try again later.');
+        return Exception(t.auth.errors.tooManyRequests);
       case 'user-token-expired':
-        return Exception('Session expired. Please log in again.');
+        return Exception(t.auth.errors.sessionExpired);
       case 'network-request-failed':
-        return Exception('No internet connection. Please check your network.');
+        return Exception(t.auth.errors.noInternet);
       case 'email-already-in-use':
-        return Exception('This email is already registered. Try Logging In.');
+        return Exception(t.auth.errors.emailInUse);
       case 'weak-password':
-        return Exception('Password should be at least 6 characters.');
+        return Exception(t.auth.errors.weakPassword);
       case 'operation-not-allowed':
-        return Exception('This way of signing in is not enabled.');
+        return Exception(t.auth.errors.notAllowed);
       default:
-        return Exception('Something went wrong. Please try again.');
+        return Exception(t.auth.errors.unknown);
     }
   }
 

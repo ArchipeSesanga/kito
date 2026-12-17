@@ -43,6 +43,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	// Translations
 	late final Translations$common$en common = Translations$common$en._(_root);
 	late final Translations$nav$en nav = Translations$nav$en._(_root);
+	late final Translations$auth$en auth = Translations$auth$en._(_root);
 	late final Translations$account$en account = Translations$account$en._(_root);
 }
 
@@ -145,6 +146,80 @@ class Translations$nav$en {
 	String get manage => 'Manage';
 }
 
+// Path: auth
+class Translations$auth$en {
+	Translations$auth$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Email'
+	String get email => 'Email';
+
+	/// en: 'Password'
+	String get password => 'Password';
+
+	/// en: 'Confirm password'
+	String get confirmPassword => 'Confirm password';
+
+	/// en: 'Show password'
+	String get showPassword => 'Show password';
+
+	/// en: 'Hide password'
+	String get hidePassword => 'Hide password';
+
+	/// en: 'Full name'
+	String get fullName => 'Full name';
+
+	/// en: 'App ID (e.g. thandi1)'
+	String get appIdHint => 'App ID (e.g. thandi1)';
+
+	/// en: 'Login'
+	String get login => 'Login';
+
+	/// en: 'Sign up'
+	String get signUp => 'Sign up';
+
+	/// en: 'Don't have an account? Sign up'
+	String get goToSignUp => 'Don\'t have an account? Sign up';
+
+	/// en: 'Already have an account? Log in'
+	String get goToLogin => 'Already have an account? Log in';
+
+	/// en: 'or'
+	String get or => 'or';
+
+	/// en: 'Continue with Google'
+	String get continueWithGoogle => 'Continue with Google';
+
+	/// en: 'Continue with Apple'
+	String get continueWithApple => 'Continue with Apple';
+
+	/// en: 'Please enter your name and an App ID.'
+	String get enterNameAndAppId => 'Please enter your name and an App ID.';
+
+	/// en: 'Please enter your email and password.'
+	String get enterEmailAndPassword => 'Please enter your email and password.';
+
+	/// en: 'The passwords do not match.'
+	String get passwordsDontMatch => 'The passwords do not match.';
+
+	/// en: 'Could not save your profile.'
+	String get profileNotSaved => 'Could not save your profile.';
+
+	/// en: 'Your login was created, but your profile was not saved.'
+	String get loginWithoutProfile => 'Your login was created, but your profile was not saved.';
+
+	/// en: 'Check your name and App ID. The App ID must be 3 to 30 letters or numbers.'
+	String get profileInvalid => 'Check your name and App ID. The App ID must be 3 to 30 letters or numbers.';
+
+	/// en: 'This App ID or email is already used. Try a different one.'
+	String get profileTaken => 'This App ID or email is already used. Try a different one.';
+
+	late final Translations$auth$errors$en errors = Translations$auth$errors$en._(_root);
+}
+
 // Path: account
 class Translations$account$en {
 	Translations$account$en._(this._root);
@@ -155,6 +230,51 @@ class Translations$account$en {
 
 	/// en: 'Language'
 	String get language => 'Language';
+}
+
+// Path: auth.errors
+class Translations$auth$errors$en {
+	Translations$auth$errors$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'The email address is not valid.'
+	String get invalidEmail => 'The email address is not valid.';
+
+	/// en: 'This account has been disabled.'
+	String get userDisabled => 'This account has been disabled.';
+
+	/// en: 'No user found with this email.'
+	String get userNotFound => 'No user found with this email.';
+
+	/// en: 'Incorrect password or email. Please try again.'
+	String get wrongPassword => 'Incorrect password or email. Please try again.';
+
+	/// en: 'Too many requests. Please try again later.'
+	String get tooManyRequests => 'Too many requests. Please try again later.';
+
+	/// en: 'Session expired. Please log in again.'
+	String get sessionExpired => 'Session expired. Please log in again.';
+
+	/// en: 'No internet connection. Please check your network.'
+	String get noInternet => 'No internet connection. Please check your network.';
+
+	/// en: 'This email is already registered. Try Logging In.'
+	String get emailInUse => 'This email is already registered. Try Logging In.';
+
+	/// en: 'Password should be at least 6 characters.'
+	String get weakPassword => 'Password should be at least 6 characters.';
+
+	/// en: 'This way of signing in is not enabled.'
+	String get notAllowed => 'This way of signing in is not enabled.';
+
+	/// en: 'Could not sign in with Google. Please try again.'
+	String get googleFailed => 'Could not sign in with Google. Please try again.';
+
+	/// en: 'Something went wrong. Please try again.'
+	String get unknown => 'Something went wrong. Please try again.';
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -203,6 +323,39 @@ extension on Translations {
 			'nav.register' => 'Register',
 			'nav.scan' => 'Scan',
 			'nav.manage' => 'Manage',
+			'auth.email' => 'Email',
+			'auth.password' => 'Password',
+			'auth.confirmPassword' => 'Confirm password',
+			'auth.showPassword' => 'Show password',
+			'auth.hidePassword' => 'Hide password',
+			'auth.fullName' => 'Full name',
+			'auth.appIdHint' => 'App ID (e.g. thandi1)',
+			'auth.login' => 'Login',
+			'auth.signUp' => 'Sign up',
+			'auth.goToSignUp' => 'Don\'t have an account? Sign up',
+			'auth.goToLogin' => 'Already have an account? Log in',
+			'auth.or' => 'or',
+			'auth.continueWithGoogle' => 'Continue with Google',
+			'auth.continueWithApple' => 'Continue with Apple',
+			'auth.enterNameAndAppId' => 'Please enter your name and an App ID.',
+			'auth.enterEmailAndPassword' => 'Please enter your email and password.',
+			'auth.passwordsDontMatch' => 'The passwords do not match.',
+			'auth.profileNotSaved' => 'Could not save your profile.',
+			'auth.loginWithoutProfile' => 'Your login was created, but your profile was not saved.',
+			'auth.profileInvalid' => 'Check your name and App ID. The App ID must be 3 to 30 letters or numbers.',
+			'auth.profileTaken' => 'This App ID or email is already used. Try a different one.',
+			'auth.errors.invalidEmail' => 'The email address is not valid.',
+			'auth.errors.userDisabled' => 'This account has been disabled.',
+			'auth.errors.userNotFound' => 'No user found with this email.',
+			'auth.errors.wrongPassword' => 'Incorrect password or email. Please try again.',
+			'auth.errors.tooManyRequests' => 'Too many requests. Please try again later.',
+			'auth.errors.sessionExpired' => 'Session expired. Please log in again.',
+			'auth.errors.noInternet' => 'No internet connection. Please check your network.',
+			'auth.errors.emailInUse' => 'This email is already registered. Try Logging In.',
+			'auth.errors.weakPassword' => 'Password should be at least 6 characters.',
+			'auth.errors.notAllowed' => 'This way of signing in is not enabled.',
+			'auth.errors.googleFailed' => 'Could not sign in with Google. Please try again.',
+			'auth.errors.unknown' => 'Something went wrong. Please try again.',
 			'account.language' => 'Language',
 			_ => null,
 		};

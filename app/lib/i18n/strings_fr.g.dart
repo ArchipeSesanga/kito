@@ -40,6 +40,7 @@ class TranslationsFr with BaseTranslations<AppLocale, Translations> implements T
 	// Translations
 	@override late final _Translations$common$fr common = _Translations$common$fr._(_root);
 	@override late final _Translations$nav$fr nav = _Translations$nav$fr._(_root);
+	@override late final _Translations$auth$fr auth = _Translations$auth$fr._(_root);
 	@override late final _Translations$account$fr account = _Translations$account$fr._(_root);
 }
 
@@ -103,6 +104,37 @@ class _Translations$nav$fr implements Translations$nav$en {
 	@override String get manage => 'Gestion';
 }
 
+// Path: auth
+class _Translations$auth$fr implements Translations$auth$en {
+	_Translations$auth$fr._(this._root);
+
+	final TranslationsFr _root; // ignore: unused_field
+
+	// Translations
+	@override String get email => 'E-mail';
+	@override String get password => 'Mot de passe';
+	@override String get confirmPassword => 'Confirmer le mot de passe';
+	@override String get showPassword => 'Afficher le mot de passe';
+	@override String get hidePassword => 'Masquer le mot de passe';
+	@override String get fullName => 'Nom complet';
+	@override String get appIdHint => 'Identifiant Kito (ex. thandi1)';
+	@override String get login => 'Se connecter';
+	@override String get signUp => 'S\'inscrire';
+	@override String get goToSignUp => 'Pas encore de compte ? S\'inscrire';
+	@override String get goToLogin => 'Déjà un compte ? Se connecter';
+	@override String get or => 'ou';
+	@override String get continueWithGoogle => 'Continuer avec Google';
+	@override String get continueWithApple => 'Continuer avec Apple';
+	@override String get enterNameAndAppId => 'Veuillez saisir votre nom et un identifiant Kito.';
+	@override String get enterEmailAndPassword => 'Veuillez saisir votre e-mail et votre mot de passe.';
+	@override String get passwordsDontMatch => 'Les mots de passe ne correspondent pas.';
+	@override String get profileNotSaved => 'Impossible d\'enregistrer votre profil.';
+	@override String get loginWithoutProfile => 'Votre compte a été créé, mais votre profil n\'a pas été enregistré.';
+	@override String get profileInvalid => 'Vérifiez votre nom et votre identifiant Kito. L\'identifiant doit contenir de 3 à 30 lettres ou chiffres.';
+	@override String get profileTaken => 'Cet identifiant Kito ou cet e-mail est déjà utilisé. Essayez-en un autre.';
+	@override late final _Translations$auth$errors$fr errors = _Translations$auth$errors$fr._(_root);
+}
+
 // Path: account
 class _Translations$account$fr implements Translations$account$en {
 	_Translations$account$fr._(this._root);
@@ -111,6 +143,27 @@ class _Translations$account$fr implements Translations$account$en {
 
 	// Translations
 	@override String get language => 'Langue';
+}
+
+// Path: auth.errors
+class _Translations$auth$errors$fr implements Translations$auth$errors$en {
+	_Translations$auth$errors$fr._(this._root);
+
+	final TranslationsFr _root; // ignore: unused_field
+
+	// Translations
+	@override String get invalidEmail => 'L\'adresse e-mail n\'est pas valable.';
+	@override String get userDisabled => 'Ce compte a été désactivé.';
+	@override String get userNotFound => 'Aucun compte trouvé avec cet e-mail.';
+	@override String get wrongPassword => 'E-mail ou mot de passe incorrect. Veuillez réessayer.';
+	@override String get tooManyRequests => 'Trop de tentatives. Veuillez réessayer plus tard.';
+	@override String get sessionExpired => 'Votre session a expiré. Veuillez vous reconnecter.';
+	@override String get noInternet => 'Pas de connexion Internet. Vérifiez votre réseau.';
+	@override String get emailInUse => 'Cet e-mail est déjà utilisé. Essayez de vous connecter.';
+	@override String get weakPassword => 'Le mot de passe doit contenir au moins 6 caractères.';
+	@override String get notAllowed => 'Ce mode de connexion n\'est pas activé.';
+	@override String get googleFailed => 'Impossible de se connecter avec Google. Veuillez réessayer.';
+	@override String get unknown => 'Une erreur s\'est produite. Veuillez réessayer.';
 }
 
 /// The flat map containing all translations for locale <fr>.
@@ -159,6 +212,39 @@ extension on TranslationsFr {
 			'nav.register' => 'Présences',
 			'nav.scan' => 'Scanner',
 			'nav.manage' => 'Gestion',
+			'auth.email' => 'E-mail',
+			'auth.password' => 'Mot de passe',
+			'auth.confirmPassword' => 'Confirmer le mot de passe',
+			'auth.showPassword' => 'Afficher le mot de passe',
+			'auth.hidePassword' => 'Masquer le mot de passe',
+			'auth.fullName' => 'Nom complet',
+			'auth.appIdHint' => 'Identifiant Kito (ex. thandi1)',
+			'auth.login' => 'Se connecter',
+			'auth.signUp' => 'S\'inscrire',
+			'auth.goToSignUp' => 'Pas encore de compte ? S\'inscrire',
+			'auth.goToLogin' => 'Déjà un compte ? Se connecter',
+			'auth.or' => 'ou',
+			'auth.continueWithGoogle' => 'Continuer avec Google',
+			'auth.continueWithApple' => 'Continuer avec Apple',
+			'auth.enterNameAndAppId' => 'Veuillez saisir votre nom et un identifiant Kito.',
+			'auth.enterEmailAndPassword' => 'Veuillez saisir votre e-mail et votre mot de passe.',
+			'auth.passwordsDontMatch' => 'Les mots de passe ne correspondent pas.',
+			'auth.profileNotSaved' => 'Impossible d\'enregistrer votre profil.',
+			'auth.loginWithoutProfile' => 'Votre compte a été créé, mais votre profil n\'a pas été enregistré.',
+			'auth.profileInvalid' => 'Vérifiez votre nom et votre identifiant Kito. L\'identifiant doit contenir de 3 à 30 lettres ou chiffres.',
+			'auth.profileTaken' => 'Cet identifiant Kito ou cet e-mail est déjà utilisé. Essayez-en un autre.',
+			'auth.errors.invalidEmail' => 'L\'adresse e-mail n\'est pas valable.',
+			'auth.errors.userDisabled' => 'Ce compte a été désactivé.',
+			'auth.errors.userNotFound' => 'Aucun compte trouvé avec cet e-mail.',
+			'auth.errors.wrongPassword' => 'E-mail ou mot de passe incorrect. Veuillez réessayer.',
+			'auth.errors.tooManyRequests' => 'Trop de tentatives. Veuillez réessayer plus tard.',
+			'auth.errors.sessionExpired' => 'Votre session a expiré. Veuillez vous reconnecter.',
+			'auth.errors.noInternet' => 'Pas de connexion Internet. Vérifiez votre réseau.',
+			'auth.errors.emailInUse' => 'Cet e-mail est déjà utilisé. Essayez de vous connecter.',
+			'auth.errors.weakPassword' => 'Le mot de passe doit contenir au moins 6 caractères.',
+			'auth.errors.notAllowed' => 'Ce mode de connexion n\'est pas activé.',
+			'auth.errors.googleFailed' => 'Impossible de se connecter avec Google. Veuillez réessayer.',
+			'auth.errors.unknown' => 'Une erreur s\'est produite. Veuillez réessayer.',
 			'account.language' => 'Langue',
 			_ => null,
 		};
