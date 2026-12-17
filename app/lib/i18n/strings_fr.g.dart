@@ -48,6 +48,7 @@ class TranslationsFr with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$pickup$fr pickup = _Translations$pickup$fr._(_root);
 	@override late final _Translations$qr$fr qr = _Translations$qr$fr._(_root);
 	@override late final _Translations$register$fr register = _Translations$register$fr._(_root);
+	@override late final _Translations$manage$fr manage = _Translations$manage$fr._(_root);
 	@override late final _Translations$messages$fr messages = _Translations$messages$fr._(_root);
 	@override late final _Translations$account$fr account = _Translations$account$fr._(_root);
 }
@@ -323,6 +324,64 @@ class _Translations$register$fr implements Translations$register$en {
 	@override String get dismiss => 'Fermer';
 }
 
+// Path: manage
+class _Translations$manage$fr implements Translations$manage$en {
+	_Translations$manage$fr._(this._root);
+
+	final TranslationsFr _root; // ignore: unused_field
+
+	// Translations
+	@override String get users => 'Utilisateurs';
+	@override String get families => 'Familles';
+	@override String get addParentAndChild => 'Ajouter un parent et un enfant';
+	@override String get stepParent => '1. Parent';
+	@override String get stepChild => '2. Enfant';
+	@override String get change => 'Changer';
+	@override String get firstName => 'Prénom';
+	@override String get lastName => 'Nom de famille';
+	@override String get className => 'Classe';
+	@override String get childAdded => 'Enfant ajouté';
+	@override String linkParentTo({required Object name}) => 'Associer un autre parent à ${name}';
+	@override String get parentLinked => 'Parent associé';
+	@override String get linkAnotherParent => 'Associer un parent';
+	@override String get addAnotherChild => 'Ajouter un autre enfant';
+	@override String get noFamilies => 'Aucune famille pour l\'instant.';
+	@override String get findParent => 'Rechercher le parent';
+	@override String get nameOrAppId => 'Nom ou identifiant Kito';
+	@override String get nobodyFound => 'Personne n\'a été trouvé. Il faut d\'abord un compte Kito.';
+	@override String get typeMore => 'Précisez le nom pour voir d\'autres personnes.';
+	@override String get search => 'Rechercher par nom ou identifiant';
+	@override String get filterAll => 'Tous';
+	@override String get filterParents => 'Parents';
+	@override String get staff => 'Personnel';
+	@override String get notLinked => 'Non liés';
+	@override String get parent => 'Parent';
+	@override String get nobodyHere => 'Personne pour l\'instant.';
+	@override String childCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} enfant',
+		other: '${n} enfants',
+	);
+	@override String get addChildForUser => 'Ajouter un enfant pour cette personne';
+	@override String get sendMessage => 'Envoyer un message';
+	@override String messageTo({required Object name}) => 'Message à ${name}';
+	@override String get messageHint => 'Cette personne verra un message de Kito';
+	@override String get writeFirst => 'Écrivez d\'abord un message.';
+	@override String get send => 'Envoyer';
+	@override String get sending => 'Envoi…';
+	@override String messageSent({required Object name}) => 'Message envoyé à ${name}';
+	@override String get removeFromKito => 'Retirer de Kito';
+	@override String removeQuestion({required Object name}) => 'Retirer ${name} de Kito ?';
+	@override String get removeExplain => 'Ses enfants restent à la crèche. Ce parent ne les verra plus, et ses codes de récupération encore valables seront annulés.';
+	@override String get removed => 'Parent retiré de Kito';
+	@override String get makeStaff => 'Ajouter au personnel';
+	@override String nowStaff({required Object name}) => '${name} fait maintenant partie du personnel';
+	@override String get removeStaff => 'Retirer du personnel';
+	@override String noLongerStaff({required Object name}) => '${name} ne fait plus partie du personnel';
+	@override String get notFound => 'Introuvable. Tirez vers le bas pour actualiser.';
+	@override String get checkInput => 'Vérifiez votre saisie, puis réessayez.';
+	@override String get ownRoles => 'Vous ne pouvez pas retirer vos propres rôles';
+}
+
 // Path: messages
 class _Translations$messages$fr implements Translations$messages$en {
 	_Translations$messages$fr._(this._root);
@@ -589,6 +648,52 @@ extension on TranslationsFr {
 			'register.alertCancelled' => 'Le parent avait annulé ce code.',
 			'register.alertOther' => 'La crèche doit vérifier cette récupération.',
 			'register.dismiss' => 'Fermer',
+			'manage.users' => 'Utilisateurs',
+			'manage.families' => 'Familles',
+			'manage.addParentAndChild' => 'Ajouter un parent et un enfant',
+			'manage.stepParent' => '1. Parent',
+			'manage.stepChild' => '2. Enfant',
+			'manage.change' => 'Changer',
+			'manage.firstName' => 'Prénom',
+			'manage.lastName' => 'Nom de famille',
+			'manage.className' => 'Classe',
+			'manage.childAdded' => 'Enfant ajouté',
+			'manage.linkParentTo' => ({required Object name}) => 'Associer un autre parent à ${name}',
+			'manage.parentLinked' => 'Parent associé',
+			'manage.linkAnotherParent' => 'Associer un parent',
+			'manage.addAnotherChild' => 'Ajouter un autre enfant',
+			'manage.noFamilies' => 'Aucune famille pour l\'instant.',
+			'manage.findParent' => 'Rechercher le parent',
+			'manage.nameOrAppId' => 'Nom ou identifiant Kito',
+			'manage.nobodyFound' => 'Personne n\'a été trouvé. Il faut d\'abord un compte Kito.',
+			'manage.typeMore' => 'Précisez le nom pour voir d\'autres personnes.',
+			'manage.search' => 'Rechercher par nom ou identifiant',
+			'manage.filterAll' => 'Tous',
+			'manage.filterParents' => 'Parents',
+			'manage.staff' => 'Personnel',
+			'manage.notLinked' => 'Non liés',
+			'manage.parent' => 'Parent',
+			'manage.nobodyHere' => 'Personne pour l\'instant.',
+			'manage.childCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} enfant', other: '${n} enfants', ), 
+			'manage.addChildForUser' => 'Ajouter un enfant pour cette personne',
+			'manage.sendMessage' => 'Envoyer un message',
+			'manage.messageTo' => ({required Object name}) => 'Message à ${name}',
+			'manage.messageHint' => 'Cette personne verra un message de Kito',
+			'manage.writeFirst' => 'Écrivez d\'abord un message.',
+			'manage.send' => 'Envoyer',
+			'manage.sending' => 'Envoi…',
+			'manage.messageSent' => ({required Object name}) => 'Message envoyé à ${name}',
+			'manage.removeFromKito' => 'Retirer de Kito',
+			'manage.removeQuestion' => ({required Object name}) => 'Retirer ${name} de Kito ?',
+			'manage.removeExplain' => 'Ses enfants restent à la crèche. Ce parent ne les verra plus, et ses codes de récupération encore valables seront annulés.',
+			'manage.removed' => 'Parent retiré de Kito',
+			'manage.makeStaff' => 'Ajouter au personnel',
+			'manage.nowStaff' => ({required Object name}) => '${name} fait maintenant partie du personnel',
+			'manage.removeStaff' => 'Retirer du personnel',
+			'manage.noLongerStaff' => ({required Object name}) => '${name} ne fait plus partie du personnel',
+			'manage.notFound' => 'Introuvable. Tirez vers le bas pour actualiser.',
+			'manage.checkInput' => 'Vérifiez votre saisie, puis réessayez.',
+			'manage.ownRoles' => 'Vous ne pouvez pas retirer vos propres rôles',
 			'messages.none' => 'Aucun message pour l\'instant',
 			'messages.couldNotLoad' => 'Impossible de charger vos messages',
 			'account.language' => 'Langue',

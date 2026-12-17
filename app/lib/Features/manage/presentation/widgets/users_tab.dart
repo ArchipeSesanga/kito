@@ -7,6 +7,7 @@ import 'package:kito/Features/manage/presentation/widgets/user_actions_sheet.dar
 import 'package:kito/Features/manage/presentation/widgets/user_card.dart';
 import 'package:kito/Features/manage/providers/manage_providers.dart';
 import 'package:kito/core/theme/app_colors.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// Everyone with a Kito account: search, filter, tap for actions.
 /// More users load when scrolling to the end of the list.
@@ -24,13 +25,6 @@ class _UsersTabState extends ConsumerState<UsersTab> {
   UserListFilter _filter = UserListFilter.all;
   Timer? _wait;
 
-  static const _labels = {
-    UserListFilter.all: 'All',
-    UserListFilter.parents: 'Parents',
-    UserListFilter.staff: 'Staff',
-    UserListFilter.notLinked: 'Not linked',
-  };
-
   @override
   void dispose() {
     _wait?.cancel();
@@ -47,18 +41,25 @@ class _UsersTabState extends ConsumerState<UsersTab> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     final provider = userListProvider(widget.centreId, _search, _filter);
     final online = ref.watch(manageSignalProvider);
+    final labels = {
+      UserListFilter.all: t.manage.filterAll,
+      UserListFilter.parents: t.manage.filterParents,
+      UserListFilter.staff: t.manage.staff,
+      UserListFilter.notLinked: t.manage.notLinked,
+    };
 
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
           child: TextField(
-            decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.search),
-              hintText: 'Search by name or App ID',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.search),
+              hintText: t.manage.search,
+              border: const OutlineInputBorder(),
             ),
             onChanged: _onTyped,
           ),
@@ -69,7 +70,7 @@ class _UsersTabState extends ConsumerState<UsersTab> {
             spacing: 8,
             runSpacing: 4,
             children: [
-              for (final MapEntry(key: filter, value: label) in _labels.entries)
+              for (final MapEntry(key: filter, value: label) in labels.entries)
                 ChoiceChip(
                   label: Text(label),
                   selected: _filter == filter,
@@ -91,8 +92,9 @@ class _UsersTabState extends ConsumerState<UsersTab> {
             color: gatePurple,
             onRefresh: () async => ref.refresh(provider.future).ignore(),
             child: switch (ref.watch(provider)) {
-              AsyncValue(:final value?) when value.users.isEmpty =>
-                const _Message('Nobody here yet.'),
+              AsyncValue(:final value?) when value.users.isEmpty => _Message(
+                t.manage.nobodyHere,
+              ),
               AsyncValue(:final value?) => ListView.builder(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -116,7 +118,7 @@ class _UsersTabState extends ConsumerState<UsersTab> {
                   if (value.loadFailed || !online) {
                     return TextButton(
                       onPressed: () => ref.read(provider.notifier).loadMore(),
-                      child: const Text('Try again'),
+                      child: Text(t.common.tryAgain),
                     );
                   }
                   Future.microtask(

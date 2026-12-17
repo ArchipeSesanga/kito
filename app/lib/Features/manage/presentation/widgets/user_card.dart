@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:kito/core/widgets/initials_avatar.dart';
 import 'package:kito/api/generated/api_client.dart';
 import 'package:kito/core/theme/app_colors.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// Is this user a parent here? Staff means a practitioner or an admin.
 extension CentreUserRoles on CentreUser {
@@ -19,6 +20,7 @@ class UserCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     final count = user.childrenHere;
     return Card(
       color: white,
@@ -37,16 +39,15 @@ class UserCard extends StatelessWidget {
         subtitle: Text(
           [
             '@${user.appId}',
-            if (user.isParentHere && count > 0)
-              count == 1 ? '1 child' : '$count children',
+            if (user.isParentHere && count > 0) t.manage.childCount(n: count),
           ].join(' · '),
           style: const TextStyle(color: mutedColor),
         ),
         trailing: Wrap(
           spacing: 4,
           children: [
-            if (user.isParentHere) const _Badge('Parent'),
-            if (user.isStaffHere) const _Badge('Staff'),
+            if (user.isParentHere) _Badge(t.manage.parent),
+            if (user.isStaffHere) _Badge(t.manage.staff),
           ],
         ),
       ),

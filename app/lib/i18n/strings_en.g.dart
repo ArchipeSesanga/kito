@@ -51,6 +51,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$pickup$en pickup = Translations$pickup$en._(_root);
 	late final Translations$qr$en qr = Translations$qr$en._(_root);
 	late final Translations$register$en register = Translations$register$en._(_root);
+	late final Translations$manage$en manage = Translations$manage$en._(_root);
 	late final Translations$messages$en messages = Translations$messages$en._(_root);
 	late final Translations$account$en account = Translations$account$en._(_root);
 }
@@ -641,6 +642,156 @@ class Translations$register$en {
 	String get dismiss => 'Dismiss';
 }
 
+// Path: manage
+class Translations$manage$en {
+	Translations$manage$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Users'
+	String get users => 'Users';
+
+	/// en: 'Families'
+	String get families => 'Families';
+
+	/// en: 'Add parent & child'
+	String get addParentAndChild => 'Add parent & child';
+
+	/// en: '1. Parent'
+	String get stepParent => '1. Parent';
+
+	/// en: '2. Child'
+	String get stepChild => '2. Child';
+
+	/// en: 'Change'
+	String get change => 'Change';
+
+	/// en: 'First name'
+	String get firstName => 'First name';
+
+	/// en: 'Last name'
+	String get lastName => 'Last name';
+
+	/// en: 'Class'
+	String get className => 'Class';
+
+	/// en: 'Child added'
+	String get childAdded => 'Child added';
+
+	/// en: 'Link another parent to {name}'
+	String linkParentTo({required Object name}) => 'Link another parent to ${name}';
+
+	/// en: 'Parent linked'
+	String get parentLinked => 'Parent linked';
+
+	/// en: 'Link another parent'
+	String get linkAnotherParent => 'Link another parent';
+
+	/// en: 'Add another child'
+	String get addAnotherChild => 'Add another child';
+
+	/// en: 'No families yet.'
+	String get noFamilies => 'No families yet.';
+
+	/// en: 'Find the parent'
+	String get findParent => 'Find the parent';
+
+	/// en: 'Name or App ID'
+	String get nameOrAppId => 'Name or App ID';
+
+	/// en: 'Nobody found. They need a Kito account first.'
+	String get nobodyFound => 'Nobody found. They need a Kito account first.';
+
+	/// en: 'Type more of the name to see others.'
+	String get typeMore => 'Type more of the name to see others.';
+
+	/// en: 'Search by name or App ID'
+	String get search => 'Search by name or App ID';
+
+	/// en: 'All'
+	String get filterAll => 'All';
+
+	/// en: 'Parents'
+	String get filterParents => 'Parents';
+
+	/// en: 'Staff'
+	String get staff => 'Staff';
+
+	/// en: 'Not linked'
+	String get notLinked => 'Not linked';
+
+	/// en: 'Parent'
+	String get parent => 'Parent';
+
+	/// en: 'Nobody here yet.'
+	String get nobodyHere => 'Nobody here yet.';
+
+	/// en: '(one) {1 child} (other) {{n} children}'
+	String childCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '1 child',
+		other: '${n} children',
+	);
+
+	/// en: 'Add child for this user'
+	String get addChildForUser => 'Add child for this user';
+
+	/// en: 'Send a message'
+	String get sendMessage => 'Send a message';
+
+	/// en: 'Message to {name}'
+	String messageTo({required Object name}) => 'Message to ${name}';
+
+	/// en: 'They will see this as a message from Kito'
+	String get messageHint => 'They will see this as a message from Kito';
+
+	/// en: 'Write a message first.'
+	String get writeFirst => 'Write a message first.';
+
+	/// en: 'Send'
+	String get send => 'Send';
+
+	/// en: 'Sending…'
+	String get sending => 'Sending…';
+
+	/// en: 'Message sent to {name}'
+	String messageSent({required Object name}) => 'Message sent to ${name}';
+
+	/// en: 'Remove from Kito'
+	String get removeFromKito => 'Remove from Kito';
+
+	/// en: 'Remove {name} from Kito?'
+	String removeQuestion({required Object name}) => 'Remove ${name} from Kito?';
+
+	/// en: 'Their children stay at the crèche. This parent will no longer see them, and their pickup codes that are still valid are cancelled.'
+	String get removeExplain => 'Their children stay at the crèche. This parent will no longer see them, and their pickup codes that are still valid are cancelled.';
+
+	/// en: 'Removed from Kito'
+	String get removed => 'Removed from Kito';
+
+	/// en: 'Make staff'
+	String get makeStaff => 'Make staff';
+
+	/// en: '{name} is now staff'
+	String nowStaff({required Object name}) => '${name} is now staff';
+
+	/// en: 'Remove staff'
+	String get removeStaff => 'Remove staff';
+
+	/// en: '{name} is no longer staff'
+	String noLongerStaff({required Object name}) => '${name} is no longer staff';
+
+	/// en: 'Not found. Pull down to refresh.'
+	String get notFound => 'Not found. Pull down to refresh.';
+
+	/// en: 'Check what you typed, then try again.'
+	String get checkInput => 'Check what you typed, then try again.';
+
+	/// en: 'You can't remove your own roles'
+	String get ownRoles => 'You can\'t remove your own roles';
+}
+
 // Path: messages
 class Translations$messages$en {
 	Translations$messages$en._(this._root);
@@ -957,6 +1108,52 @@ extension on Translations {
 			'register.alertCancelled' => 'The parent had cancelled this code.',
 			'register.alertOther' => 'The crèche should check this pickup.',
 			'register.dismiss' => 'Dismiss',
+			'manage.users' => 'Users',
+			'manage.families' => 'Families',
+			'manage.addParentAndChild' => 'Add parent & child',
+			'manage.stepParent' => '1. Parent',
+			'manage.stepChild' => '2. Child',
+			'manage.change' => 'Change',
+			'manage.firstName' => 'First name',
+			'manage.lastName' => 'Last name',
+			'manage.className' => 'Class',
+			'manage.childAdded' => 'Child added',
+			'manage.linkParentTo' => ({required Object name}) => 'Link another parent to ${name}',
+			'manage.parentLinked' => 'Parent linked',
+			'manage.linkAnotherParent' => 'Link another parent',
+			'manage.addAnotherChild' => 'Add another child',
+			'manage.noFamilies' => 'No families yet.',
+			'manage.findParent' => 'Find the parent',
+			'manage.nameOrAppId' => 'Name or App ID',
+			'manage.nobodyFound' => 'Nobody found. They need a Kito account first.',
+			'manage.typeMore' => 'Type more of the name to see others.',
+			'manage.search' => 'Search by name or App ID',
+			'manage.filterAll' => 'All',
+			'manage.filterParents' => 'Parents',
+			'manage.staff' => 'Staff',
+			'manage.notLinked' => 'Not linked',
+			'manage.parent' => 'Parent',
+			'manage.nobodyHere' => 'Nobody here yet.',
+			'manage.childCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '1 child', other: '${n} children', ), 
+			'manage.addChildForUser' => 'Add child for this user',
+			'manage.sendMessage' => 'Send a message',
+			'manage.messageTo' => ({required Object name}) => 'Message to ${name}',
+			'manage.messageHint' => 'They will see this as a message from Kito',
+			'manage.writeFirst' => 'Write a message first.',
+			'manage.send' => 'Send',
+			'manage.sending' => 'Sending…',
+			'manage.messageSent' => ({required Object name}) => 'Message sent to ${name}',
+			'manage.removeFromKito' => 'Remove from Kito',
+			'manage.removeQuestion' => ({required Object name}) => 'Remove ${name} from Kito?',
+			'manage.removeExplain' => 'Their children stay at the crèche. This parent will no longer see them, and their pickup codes that are still valid are cancelled.',
+			'manage.removed' => 'Removed from Kito',
+			'manage.makeStaff' => 'Make staff',
+			'manage.nowStaff' => ({required Object name}) => '${name} is now staff',
+			'manage.removeStaff' => 'Remove staff',
+			'manage.noLongerStaff' => ({required Object name}) => '${name} is no longer staff',
+			'manage.notFound' => 'Not found. Pull down to refresh.',
+			'manage.checkInput' => 'Check what you typed, then try again.',
+			'manage.ownRoles' => 'You can\'t remove your own roles',
 			'messages.none' => 'No messages yet',
 			'messages.couldNotLoad' => 'Could not load your messages',
 			'account.language' => 'Language',

@@ -7,6 +7,7 @@ import 'package:kito/Features/manage/presentation/widgets/users_tab.dart';
 import 'package:kito/Features/manage/providers/manage_providers.dart';
 import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// The teacher's Manage tab: Users and Families. Everything here talks to
 /// the API straight away, so it needs signal.
@@ -15,6 +16,7 @@ class Manage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t;
     final centreId = ref.watch(activeViewControllerProvider).value?.centreId;
 
     return Scaffold(
@@ -26,13 +28,13 @@ class Manage extends ConsumerWidget {
               length: 2,
               child: Column(
                 children: [
-                  const TabBar(
+                  TabBar(
                     labelColor: gatePurple,
                     unselectedLabelColor: mutedColor,
                     indicatorColor: gatePurple,
                     tabs: [
-                      Tab(text: 'Users'),
-                      Tab(text: 'Families'),
+                      Tab(text: t.manage.users),
+                      Tab(text: t.manage.families),
                     ],
                   ),
                   NeedsSignalBanner(

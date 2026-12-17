@@ -1,9 +1,9 @@
-import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
 import 'package:kito/Features/manage/data/manage_repository.dart';
 import 'package:kito/api/generated/api_client.dart';
 import 'package:kito/core/api/api_error.dart';
+import 'package:kito/i18n/strings.g.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'manage_providers.g.dart';
@@ -146,22 +146,16 @@ extension ManageCalls on WidgetRef {
 /// A short message for a failed Manage call. Never shows the raw error,
 /// which could hold names.
 String manageErrorText(Object error) {
-  if (isNoSignal(error)) return 'This needs signal';
-  if (error is DioException) {
-    final data = error.response?.data;
-    if (data is Map &&
-        data['title'] is String &&
-        error.response?.statusCode == 409) {
-      return data['title'] as String;
-    }
-    if (data is Map && data['detail'] is String) {
-      return data['detail'] as String;
-    }
-    if (error.response?.statusCode == 404) {
-      return 'Not found. Pull down to refresh.';
-    }
-  }
-  return 'Something went wrong. Try again.';
+  if (isNoSignal(error)) return t.common.needsSignal;
+  return apiErrorText(
+    error,
+    messages: {
+      400: t.manage.checkInput,
+      404: t.manage.notFound,
+      409: t.manage.ownRoles,
+    },
+    fallback: t.common.somethingWrong,
+  );
 }
 
 /// Loads the Users and Families tabs again, after a change.

@@ -11,6 +11,7 @@ import 'package:kito/Features/manage/providers/manage_providers.dart';
 import 'package:kito/Features/register/providers/sync_controller.dart';
 import 'package:kito/api/generated/api_client.dart';
 import 'package:kito/core/theme/app_colors.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// Opens the actions for one user, from the Users tab.
 Future<void> showUserActions(
@@ -60,7 +61,7 @@ class UserActionsSheet extends ConsumerWidget {
     );
     if (sent != true) return;
     messenger.showSnackBar(
-      SnackBar(content: Text('Message sent to ${user.displayName}')),
+      SnackBar(content: Text(t.manage.messageSent(name: user.displayName))),
     );
     if (navigator.mounted) navigator.pop();
   }
@@ -69,20 +70,17 @@ class UserActionsSheet extends ConsumerWidget {
     final sure = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Remove ${user.displayName} from Kito?'),
-        content: const Text(
-          'Their children stay at the crèche. This parent will no longer see '
-          'them, and their pickup codes that are still valid are cancelled.',
-        ),
+        title: Text(t.manage.removeQuestion(name: user.displayName)),
+        content: Text(t.manage.removeExplain),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(t.common.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: dangerColor),
-            child: const Text('Remove'),
+            child: Text(t.common.remove),
           ),
         ],
       ),
@@ -97,12 +95,13 @@ class UserActionsSheet extends ConsumerWidget {
         // The phone must learn about the cancelled codes. Not awaited.
         unawaited(ref.read(syncControllerProvider.notifier).sync(centreId));
       },
-      done: 'Removed from Kito',
+      done: t.manage.removed,
     );
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t;
     final online = ref.watch(manageSignalProvider);
     final isAdmin = ref.watch(isAdminHereProvider(centreId));
     final isMe = ref.watch(meProvider).value?.id == user.id;
@@ -122,14 +121,14 @@ class UserActionsSheet extends ConsumerWidget {
           ),
           const Divider(height: 1),
           if (!online)
-            const ListTile(
-              leading: Icon(Icons.wifi_off, color: dangerColor),
-              title: Text('This needs signal'),
+            ListTile(
+              leading: const Icon(Icons.wifi_off, color: dangerColor),
+              title: Text(t.common.needsSignal),
             ),
           ListTile(
             enabled: online,
             leading: const Icon(Icons.child_care),
-            title: const Text('Add child for this user'),
+            title: Text(t.manage.addChildForUser),
             onTap: () {
               Navigator.pop(context);
               context.push(
@@ -147,7 +146,7 @@ class UserActionsSheet extends ConsumerWidget {
             ListTile(
               enabled: online,
               leading: const Icon(Icons.chat_bubble_outline),
-              title: const Text('Send a message'),
+              title: Text(t.manage.sendMessage),
               onTap: () => _sendMessage(context),
             ),
           if (user.isParentHere)
@@ -157,20 +156,20 @@ class UserActionsSheet extends ConsumerWidget {
                 Icons.person_remove_outlined,
                 color: dangerColor,
               ),
-              title: const Text('Remove from Kito'),
+              title: Text(t.manage.removeFromKito),
               onTap: () => _removeFromKito(context, ref),
             ),
           if (isAdmin && !isPractitioner)
             ListTile(
               enabled: online,
               leading: const Icon(Icons.badge_outlined),
-              title: const Text('Make staff'),
+              title: Text(t.manage.makeStaff),
               onTap: () => _run(
                 context,
                 ref,
                 action: () =>
                     ref.manage((api) => api.makeStaff(centreId, user.id)),
-                done: '${user.displayName} is now staff',
+                done: t.manage.nowStaff(name: user.displayName),
               ),
             ),
           // An admin can't remove themselves (the API refuses it too)
@@ -178,13 +177,13 @@ class UserActionsSheet extends ConsumerWidget {
             ListTile(
               enabled: online,
               leading: const Icon(Icons.no_accounts_outlined),
-              title: const Text('Remove staff'),
+              title: Text(t.manage.removeStaff),
               onTap: () => _run(
                 context,
                 ref,
                 action: () =>
                     ref.manage((api) => api.removeStaff(centreId, user.id)),
-                done: '${user.displayName} is no longer staff',
+                done: t.manage.noLongerStaff(name: user.displayName),
               ),
             ),
           const SizedBox(height: 8),
