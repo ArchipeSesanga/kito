@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/Features/PickupCode/presentation/views/pick_up_code_view.dart';
 import 'package:kito/Features/PickupCode/providers/my_pickup_codes_provider.dart';
 import 'package:kito/Features/account/providers/me_provider.dart';
+import 'package:kito/Features/add/providers/my_delegates_provider.dart';
 import 'package:kito/api/generated/api_client.dart';
 import 'package:kito/core/api/api_client.dart';
 import 'package:kito/core/app_colors.dart';
@@ -39,6 +40,9 @@ class _NewPickupCodeState extends ConsumerState<NewPickupCode> {
   @override
   void initState() {
     super.initState();
+    //request new delegate list every time the screen opens
+    ref.invalidate(myDelegatesProvider);
+
     // Today in South Africa, whatever the phone's time zone says
     final now = toSaTime(ref.read(clockProvider)());
     _today = DateTime(now.year, now.month, now.day);
@@ -160,7 +164,7 @@ class _NewPickupCodeState extends ConsumerState<NewPickupCode> {
     // request, or they have no Kito account and get it by email
     final collectors = [
       for (final c
-          in ref.watch(meProvider).value?.collectors ?? const <MyCollector>[])
+          in ref.watch(myDelegatesProvider).value ?? const <MyCollector>[])
         if (c.status == 'Accepted' || c.status == 'EmailOnly') c,
     ];
 

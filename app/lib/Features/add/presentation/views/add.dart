@@ -12,8 +12,9 @@ import 'package:kito/core/api/api_client.dart';
 import 'package:kito/core/app_colors.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
 
-/// How often the list asks the API whether anyone has answered.
-const delegatesRefreshEvery = Duration(seconds: 30);
+
+/// While an invite is waiting for an answer, check this often.
+const delegatesRefreshWhileWaiting = Duration(seconds: 5);
 
 /// The "Add delegate" tab: invite people to collect my children, and see who
 /// is already on my list. A delegate is called a "collector" in the API.
@@ -27,12 +28,22 @@ class Add extends ConsumerStatefulWidget {
 class _AddState extends ConsumerState<Add> {
   late final Timer _timer;
   late final AppLifecycleListener _lifecycle;
+  int _ticks = 0;
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(delegatesRefreshEvery, (_) => _refresh());
-    // Also straight away when the person comes back to the app
+    _timer = Timer.periodic(delegatesRefreshWhileWaiting, (_) {
+      _ticks++;
+      final waiting =
+          ref
+              .read(myDelegatesProvider)
+              .value
+              ?.any((d) => d.status == 'Pending') ??
+          false;
+      // Every 5 s while someone hasn't answered, otherwise every 30 s
+      if (waiting || _ticks % 6 == 0) _refresh();
+    });
     _lifecycle = AppLifecycleListener(onResume: _refresh);
   }
 
@@ -107,36 +118,39 @@ class _AddState extends ConsumerState<Add> {
     return Scaffold(
       backgroundColor: AppColors.night,
       appBar: const KitoAppBar(),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          const Text('Add a delegate', style: headingStyle),
-          const SizedBox(height: 4),
-          const Text(
-            'Someone with a Kito account that you trust to collect your children.',
-            style: mutedStyle,
-          ),
-          const SizedBox(height: 16),
-          InviteForm(onLookup: _lookup, onInvite: _invite),
-          const SizedBox(height: 24),
-          const Text('My delegates', style: headingStyle),
-          const SizedBox(height: 8),
-          // The old list stays on screen while it reloads
-          ...switch (ref.watch(myDelegatesProvider)) {
-            AsyncValue(:final value?) when value.isEmpty => [
-              const Text('No delegates yet', style: mutedStyle),
-            ],
-            AsyncValue(:final value?) => [
-              // The key keeps each row with its own person when one is added
-              for (final delegate in value)
-                DelegateTile(key: ValueKey(delegate.id), delegate: delegate),
-            ],
-            AsyncValue(hasError: true) => [
-              const Text('Could not load your delegates', style: mutedStyle),
-            ],
-            _ => [const Center(child: CircularProgressIndicator())],
-          },
-        ],
+      body: RefreshIndicator(
+        onRefresh: () => ref.refresh(myDelegatesProvider.future),
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            const Text('Add a delegate', style: headingStyle),
+            const SizedBox(height: 4),
+            const Text(
+              'Someone with a Kito account that you trust to collect your children.',
+              style: mutedStyle,
+            ),
+            const SizedBox(height: 16),
+            InviteForm(onLookup: _lookup, onInvite: _invite),
+            const SizedBox(height: 24),
+            const Text('My delegates', style: headingStyle),
+            const SizedBox(height: 8),
+            // The old list stays on screen while it reloads
+            ...switch (ref.watch(myDelegatesProvider)) {
+              AsyncValue(:final value?) when value.isEmpty => [
+                const Text('No delegates yet', style: mutedStyle),
+              ],
+              AsyncValue(:final value?) => [
+                // The key keeps each row with its own person when one is added
+                for (final delegate in value)
+                  DelegateTile(key: ValueKey(delegate.id), delegate: delegate),
+              ],
+              AsyncValue(hasError: true) => [
+                const Text('Could not load your delegates', style: mutedStyle),
+              ],
+              _ => [const Center(child: CircularProgressIndicator())],
+            },
+          ],
+        ),
       ),
     );
   }
