@@ -10,6 +10,7 @@ import 'package:kito/core/widgets/auth_text_field.dart';
 import 'package:kito/api/generated/api_client.dart';
 import 'package:kito/core/api/api_client.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 import '../../helpers/screen.dart';
 
@@ -164,7 +165,7 @@ void main() {
     await type(tester, 'App ID or email', 'myrsa');
     await tapText(tester, 'Find');
 
-    expect(find.textContaining('Too many searches'), findsOneWidget);
+    expect(find.text(t.common.tooManyTries), findsOneWidget);
     expect(find.text('Send invite'), findsNothing);
   });
 

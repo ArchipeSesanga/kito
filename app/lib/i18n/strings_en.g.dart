@@ -45,6 +45,8 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$nav$en nav = Translations$nav$en._(_root);
 	late final Translations$auth$en auth = Translations$auth$en._(_root);
 	late final Translations$home$en home = Translations$home$en._(_root);
+	late final Translations$collectors$en collectors = Translations$collectors$en._(_root);
+	late final Translations$add$en add = Translations$add$en._(_root);
 	late final Translations$pickupCode$en pickupCode = Translations$pickupCode$en._(_root);
 	late final Translations$account$en account = Translations$account$en._(_root);
 }
@@ -282,6 +284,120 @@ class Translations$home$en {
 	String get couldNotCheck => 'Could not check. Are you online?';
 }
 
+// Path: collectors
+class Translations$collectors$en {
+	Translations$collectors$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'wants to add you as a trusted collector'
+	String get wantsToAddYou => 'wants to add you as a trusted collector';
+
+	/// en: 'asks you to collect {child}'
+	String asksToCollect({required Object child}) => 'asks you to collect ${child}';
+
+	/// en: 'Request from {name} to be a trusted collector'
+	String trustedRequestLabel({required Object name}) => 'Request from ${name} to be a trusted collector';
+
+	/// en: 'Request from {name} to collect {child}'
+	String collectRequestLabel({required Object name, required Object child}) => 'Request from ${name} to collect ${child}';
+
+	/// en: 'Approve'
+	String get approve => 'Approve';
+
+	/// en: 'Decline'
+	String get decline => 'Decline';
+
+	/// en: 'No requests right now'
+	String get none => 'No requests right now';
+
+	/// en: 'You have already answered this request.'
+	String get alreadyAnswered => 'You have already answered this request.';
+
+	/// en: 'This request is no longer there.'
+	String get requestGone => 'This request is no longer there.';
+
+	/// en: 'Sent just now'
+	String get sentJustNow => 'Sent just now';
+
+	/// en: 'Sent {minutes} min ago'
+	String sentMinutesAgo({required Object minutes}) => 'Sent ${minutes} min ago';
+
+	/// en: 'Sent today at {time}'
+	String sentToday({required Object time}) => 'Sent today at ${time}';
+
+	/// en: 'Sent yesterday at {time}'
+	String sentYesterday({required Object time}) => 'Sent yesterday at ${time}';
+
+	/// en: 'Sent {date} at {time}'
+	String sentOn({required Object date, required Object time}) => 'Sent ${date} at ${time}';
+}
+
+// Path: add
+class Translations$add$en {
+	Translations$add$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Add a delegate'
+	String get title => 'Add a delegate';
+
+	/// en: 'Someone with a Kito account that you trust to collect your children.'
+	String get explain => 'Someone with a Kito account that you trust to collect your children.';
+
+	/// en: 'My delegates'
+	String get myDelegates => 'My delegates';
+
+	/// en: 'No delegates yet'
+	String get noDelegates => 'No delegates yet';
+
+	/// en: 'Could not load your delegates'
+	String get couldNotLoad => 'Could not load your delegates';
+
+	/// en: 'App ID or email'
+	String get appIdOrEmail => 'App ID or email';
+
+	/// en: 'Enter their App ID or email.'
+	String get enterAppIdOrEmail => 'Enter their App ID or email.';
+
+	/// en: 'No Kito user found with that App ID or email.'
+	String get noMatch => 'No Kito user found with that App ID or email.';
+
+	/// en: 'Find'
+	String get find => 'Find';
+
+	/// en: 'Send invite'
+	String get sendInvite => 'Send invite';
+
+	/// en: 'Not them'
+	String get notThem => 'Not them';
+
+	/// en: 'Only parents can add delegates.'
+	String get onlyParents => 'Only parents can add delegates.';
+
+	/// en: 'Could not search right now'
+	String get searchFailed => 'Could not search right now';
+
+	/// en: 'Could not send the invite'
+	String get inviteFailed => 'Could not send the invite';
+
+	/// en: 'Accepted'
+	String get accepted => 'Accepted';
+
+	/// en: 'Waiting for their answer'
+	String get pending => 'Waiting for their answer';
+
+	/// en: 'Gets codes by email'
+	String get emailOnly => 'Gets codes by email';
+
+	/// en: 'Declined'
+	String get declined => 'Declined';
+}
+
 // Path: pickupCode
 class Translations$pickupCode$en {
 	Translations$pickupCode$en._(this._root);
@@ -501,6 +617,38 @@ extension on Translations {
 			'home.checkAgain' => 'Check again',
 			'home.stillNotLinked' => 'Not linked yet. Try again later.',
 			'home.couldNotCheck' => 'Could not check. Are you online?',
+			'collectors.wantsToAddYou' => 'wants to add you as a trusted collector',
+			'collectors.asksToCollect' => ({required Object child}) => 'asks you to collect ${child}',
+			'collectors.trustedRequestLabel' => ({required Object name}) => 'Request from ${name} to be a trusted collector',
+			'collectors.collectRequestLabel' => ({required Object name, required Object child}) => 'Request from ${name} to collect ${child}',
+			'collectors.approve' => 'Approve',
+			'collectors.decline' => 'Decline',
+			'collectors.none' => 'No requests right now',
+			'collectors.alreadyAnswered' => 'You have already answered this request.',
+			'collectors.requestGone' => 'This request is no longer there.',
+			'collectors.sentJustNow' => 'Sent just now',
+			'collectors.sentMinutesAgo' => ({required Object minutes}) => 'Sent ${minutes} min ago',
+			'collectors.sentToday' => ({required Object time}) => 'Sent today at ${time}',
+			'collectors.sentYesterday' => ({required Object time}) => 'Sent yesterday at ${time}',
+			'collectors.sentOn' => ({required Object date, required Object time}) => 'Sent ${date} at ${time}',
+			'add.title' => 'Add a delegate',
+			'add.explain' => 'Someone with a Kito account that you trust to collect your children.',
+			'add.myDelegates' => 'My delegates',
+			'add.noDelegates' => 'No delegates yet',
+			'add.couldNotLoad' => 'Could not load your delegates',
+			'add.appIdOrEmail' => 'App ID or email',
+			'add.enterAppIdOrEmail' => 'Enter their App ID or email.',
+			'add.noMatch' => 'No Kito user found with that App ID or email.',
+			'add.find' => 'Find',
+			'add.sendInvite' => 'Send invite',
+			'add.notThem' => 'Not them',
+			'add.onlyParents' => 'Only parents can add delegates.',
+			'add.searchFailed' => 'Could not search right now',
+			'add.inviteFailed' => 'Could not send the invite',
+			'add.accepted' => 'Accepted',
+			'add.pending' => 'Waiting for their answer',
+			'add.emailOnly' => 'Gets codes by email',
+			'add.declined' => 'Declined',
 			'pickupCode.title' => 'Pickup code',
 			'pickupCode.newCode' => 'New pickup code',
 			'pickupCode.whoCollects' => 'Who is collecting?',

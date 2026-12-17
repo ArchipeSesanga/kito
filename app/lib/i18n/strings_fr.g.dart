@@ -42,6 +42,8 @@ class TranslationsFr with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$nav$fr nav = _Translations$nav$fr._(_root);
 	@override late final _Translations$auth$fr auth = _Translations$auth$fr._(_root);
 	@override late final _Translations$home$fr home = _Translations$home$fr._(_root);
+	@override late final _Translations$collectors$fr collectors = _Translations$collectors$fr._(_root);
+	@override late final _Translations$add$fr add = _Translations$add$fr._(_root);
 	@override late final _Translations$pickupCode$fr pickupCode = _Translations$pickupCode$fr._(_root);
 	@override late final _Translations$account$fr account = _Translations$account$fr._(_root);
 }
@@ -161,6 +163,56 @@ class _Translations$home$fr implements Translations$home$en {
 	@override String get checkAgain => 'Vérifier à nouveau';
 	@override String get stillNotLinked => 'Aucune crèche liée pour l\'instant. Réessayez plus tard.';
 	@override String get couldNotCheck => 'Vérification impossible. Vérifiez votre connexion Internet.';
+}
+
+// Path: collectors
+class _Translations$collectors$fr implements Translations$collectors$en {
+	_Translations$collectors$fr._(this._root);
+
+	final TranslationsFr _root; // ignore: unused_field
+
+	// Translations
+	@override String get wantsToAddYou => 'souhaite vous ajouter comme délégué';
+	@override String asksToCollect({required Object child}) => 'vous demande de récupérer ${child}';
+	@override String trustedRequestLabel({required Object name}) => 'Demande de ${name} pour que vous soyez son délégué';
+	@override String collectRequestLabel({required Object name, required Object child}) => 'Demande de ${name} pour récupérer ${child}';
+	@override String get approve => 'Accepter';
+	@override String get decline => 'Refuser';
+	@override String get none => 'Aucune demande pour l\'instant';
+	@override String get alreadyAnswered => 'Vous avez déjà répondu à cette demande.';
+	@override String get requestGone => 'Cette demande n\'existe plus.';
+	@override String get sentJustNow => 'Envoyée à l\'instant';
+	@override String sentMinutesAgo({required Object minutes}) => 'Envoyée il y a ${minutes} min';
+	@override String sentToday({required Object time}) => 'Envoyée aujourd\'hui à ${time}';
+	@override String sentYesterday({required Object time}) => 'Envoyée hier à ${time}';
+	@override String sentOn({required Object date, required Object time}) => 'Envoyée le ${date} à ${time}';
+}
+
+// Path: add
+class _Translations$add$fr implements Translations$add$en {
+	_Translations$add$fr._(this._root);
+
+	final TranslationsFr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Ajouter un délégué';
+	@override String get explain => 'Une personne de confiance, avec un compte Kito, qui peut récupérer vos enfants.';
+	@override String get myDelegates => 'Mes délégués';
+	@override String get noDelegates => 'Aucun délégué pour l\'instant';
+	@override String get couldNotLoad => 'Impossible de charger vos délégués';
+	@override String get appIdOrEmail => 'Identifiant Kito ou e-mail';
+	@override String get enterAppIdOrEmail => 'Saisissez son identifiant Kito ou son e-mail.';
+	@override String get noMatch => 'Aucun utilisateur Kito trouvé avec cet identifiant ou cet e-mail.';
+	@override String get find => 'Rechercher';
+	@override String get sendInvite => 'Envoyer l\'invitation';
+	@override String get notThem => 'Ce n\'est pas cette personne';
+	@override String get onlyParents => 'Seuls les parents peuvent ajouter des délégués.';
+	@override String get searchFailed => 'Recherche impossible pour le moment';
+	@override String get inviteFailed => 'Impossible d\'envoyer l\'invitation';
+	@override String get accepted => 'Accepté';
+	@override String get pending => 'En attente de sa réponse';
+	@override String get emailOnly => 'Reçoit les codes par e-mail';
+	@override String get declined => 'Refusé';
 }
 
 // Path: pickupCode
@@ -318,6 +370,38 @@ extension on TranslationsFr {
 			'home.checkAgain' => 'Vérifier à nouveau',
 			'home.stillNotLinked' => 'Aucune crèche liée pour l\'instant. Réessayez plus tard.',
 			'home.couldNotCheck' => 'Vérification impossible. Vérifiez votre connexion Internet.',
+			'collectors.wantsToAddYou' => 'souhaite vous ajouter comme délégué',
+			'collectors.asksToCollect' => ({required Object child}) => 'vous demande de récupérer ${child}',
+			'collectors.trustedRequestLabel' => ({required Object name}) => 'Demande de ${name} pour que vous soyez son délégué',
+			'collectors.collectRequestLabel' => ({required Object name, required Object child}) => 'Demande de ${name} pour récupérer ${child}',
+			'collectors.approve' => 'Accepter',
+			'collectors.decline' => 'Refuser',
+			'collectors.none' => 'Aucune demande pour l\'instant',
+			'collectors.alreadyAnswered' => 'Vous avez déjà répondu à cette demande.',
+			'collectors.requestGone' => 'Cette demande n\'existe plus.',
+			'collectors.sentJustNow' => 'Envoyée à l\'instant',
+			'collectors.sentMinutesAgo' => ({required Object minutes}) => 'Envoyée il y a ${minutes} min',
+			'collectors.sentToday' => ({required Object time}) => 'Envoyée aujourd\'hui à ${time}',
+			'collectors.sentYesterday' => ({required Object time}) => 'Envoyée hier à ${time}',
+			'collectors.sentOn' => ({required Object date, required Object time}) => 'Envoyée le ${date} à ${time}',
+			'add.title' => 'Ajouter un délégué',
+			'add.explain' => 'Une personne de confiance, avec un compte Kito, qui peut récupérer vos enfants.',
+			'add.myDelegates' => 'Mes délégués',
+			'add.noDelegates' => 'Aucun délégué pour l\'instant',
+			'add.couldNotLoad' => 'Impossible de charger vos délégués',
+			'add.appIdOrEmail' => 'Identifiant Kito ou e-mail',
+			'add.enterAppIdOrEmail' => 'Saisissez son identifiant Kito ou son e-mail.',
+			'add.noMatch' => 'Aucun utilisateur Kito trouvé avec cet identifiant ou cet e-mail.',
+			'add.find' => 'Rechercher',
+			'add.sendInvite' => 'Envoyer l\'invitation',
+			'add.notThem' => 'Ce n\'est pas cette personne',
+			'add.onlyParents' => 'Seuls les parents peuvent ajouter des délégués.',
+			'add.searchFailed' => 'Recherche impossible pour le moment',
+			'add.inviteFailed' => 'Impossible d\'envoyer l\'invitation',
+			'add.accepted' => 'Accepté',
+			'add.pending' => 'En attente de sa réponse',
+			'add.emailOnly' => 'Reçoit les codes par e-mail',
+			'add.declined' => 'Refusé',
 			'pickupCode.title' => 'Code de récupération',
 			'pickupCode.newCode' => 'Nouveau code de récupération',
 			'pickupCode.whoCollects' => 'Qui vient chercher l\'enfant ?',

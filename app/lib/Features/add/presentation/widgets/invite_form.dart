@@ -4,6 +4,7 @@ import 'package:kito/core/widgets/initials_avatar.dart';
 import 'package:kito/api/generated/api_client.dart';
 import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/widgets/kito_button.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// Find a Kito user by App ID or email, show who it is, then invite them.
 class InviteForm extends StatefulWidget {
@@ -53,7 +54,7 @@ class _InviteFormState extends State<InviteForm> {
     final query = _query.text.trim();
     if (query.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter their App ID or email.')),
+        SnackBar(content: Text(t.add.enterAppIdOrEmail)),
       );
       return;
     }
@@ -87,18 +88,19 @@ class _InviteFormState extends State<InviteForm> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     final found = _found;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AuthTextField(controller: _query, hintText: 'App ID or email'),
+        AuthTextField(controller: _query, hintText: t.add.appIdOrEmail),
         const SizedBox(height: 12),
         if (_noMatch)
-          const Padding(
-            padding: EdgeInsets.only(bottom: 12),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
             child: Text(
-              'No Kito user found with that App ID or email.',
-              style: TextStyle(color: lineColor),
+              t.add.noMatch,
+              style: const TextStyle(color: lineColor),
             ),
           ),
         // A soft fade when the card appears or goes away
@@ -114,7 +116,7 @@ class _InviteFormState extends State<InviteForm> {
         const SizedBox(height: 12),
         if (found == null)
           KitoButton(
-            label: 'Find',
+            label: t.add.find,
             isLoading: _isBusy,
             onPressed: _find,
             backgroundColor: gatePurple,
@@ -122,7 +124,7 @@ class _InviteFormState extends State<InviteForm> {
           )
         else ...[
           KitoButton(
-            label: 'Send invite',
+            label: t.add.sendInvite,
             isLoading: _isBusy,
             onPressed: _invite,
             backgroundColor: sparkOrange,
@@ -130,7 +132,7 @@ class _InviteFormState extends State<InviteForm> {
           ),
           TextButton(
             onPressed: _isBusy ? null : _query.clear,
-            child: const Text('Not them'),
+            child: Text(t.add.notThem),
           ),
         ],
       ],

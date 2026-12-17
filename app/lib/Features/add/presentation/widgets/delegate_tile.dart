@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kito/api/generated/collectors/models/my_collector.dart';
 import 'package:kito/core/theme/app_colors.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// One person on my list, with where their invite stands.
 class DelegateTile extends StatelessWidget {
@@ -10,13 +11,14 @@ class DelegateTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     final name = '${delegate.firstName} ${delegate.lastName}'.trim();
     // The words and colour for each status the API can send
     final (label, color) = switch (delegate.status) {
-      'Accepted' => ('Accepted', successColor),
-      'Pending' => ('Waiting for their answer', mutedColor),
-      'EmailOnly' => ('Gets codes by email', gatePurple),
-      'Declined' => ('Declined', dangerColor),
+      'Accepted' => (t.add.accepted, successColor),
+      'Pending' => (t.add.pending, mutedColor),
+      'EmailOnly' => (t.add.emailOnly, gatePurple),
+      'Declined' => (t.add.declined, dangerColor),
       _ => (delegate.status, mutedColor),
     };
 

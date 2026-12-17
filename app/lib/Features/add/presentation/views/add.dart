@@ -11,6 +11,7 @@ import 'package:kito/api/generated/api_client.dart';
 import 'package:kito/core/api/api_error.dart';
 import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/widgets/kito_app_bar.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 
 /// While an invite is waiting for an answer, check this often.
@@ -67,13 +68,11 @@ class _AddState extends ConsumerState<Add> {
       debugPrint(
         'Lookup failed: $status ${e.type} $data',
       ); // ids only, no names
-      final message = switch (status) {
-        429 => 'Too many searches. Wait a minute and try again.',
-        404 => 'Only parents can add delegates.',
-        401 => 'Please log in again.',
-        null => 'No connection to Kito. Check your internet.',
-        _ => apiDetail(e) ?? 'Could not search right now',
-      };
+      final message = apiErrorText(
+        e,
+        messages: {404: t.add.onlyParents},
+        fallback: t.add.searchFailed,
+      );
       messenger.showSnackBar(SnackBar(content: Text(message)));
       return null;
     }
@@ -85,9 +84,11 @@ class _AddState extends ConsumerState<Add> {
     try {
       await ref.read(delegateRepositoryProvider).invite(body);
     } on ApiError catch (e) {
-      final message = apiStatus(e) == 404
-          ? 'No Kito user found with that App ID or email.'
-          : apiDetail(e) ?? 'Could not send the invite';
+      final message = apiErrorText(
+        e,
+        messages: {404: t.add.noMatch},
+        fallback: t.add.inviteFailed,
+      );
       messenger.showSnackBar(SnackBar(content: Text(message)));
       return false;
     }
@@ -100,6 +101,7 @@ class _AddState extends ConsumerState<Add> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     const headingStyle = TextStyle(
       color: white,
       fontSize: 18,
@@ -115,21 +117,21 @@ class _AddState extends ConsumerState<Add> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            const Text('Add a delegate', style: headingStyle),
+            Text(t.add.title, style: headingStyle),
             const SizedBox(height: 4),
-            const Text(
-              'Someone with a Kito account that you trust to collect your children.',
+            Text(
+              t.add.explain,
               style: mutedStyle,
             ),
             const SizedBox(height: 16),
             InviteForm(onLookup: _lookup, onInvite: _invite),
             const SizedBox(height: 24),
-            const Text('My delegates', style: headingStyle),
+            Text(t.add.myDelegates, style: headingStyle),
             const SizedBox(height: 8),
             // The old list stays on screen while it reloads
             ...switch (ref.watch(myDelegatesProvider)) {
               AsyncValue(:final value?) when value.isEmpty => [
-                const Text('No delegates yet', style: mutedStyle),
+                Text(t.add.noDelegates, style: mutedStyle),
               ],
               AsyncValue(:final value?) => [
                 // The key keeps each row with its own person when one is added
@@ -137,7 +139,7 @@ class _AddState extends ConsumerState<Add> {
                   DelegateTile(key: ValueKey(delegate.id), delegate: delegate),
               ],
               AsyncValue(hasError: true) => [
-                const Text('Could not load your delegates', style: mutedStyle),
+                Text(t.add.couldNotLoad, style: mutedStyle),
               ],
               _ => [const Center(child: CircularProgressIndicator())],
             },
