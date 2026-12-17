@@ -20,6 +20,7 @@ import 'package:kito/core/api/api_client.dart';
 import 'package:kito/core/db/app_database.dart';
 import 'package:kito/core/db/db_key_store.dart';
 import 'package:kito/core/db/db_providers.dart';
+import 'package:kito/core/language/language_settings.dart';
 import 'package:kito/i18n/strings.g.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -123,6 +124,18 @@ void main() {
         );
 
     LogOutController controller() => container.read(logOutProvider.notifier);
+
+    test('keeps the chosen language', () async {
+      await changeLanguage(AppLocale.fr);
+
+      expect(await controller().logOut(), 0);
+
+      verify(auth.signOut).called(1);
+      // As if the app was opened again
+      LocaleSettings.setLocaleSync(AppLocale.en);
+      await loadSavedLanguage();
+      expect(LocaleSettings.currentLocale, AppLocale.fr);
+    });
 
     test('works once while the Register tab is hidden', () async {
       // What Register listens to, paused like a hidden tab

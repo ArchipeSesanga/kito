@@ -101,6 +101,14 @@ void main() {
   Future<void> type(WidgetTester tester, String hint, String text) =>
       tester.enterText(find.widgetWithText(AuthTextField, hint), text);
 
+  testWidgets('is in French when the app is', (tester) async {
+    LocaleSettings.setLocaleSync(AppLocale.fr);
+    await pumpAdd(tester);
+
+    expect(find.text('Ajouter un délégué'), findsOneWidget);
+    expect(find.text('Add a delegate'), findsNothing);
+  });
+
   testWidgets('says when there are no delegates', (tester) async {
     await pumpAdd(tester);
 

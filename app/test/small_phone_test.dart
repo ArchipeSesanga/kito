@@ -30,7 +30,8 @@ import 'helpers/fake_messages.dart';
 import 'helpers/fake_view.dart';
 import 'helpers/screen.dart';
 
-/// No screen may overflow on a small phone, with normal or large text.
+/// No screen may overflow on a small phone, with normal or large text,
+/// in any language.
 void main() {
   final details = PickupDetails(
     codeId: 'code-1',
@@ -66,8 +67,13 @@ void main() {
   };
 
   for (final MapEntry(key: name, value: screen) in screens.entries) {
-    for (final textScale in [1.0, 2.0]) {
-      testWidgets('$name fits at text scale $textScale', (tester) async {
+    for (final (textScale, locale) in [
+      for (final locale in AppLocale.values) ...[(1.0, locale), (2.0, locale)],
+    ]) {
+      testWidgets('$name fits at text scale $textScale in ${locale.name}', (
+        tester,
+      ) async {
+        LocaleSettings.setLocaleSync(locale);
         useFakeCamera(tester);
         usePhone(tester, size: const Size(320, 568));
         tester.platformDispatcher.textScaleFactorTestValue = textScale;
