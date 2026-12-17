@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kito/Features/collectors/presentation/providers/collector_requests_provider.dart';
 import 'package:kito/Features/collectors/presentation/widgets/collector_request_card.dart';
 import 'package:kito/core/theme/app_colors.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// The Requests tab: loads the requests and answers them.
 class RequestsTab extends ConsumerWidget {
@@ -23,6 +24,7 @@ class RequestsTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t;
     final requests = ref.watch(collectorRequestsProvider);
     final notifier = ref.read(collectorRequestsProvider.notifier);
     const textStyle = TextStyle(color: mutedColor);
@@ -38,16 +40,14 @@ class RequestsTab extends ConsumerWidget {
             TextButton(
               onPressed: () => ref.invalidate(collectorRequestsProvider),
               style: TextButton.styleFrom(foregroundColor: white),
-              child: const Text('Try again'),
+              child: Text(t.common.tryAgain),
             ),
           ],
         ),
       ),
       data: (items) {
         if (items.isEmpty) {
-          return const Center(
-            child: Text('No requests right now', style: textStyle),
-          );
+          return Center(child: Text(t.collectors.none, style: textStyle));
         }
         return ListView.separated(
           padding: const EdgeInsets.all(16),

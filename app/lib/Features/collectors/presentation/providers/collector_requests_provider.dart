@@ -1,20 +1,17 @@
-import 'package:dio/dio.dart';
 import 'package:kito/Features/collectors/data/collector_repository.dart';
 import 'package:kito/Features/collectors/data/collector_request.dart';
+import 'package:kito/core/api/api_error.dart';
+import 'package:kito/i18n/strings.g.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'collector_requests_provider.g.dart';
 
-const genericError = 'Something went wrong, please try again';
-
-/// The problem+json "title" from the API, or a generic message.
-String errorMessage(Object error) {
-  if (error is DioException) {
-    final body = error.response?.data;
-    if (body is Map && body['title'] is String) return body['title'] as String;
-  }
-  return genericError;
-}
+/// What to tell the user when loading or answering failed.
+String errorMessage(Object error) => apiErrorText(
+  error,
+  messages: {404: t.collectors.requestGone, 409: t.collectors.alreadyAnswered},
+  fallback: t.common.somethingWrong,
+);
 
 /// Don't retry by itself: the screen has a "Try again" button.
 Duration? _noRetry(int retryCount, Object error) => null;

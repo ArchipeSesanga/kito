@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kito/Features/collectors/data/collector_repository.dart';
 import 'package:kito/Features/collectors/data/collector_request.dart';
 import 'package:kito/Features/collectors/presentation/providers/collector_requests_provider.dart';
+import 'package:kito/i18n/strings.g.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockRepository extends Mock implements CollectorRepository {}
@@ -46,7 +47,7 @@ void main() {
     expect(requests(), isEmpty);
   });
 
-  test('an API error keeps the request and returns the title', () async {
+  test('an API error keeps the request and says why', () async {
     final options = RequestOptions();
     when(() => repository.accept('1')).thenThrow(
       DioException(
@@ -63,7 +64,7 @@ void main() {
         .read(collectorRequestsProvider.notifier)
         .accept('1');
 
-    expect(error, 'You already declined it.');
+    expect(error, t.collectors.alreadyAnswered);
     expect(requests().single.isBusy, isFalse);
   });
 }

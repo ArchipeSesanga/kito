@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kito/Features/collectors/presentation/widgets/sent_label.dart';
 import 'package:kito/core/theme/app_colors.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// A request to approve or decline: either to be someone's trusted collector,
 /// or, when [childName] is given, to collect their child. Makes no API calls.
@@ -51,21 +52,25 @@ class _CollectorRequestCardState extends State<CollectorRequestCard> {
       child: CircularProgressIndicator(
         strokeWidth: 2,
         color: gatePurple,
-        semanticsLabel: '$text in progress',
+        semanticsLabel: t.common.inProgress(label: text),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     const minSize = Size.fromHeight(46);
     final child = widget.childName;
     final message = child == null
-        ? 'wants to add you as a trusted collector'
-        : 'asks you to collect $child';
+        ? t.collectors.wantsToAddYou
+        : t.collectors.asksToCollect(child: child);
     final semanticsLabel = child == null
-        ? 'Request from ${widget.requesterName} to be a trusted collector'
-        : 'Request from ${widget.requesterName} to collect $child';
+        ? t.collectors.trustedRequestLabel(name: widget.requesterName)
+        : t.collectors.collectRequestLabel(
+            name: widget.requesterName,
+            child: child,
+          );
 
     return Semantics(
       container: true,
@@ -130,7 +135,7 @@ class _CollectorRequestCardState extends State<CollectorRequestCard> {
                       shape: const StadiumBorder(),
                     ),
                     child: _label(
-                      'Approve',
+                      t.collectors.approve,
                       spinning: widget.isBusy && _approvePressed,
                     ),
                   ),
@@ -146,7 +151,7 @@ class _CollectorRequestCardState extends State<CollectorRequestCard> {
                       shape: const StadiumBorder(),
                     ),
                     child: _label(
-                      'Decline',
+                      t.collectors.decline,
                       spinning: widget.isBusy && !_approvePressed,
                     ),
                   ),
