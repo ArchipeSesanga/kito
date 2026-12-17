@@ -122,7 +122,7 @@ void main() {
         status: 'Accepted',
       ),
     ];
-    await tester.pump(delegatesRefreshEvery);
+    await tester.pump(delegatesRefreshWhileWaiting);
     await tester.pumpAndSettle();
 
     expect(find.text('Accepted'), findsOneWidget);
