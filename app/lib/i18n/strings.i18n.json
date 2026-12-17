@@ -36,6 +36,15 @@
       "Dec"
     ]
   },
+  "nav": {
+    "home": "Home",
+    "addDelegate": "Add delegate",
+    "messages": "Messages",
+    "account": "Account",
+    "register": "Register",
+    "scan": "Scan",
+    "manage": "Manage"
+  },
   "account": {
     "language": "Language"
   }

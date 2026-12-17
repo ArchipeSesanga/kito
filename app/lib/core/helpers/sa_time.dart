@@ -1,4 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 part 'sa_time.g.dart';
 
@@ -23,20 +24,16 @@ bool sameSaDay(DateTime a, DateTime b) {
 
 /// Like "07:45".
 String saClock(DateTime moment) {
-  final t = toSaTime(moment);
+  final at = toSaTime(moment);
   String two(int n) => n.toString().padLeft(2, '0');
-  return '${two(t.hour)}:${two(t.minute)}';
+  return '${two(at.hour)}:${two(at.minute)}';
 }
 
-/// Like "Mon 14 Dec".
+/// Like "Mon 14 Dec", in the app's language.
 String saDate(DateTime moment) {
-  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', //
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
-  final t = toSaTime(moment);
-  return '${days[t.weekday - 1]} ${t.day} ${months[t.month - 1]}';
+  final at = toSaTime(moment);
+  final day = t.common.weekdays[at.weekday - 1];
+  return '$day ${at.day} ${t.common.months[at.month - 1]}';
 }
 
 /// "What time is it now?" A provider, so tests can fix the time.

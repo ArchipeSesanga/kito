@@ -42,6 +42,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 
 	// Translations
 	late final Translations$common$en common = Translations$common$en._(_root);
+	late final Translations$nav$en nav = Translations$nav$en._(_root);
 	late final Translations$account$en account = Translations$account$en._(_root);
 }
 
@@ -114,6 +115,36 @@ class Translations$common$en {
 	];
 }
 
+// Path: nav
+class Translations$nav$en {
+	Translations$nav$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Home'
+	String get home => 'Home';
+
+	/// en: 'Add delegate'
+	String get addDelegate => 'Add delegate';
+
+	/// en: 'Messages'
+	String get messages => 'Messages';
+
+	/// en: 'Account'
+	String get account => 'Account';
+
+	/// en: 'Register'
+	String get register => 'Register';
+
+	/// en: 'Scan'
+	String get scan => 'Scan';
+
+	/// en: 'Manage'
+	String get manage => 'Manage';
+}
+
 // Path: account
 class Translations$account$en {
 	Translations$account$en._(this._root);
@@ -165,6 +196,13 @@ extension on Translations {
 			'common.months.9' => 'Oct',
 			'common.months.10' => 'Nov',
 			'common.months.11' => 'Dec',
+			'nav.home' => 'Home',
+			'nav.addDelegate' => 'Add delegate',
+			'nav.messages' => 'Messages',
+			'nav.account' => 'Account',
+			'nav.register' => 'Register',
+			'nav.scan' => 'Scan',
+			'nav.manage' => 'Manage',
 			'account.language' => 'Language',
 			_ => null,
 		};

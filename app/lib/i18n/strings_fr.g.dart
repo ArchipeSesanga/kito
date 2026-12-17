@@ -39,6 +39,7 @@ class TranslationsFr with BaseTranslations<AppLocale, Translations> implements T
 
 	// Translations
 	@override late final _Translations$common$fr common = _Translations$common$fr._(_root);
+	@override late final _Translations$nav$fr nav = _Translations$nav$fr._(_root);
 	@override late final _Translations$account$fr account = _Translations$account$fr._(_root);
 }
 
@@ -84,6 +85,22 @@ class _Translations$common$fr implements Translations$common$en {
 		'nov.',
 		'déc.',
 	];
+}
+
+// Path: nav
+class _Translations$nav$fr implements Translations$nav$en {
+	_Translations$nav$fr._(this._root);
+
+	final TranslationsFr _root; // ignore: unused_field
+
+	// Translations
+	@override String get home => 'Accueil';
+	@override String get addDelegate => 'Délégués';
+	@override String get messages => 'Messages';
+	@override String get account => 'Compte';
+	@override String get register => 'Présences';
+	@override String get scan => 'Scanner';
+	@override String get manage => 'Gestion';
 }
 
 // Path: account
@@ -135,6 +152,13 @@ extension on TranslationsFr {
 			'common.months.9' => 'oct.',
 			'common.months.10' => 'nov.',
 			'common.months.11' => 'déc.',
+			'nav.home' => 'Accueil',
+			'nav.addDelegate' => 'Délégués',
+			'nav.messages' => 'Messages',
+			'nav.account' => 'Compte',
+			'nav.register' => 'Présences',
+			'nav.scan' => 'Scanner',
+			'nav.manage' => 'Gestion',
 			'account.language' => 'Langue',
 			_ => null,
 		};

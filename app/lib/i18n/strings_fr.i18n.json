@@ -36,6 +36,15 @@
       "déc."
     ]
   },
+  "nav": {
+    "home": "Accueil",
+    "addDelegate": "Délégués",
+    "messages": "Messages",
+    "account": "Compte",
+    "register": "Présences",
+    "scan": "Scanner",
+    "manage": "Gestion"
+  },
   "account": {
     "language": "Langue"
   }

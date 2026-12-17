@@ -10,6 +10,7 @@ import 'package:kito/core/theme/app_colors.dart';
 import 'package:kito/core/router/app_shell.dart';
 import 'package:kito/core/helpers/sa_time.dart';
 import 'package:kito/core/widgets/kito_button.dart';
+import 'package:kito/i18n/strings.g.dart';
 
 /// Shown when the child is not in this phone's register yet.
 const outOfDateWarning = 'Synced children list is out of date: please sync';
@@ -142,7 +143,7 @@ class _PickupResultScreenState extends ConsumerState<PickupResultScreen> {
         indicatorColor: lineColor,
         selectedIndex: _scanTab,
         onDestinationSelected: _openTab,
-        destinations: teacherDestinations,
+        destinations: teacherDestinations(context.t),
       ),
     );
   }
